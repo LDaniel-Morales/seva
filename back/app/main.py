@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
 from app import models  # noqa: F401  (registra los modelos en Base.metadata)
-from app.api import auth, health
+from app.api import analisis, auth, health
 from app.core.config import Settings, get_settings
 from app.core.db import Base, crear_engine
 from app.core.seguridad import LONGITUD_MINIMA_SECRETO
@@ -41,6 +41,7 @@ def crear_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(analisis.router)
     return app
 
 

@@ -9,10 +9,18 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.seguridad import leer_token
 from app.models import Rol, Usuario
+from app.motor import BaseConocimiento
 
 _bearer = HTTPBearer(auto_error=False)
 
 SesionDB = Annotated[Session, Depends(get_db)]
+
+
+def base_conocimiento(request: Request) -> BaseConocimiento:
+    return request.app.state.base
+
+
+BaseActual = Annotated[BaseConocimiento, Depends(base_conocimiento)]
 
 
 def _no_autenticado(detalle: str) -> HTTPException:

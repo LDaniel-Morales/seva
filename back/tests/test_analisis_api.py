@@ -1,0 +1,165 @@
+import json
+
+import pytest
+
+from app.core.config import RAIZ_REPO
+from app.models import Rol
+
+CASO = json.loads((RAIZ_REPO / "data" / "casos" / "air-power-italcer.json").read_text("utf-8"))
+FACTURA = CASO["entrada"]["factura"]
+RESPUESTAS = CASO["entrada"]["respuestas"]
+CAPA_1 = {
+    clave: RESPUESTAS[clave]
+    for clave in (
+        "hay_compraventa",
+        "restriccion_existe",
+        "condicion_existe",
+        "reversion_existe",
+        "vinculacion_supuestos",
+    )
+}
+
+
+@pytest.fixture
+def ana(con_sesion):
+    return con_sesion()
+
+
+def crear(client, encabezados, factura=FACTURA, respuestas=None):
+    cuerpo = {"factura": factura, "respuestas": respuestas or {}}
+    return client.post("/analisis", json=cuerpo, headers=encabezados)
+
+
+def pendientes(respuesta) -> list[str]:
+    return [p["hecho"] for p in respuesta.json()["resultado"]["preguntas_pendientes"]]
+
+
+def test_crea_un_borrador_con_las_preguntas_de_la_capa_1(client, ana):
+    usuario, encabezados = ana
+
+    respuesta = crear(client, encabezados)
+
+    assert respuesta.status_code == 201
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "borrador"
+    assert cuerpo["usuario_id"] == usuario.id
+    assert cuerpo["entrada"]["version_contrato"] == "1.0"
+    assert cuerpo["version_base"] == "0.1.1"
+    assert cuerpo["valor_aduana_mxn"] is None
+    assert pendientes(respuesta)[0] == "hay_compraventa"
+
+
+def test_con_todas_las_respuestas_queda_completo(client, ana):
+    respuesta = crear(client, ana[1], respuestas=RESPUESTAS)
+
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "completo"
+    assert cuerpo["metodo_sugerido"] == 1
+    assert cuerpo["valor_aduana_mxn"] == "127491.000000"
+    assert cuerpo["resultado"]["valor_aduana"]["moneda_factura"] == "6071.00"
+
+
+def test_contesta_un_borrador_paso_a_paso(client, ana):
+    encabezados = ana[1]
+    analisis_id = crear(client, encabezados).json()["id"]
+
+    capa_1 = client.patch(
+        f"/analisis/{analisis_id}", json={"respuestas": CAPA_1}, headers=encabezados
+    )
+    capa_2 = client.patch(
+        f"/analisis/{analisis_id}", json={"respuestas": RESPUESTAS}, headers=encabezados
+    )
+
+    assert capa_1.status_code == 200
+    assert capa_1.json()["metodo_sugerido"] == 1
+    assert "tipo_cambio" in pendientes(capa_1)
+    assert capa_2.json()["estado"] == "completo"
+    assert capa_2.json()["entrada"]["respuestas"]["hay_compraventa"] is True
+
+
+def test_una_respuesta_null_borra_la_anterior(client, ana):
+    encabezados = ana[1]
+    analisis_id = crear(client, encabezados, respuestas={"hay_compraventa": False}).json()["id"]
+
+    respuesta = client.patch(
+        f"/analisis/{analisis_id}",
+        json={"respuestas": {"hay_compraventa": None}},
+        headers=encabezados,
+    )
+
+    assert "hay_compraventa" not in respuesta.json()["entrada"]["respuestas"]
+    assert pendientes(respuesta)[0] == "hay_compraventa"
+
+
+def test_un_analisis_completo_no_se_modifica(client, ana):
+    encabezados = ana[1]
+    analisis_id = crear(client, encabezados, respuestas=RESPUESTAS).json()["id"]
+
+    respuesta = client.patch(
+        f"/analisis/{analisis_id}", json={"respuestas": {"seguro": "1"}}, headers=encabezados
+    )
+
+    assert respuesta.status_code == 409
+    assert "análisis nuevo" in respuesta.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("respuestas", "mensaje"),
+    [
+        ({"tipo_cambio": 21.5}, "no float"),
+        ({"hay_compraventa": "si"}, "verdadero o falso"),
+        ({"precio": "1"}, "no está en el catálogo"),
+        ({"precio_total": "1"}, "es un dato de la factura"),
+        ({"metodo_sugerido": 1}, "hecho derivado"),
+    ],
+)
+def test_rechaza_respuestas_invalidas(client, ana, respuestas, mensaje):
+    respuesta = crear(client, ana[1], respuestas=respuestas)
+
+    assert respuesta.status_code == 422
+    assert mensaje in respuesta.json()["detail"]
+
+
+def test_una_respuesta_invalida_no_altera_el_borrador(client, ana):
+    encabezados = ana[1]
+    analisis_id = crear(client, encabezados, respuestas={"hay_compraventa": True}).json()["id"]
+
+    client.patch(
+        f"/analisis/{analisis_id}", json={"respuestas": {"seguro": 1.5}}, headers=encabezados
+    )
+    actual = client.get(f"/analisis/{analisis_id}", headers=encabezados).json()
+
+    assert actual["entrada"]["respuestas"] == {"hay_compraventa": True}
+
+
+def test_rechaza_una_factura_con_monto_decimal(client, ana):
+    respuesta = crear(client, ana[1], factura=FACTURA | {"precio_total": 4821.0})
+
+    assert respuesta.status_code == 422
+
+
+def test_un_aduanero_no_ve_ni_modifica_analisis_ajenos(client, ana, con_sesion):
+    analisis_id = crear(client, ana[1]).json()["id"]
+    _, otro = con_sesion("luis@seva.mx")
+
+    assert client.get(f"/analisis/{analisis_id}", headers=otro).status_code == 404
+    respuesta = client.patch(f"/analisis/{analisis_id}", json={"respuestas": CAPA_1}, headers=otro)
+    assert respuesta.status_code == 404
+
+
+def test_el_admin_ve_y_contesta_analisis_de_otros(client, ana, con_sesion):
+    analisis_id = crear(client, ana[1]).json()["id"]
+    _, admin = con_sesion("admin@seva.mx", Rol.admin)
+
+    assert client.get(f"/analisis/{analisis_id}", headers=admin).status_code == 200
+    respuesta = client.patch(f"/analisis/{analisis_id}", json={"respuestas": CAPA_1}, headers=admin)
+    assert respuesta.status_code == 200
+
+
+def test_requiere_sesion(client):
+    assert client.post("/analisis", json={"factura": FACTURA}).status_code == 401
+    assert client.get("/analisis/1").status_code == 401
+
+
+def test_un_analisis_inexistente_responde_404(client, ana):
+    assert client.get("/analisis/999", headers=ana[1]).status_code == 404
