@@ -232,7 +232,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Valida que cada regla tenga `fundamento` y `explicacion`, y que operadores y acciones sean válidos
 - [x] Error claro si la base es inválida; la app no arranca
 - [x] Pruebas con una base válida y con bases inválidas
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E1-T08 · Evaluar los 10 operadores de condición
 `(3 pts)` · Persona A · S1 · Must · Depende de E1-T07 · Rama `feat/e1-t08-operadores`
@@ -240,14 +240,14 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Comparaciones numéricas con `Decimal`, nunca `float`
 - [x] Una condición sobre un hecho desconocido no falla: se reporta como faltante
 - [x] Pruebas parametrizadas por operador
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E1-T09 · Ejecutar las 7 acciones
 `(3 pts)` · Persona A · S1 · Must · Depende de E1-T07 · Rama `feat/e1-t09-acciones`
 - [x] `asignar`, `descartar_metodo`, `sugerir_metodo`, `sumar`, `restar`, `calcular`, `nota`
 - [x] `sumar` y `restar` acumulan en incrementables y no integrables con su concepto
 - [x] Pruebas por acción
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E1-T10 · Encadenar hacia adelante con disparo único y traza
 `(5 pts)` · Persona A · S1 · Must · Depende de E1-T08, E1-T09 · Rama `feat/e1-t10-encadenamiento`
@@ -256,7 +256,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Traza: reglas disparadas en orden, con explicación y fundamento
 - [x] Terminación garantizada: cada regla se dispara una vez, así que hay a lo más tantas vueltas como reglas
 - [x] Pruebas del orden de disparo y de la condición de paro
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E1-T16 · Devolver preguntas pendientes cuando faltan hechos
 `(3 pts)` · Persona A · S2 · Must · Depende de E1-T10 · Rama `feat/e1-t16-preguntas`
@@ -304,7 +304,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Modelos SQLAlchemy 2 con los campos mínimos de CLAUDE.md §8
 - [x] Creación de tablas al arrancar; archivo `.db` fuera del control de versiones
 - [x] Dependencia `get_db` y base de datos temporal para las pruebas
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E2-T12 · Implementar login con JWT y hash Argon2
 `(3 pts)` · Persona B · S1 · Must · Depende de E2-T11 · Rama `feat/e2-t12-auth`
@@ -313,13 +313,13 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Todas las rutas protegidas excepto `/auth/login` y `/health`
 - [x] Un usuario desactivado no puede iniciar sesión
 - [x] Dependencias `usuario_actual` y `requiere_rol("admin")`
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E2-T13 · Crear el primer admin con un script de arranque
 `(1 pt)` · Persona B · S1 · Must · Depende de E2-T12 · Rama `feat/e2-t13-crear-admin`
 - [x] `python -m app.scripts.crear_admin` pide los datos por consola o variables de entorno
 - [x] Sin credenciales fijas en el código
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E2-T14 · Gestionar usuarios desde la API (admin)
 `(3 pts)` · Persona B · S2 · Must · Depende de E2-T12 · Rama `feat/e2-t14-usuarios`
@@ -380,7 +380,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Store `sesion` (usuario, rol, token)
 - [x] Guardas: rutas privadas, solo-admin e invitado
 - [x] Vista Login con mensajes de error en español
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E4-T24 · Capturar los datos de la factura (paso 1 del asistente)
 `(5 pts)` · Persona B · S2 · Must · Depende de E3-T19 · Rama `feat/e4-t24-factura`
@@ -512,7 +512,7 @@ Estas tarjetas no tienen sprint. Corresponden a CLAUDE.md §10.
 | Sprint | Estado | Puntos hechos | Notas de la retrospectiva |
 |---|---|---|---|
 | S0 | Terminado (PR #1 y #2) | 12 / 12 | Primer CI en verde. Pendiente: revisión del plan por el equipo |
-| S1 | En curso (`feat/sprint-1`) | 24 / 26 | E5-T15 espera la sesión con el experto (guía lista). Se detectaron dos huecos en la base; se corrigen en E1-T16 |
-| S2 | Pendiente | — | |
+| S1 | Terminado (PR #3 y #4) | 24 / 26 | E5-T15 pasa al S2: espera la sesión con el experto (guía lista). Dos huecos en la base pasan a E1-T16 |
+| S2 | En curso (`feat/sprint-2`) | 0 / 32 | Más E5-T15 (2 pts) arrastrada del S1 |
 | S3 | Pendiente | — | |
 | S4 | Pendiente | — | |
