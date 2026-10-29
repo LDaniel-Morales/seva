@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./seva.db"
     ruta_base_conocimiento: Path = RAIZ_REPO / "knowledge" / "base_conocimiento.yaml"
     cors_origenes: list[str] = ["http://localhost:5173"]
+    # Obligatorio para arrancar; se valida en el lifespan de la app (ver main.py).
+    jwt_secreto: str | None = None
+    jwt_minutos: int = 480
 
 
 @lru_cache

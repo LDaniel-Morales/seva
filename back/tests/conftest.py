@@ -6,11 +6,13 @@ from app.core.config import Settings
 from app.core.db import Base, crear_engine
 from app.main import crear_app
 
+SECRETO_PRUEBAS = "secreto-de-pruebas-con-mas-de-treinta-y-dos-caracteres"
+
 
 @pytest.fixture
 def settings() -> Settings:
     # Cada prueba usa su propia base de datos en memoria.
-    return Settings(database_url="sqlite://")
+    return Settings(database_url="sqlite://", jwt_secreto=SECRETO_PRUEBAS)
 
 
 @pytest.fixture

@@ -119,7 +119,7 @@ def test_reporta_archivo_inexistente(tmp_path):
 def test_la_app_no_arranca_con_una_base_invalida(tmp_path):
     ruta = tmp_path / "base.yaml"
     ruta.write_text("meta: {}\n", encoding="utf-8")
-    app = crear_app(Settings(ruta_base_conocimiento=ruta))
+    app = crear_app(Settings(ruta_base_conocimiento=ruta, jwt_secreto="x" * 32))
 
     with pytest.raises(BaseConocimientoInvalida), TestClient(app):
         pass

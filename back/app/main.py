@@ -6,9 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
 from app import models  # noqa: F401  (registra los modelos en Base.metadata)
-from app.api import health
+from app.api import auth, health
 from app.core.config import Settings, get_settings
 from app.core.db import Base, crear_engine
+from app.core.seguridad import LONGITUD_MINIMA_SECRETO
 from app.motor.base import cargar_base
 
 
@@ -17,6 +18,10 @@ def crear_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if len(settings.jwt_secreto or "") < LONGITUD_MINIMA_SECRETO:
+            raise RuntimeError(
+                f"Configura SEVA_JWT_SECRETO con al menos {LONGITUD_MINIMA_SECRETO} caracteres."
+            )
         # Si la base de conocimiento es inválida, la app no arranca.
         app.state.base = cargar_base(settings.ruta_base_conocimiento)
         engine = crear_engine(settings.database_url)
@@ -35,6 +40,7 @@ def crear_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(health.router)
+    app.include_router(auth.router)
     return app
 
 
