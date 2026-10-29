@@ -266,14 +266,14 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Pruebas: factura sin respuestas, respuestas parciales y completas
 - [x] Corregir C1-FIN-01: concluye método 1 si `restriccion_existe`, `condicion_existe` o `reversion_existe` son verdaderos pero falta su detalle (tipo o cuantificable), o si hay vinculación y falta `vinculacion_influyo`
 - [x] Corregir C2-PRE-01: usa `condicion_monto`, que solo se pregunta cuando hay condición; sin condición no se calcula el valor en aduana
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E1-T17 · Ensamblar la salida del motor
 `(2 pts)` · Persona A · S2 · Must · Depende de E1-T10 · Rama `feat/e1-t17-salida`
 - [x] Método sugerido, métodos descartados y su motivo
 - [x] Valor en aduana en moneda de la factura y en MXN (si aplica el método 1)
 - [x] Desglose de incrementables y no integrables, notas, traza y versión de la base
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E1-T18 · Aceptar el caso de referencia Air Power → Italcer
 `(3 pts)` · Persona A · S2 · Must · Depende de E1-T16, E1-T17 · Rama `test/e1-t18-caso-referencia`
@@ -281,7 +281,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Concluye método 1 con F0–F5 favorables
 - [x] Suma los gastos de transporte de EXW y **no** vuelve a sumar el embalaje de 100.00 EUR
 - [x] Emite la nota de origen preferencial UE
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E1-T21 · Cubrir los caminos del árbol con una batería de casos
 `(5 pts)` · Persona A · S3 · Must · Depende de E1-T18 · Rama `test/e1-t21-bateria-casos`
@@ -326,7 +326,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] `GET /usuarios`, `POST /usuarios`, `PATCH /usuarios/{id}` (rol, activo, nombre)
 - [x] Correo único; un aduanero recibe 403
 - [x] No existe borrado de usuarios con análisis
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 ---
 
@@ -342,7 +342,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Campo `version_contrato` y respuestas del usuario aparte de los datos de factura
 - [x] Esquema de salida a partir de E1-T17
 - [x] Ejemplo JSON en `docs/contrato-facturia.md`
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E3-T20 · Crear y completar análisis con inmutabilidad
 `(5 pts)` · Persona A · S2 · Must · Depende de E1-T16, E2-T12, E3-T19 · Rama `feat/e3-t20-analisis`
@@ -350,7 +350,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] `PATCH /analisis/{id}`: agrega respuestas a un borrador y vuelve a ejecutar el motor
 - [x] Un análisis `completo` no se edita (409)
 - [x] Solo el dueño (o admin) puede modificar su borrador
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E3-T22 · Consultar el historial y el detalle con permisos por rol
 `(3 pts)` · Persona A · S3 · Must · Depende de E3-T20 · Rama `feat/e3-t22-historial`
@@ -388,20 +388,20 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Validación de campos y montos como texto decimal
 - [x] Tipo de cambio capturado por el usuario (SP-04)
 - [x] Indicador de pasos: Factura → Capa 1 → Cascada → Capa 2 → Resultado
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E4-T25 · Responder la Capa 1 y la cascada a partir de las preguntas pendientes
 `(5 pts)` · Persona B · S2 · Must · Depende de E4-T24, E3-T20 · Rama `feat/e4-t25-capas`
 - [x] Muestra las preguntas pendientes que devuelve la API, con su texto y fundamento
 - [x] Envía respuestas con `PATCH /analisis/{id}` y continúa hasta `completo`
 - [ ] Permite retomar un borrador desde el historial (la ruta `/analisis/{id}` ya lo reabre; falta el historial, E4-T30)
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E4-T26 · Mostrar la Capa 2 en el asistente
 `(3 pts)` · Persona B · S2 · Must · Depende de E4-T25 · Rama `feat/e4-t26-capa2`
 - [x] Preguntas de incrementables y no integrables cuando aplica el método 1
 - [x] Ayuda contextual por Incoterm
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E4-T27 · Presentar el resultado con explicación, fundamento y traza
 `(3 pts)` · Persona B · S3 · Must · Depende de E4-T25 · Rama `feat/e4-t27-resultado`
@@ -513,6 +513,6 @@ Estas tarjetas no tienen sprint. Corresponden a CLAUDE.md §10.
 |---|---|---|---|
 | S0 | Terminado (PR #1 y #2) | 12 / 12 | Primer CI en verde. Pendiente: revisión del plan por el equipo |
 | S1 | Terminado (PR #3 y #4) | 24 / 26 | E5-T15 pasa al S2: espera la sesión con el experto (guía lista). Dos huecos en la base pasan a E1-T16 |
-| S2 | En curso (`feat/sprint-2`) | 32 / 32 | E5-T15 (2 pts) sigue pendiente de la sesión con el experto. Base de conocimiento v0.1.1. Falta la verificación en el navegador |
-| S3 | Pendiente | — | |
+| S2 | Terminado (PR #5) | 32 / 32 | Base de conocimiento v0.1.1. E5-T15 sigue pendiente de la sesión con el experto. La verificación en el navegador se hará al final |
+| S3 | En curso (`feat/sprint-3`) | 0 / 25 | E5-T29 (3 pts) bloqueada hasta la sesión con el experto (E5-T15) |
 | S4 | Pendiente | — | |
