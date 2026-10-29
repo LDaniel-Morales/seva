@@ -16,6 +16,7 @@ from app.motor.acciones import Estado, Nota, ejecutar, requisitos
 from app.motor.base import BaseConocimiento, Regla
 from app.motor.condiciones import evaluar_condiciones
 from app.motor.hechos import normalizar_hechos
+from app.motor.preguntas import Pregunta, preguntas_pendientes
 
 
 @dataclass(frozen=True)
@@ -33,7 +34,13 @@ class ResultadoInferencia:
     hechos: dict[str, Any]
     traza: list[PasoTraza]
     notas: list[Nota]
+    # Vacía cuando el análisis está completo; si no, lo que falta contestar en la capa actual.
+    preguntas: list[Pregunta]
     version_base: str
+
+    @property
+    def completo(self) -> bool:
+        return not self.preguntas
 
 
 def inferir(base: BaseConocimiento, entrada: dict[str, Any]) -> ResultadoInferencia:
@@ -65,6 +72,7 @@ def inferir(base: BaseConocimiento, entrada: dict[str, Any]) -> ResultadoInferen
         hechos=estado.hechos,
         traza=traza,
         notas=estado.notas,
+        preguntas=preguntas_pendientes(base, estado.hechos, disparadas),
         version_base=base.version,
     )
 
