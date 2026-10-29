@@ -5,11 +5,11 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, DateTime, Enum, ForeignKey, String
+from sqlalchemy import JSON, Enum, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
-from app.models.tipos import DecimalTexto, ahora_utc
+from app.models.tipos import DecimalTexto, FechaUTC, ahora_utc
 
 if TYPE_CHECKING:
     from app.models.usuario import Usuario
@@ -35,11 +35,9 @@ class Analisis(Base):
     metodo_sugerido: Mapped[int | None] = mapped_column(index=True)
     valor_aduana_mxn: Mapped[Decimal | None] = mapped_column(DecimalTexto)
     version_base: Mapped[str] = mapped_column(String(20))
-    creado_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=ahora_utc, index=True
-    )
+    creado_en: Mapped[datetime] = mapped_column(FechaUTC, default=ahora_utc, index=True)
     actualizado_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=ahora_utc, onupdate=ahora_utc
+        FechaUTC, default=ahora_utc, onupdate=ahora_utc
     )
 
     usuario: Mapped[Usuario] = relationship(back_populates="analisis")

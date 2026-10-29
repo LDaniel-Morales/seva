@@ -4,11 +4,11 @@ from datetime import datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, Enum, String
+from sqlalchemy import Boolean, Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
-from app.models.tipos import ahora_utc
+from app.models.tipos import FechaUTC, ahora_utc
 
 if TYPE_CHECKING:
     from app.models.analisis import Analisis
@@ -28,6 +28,6 @@ class Usuario(Base):
     hash_contrasena: Mapped[str] = mapped_column(String(255))
     rol: Mapped[Rol] = mapped_column(Enum(Rol, native_enum=False, length=20))
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
-    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=ahora_utc)
+    creado_en: Mapped[datetime] = mapped_column(FechaUTC, default=ahora_utc)
 
     analisis: Mapped[list[Analisis]] = relationship(back_populates="usuario")

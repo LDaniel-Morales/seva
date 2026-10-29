@@ -1,3 +1,4 @@
+from datetime import UTC
 from decimal import Decimal
 
 import pytest
@@ -19,6 +20,15 @@ def test_crea_usuario_con_valores_por_defecto(sesion):
     assert usuario.id is not None
     assert usuario.activo is True
     assert usuario.creado_en is not None
+
+
+def test_las_fechas_vuelven_en_utc(sesion):
+    sesion.add(nuevo_usuario())
+    sesion.commit()
+    sesion.expunge_all()
+
+    usuario = sesion.scalars(select(Usuario)).one()
+    assert usuario.creado_en.tzinfo is UTC
 
 
 def test_el_correo_es_unico(sesion):
