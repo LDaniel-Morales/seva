@@ -12,7 +12,10 @@ function salir() {
 }
 
 // Las vistas de análisis, historial y usuarios se agregan aquí conforme existan sus rutas.
-const navegacion = [{ nombre: 'inicio', texto: 'Inicio' }]
+const navegacion = [
+  { nombre: 'inicio', texto: 'Inicio' },
+  { nombre: 'nuevo-analisis', texto: 'Nuevo análisis' },
+]
 </script>
 
 <template>

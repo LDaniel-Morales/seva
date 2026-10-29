@@ -158,7 +158,6 @@ def test_metodo_1_con_exw_suma_transporte_y_convierte_a_pesos(base_real):
             "reversion_existe": False,
             "vinculacion_supuestos": [],
             "pagos_indirectos": "0",
-            "condicion_monto": "0",
             "carga_origen": "50.00",
             "flete_origen": "200.00",
             "flete_internacional": "800.00",
@@ -169,7 +168,11 @@ def test_metodo_1_con_exw_suma_transporte_y_convierte_a_pesos(base_real):
     )
 
     assert disparadas(resultado) == [
+        "C1-F1-00",
+        "C1-F2-00",
+        "C1-F3-00",
         "C1-F4-02",
+        "C1-F5-00",
         "C1-FIN-01",
         "C2-PRE-01",
         "C2-INC-04",

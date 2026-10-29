@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.db import Base, crear_engine
 from app.main import crear_app
+from app.motor.base import cargar_base
 
 SECRETO_PRUEBAS = "secreto-de-pruebas-con-mas-de-treinta-y-dos-caracteres"
 
@@ -29,3 +30,25 @@ def sesion():
     with Session(engine, expire_on_commit=False) as sesion:
         yield sesion
     engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def base_real():
+    return cargar_base(Settings().ruta_base_conocimiento)
+
+
+@pytest.fixture
+def con_sesion(client):
+    """Crea un usuario y devuelve (usuario, encabezados con su token)."""
+    from app.models import Rol
+    from app.services.usuarios import crear_usuario
+
+    def _con_sesion(correo="ana@seva.mx", rol=Rol.aduanero):
+        with client.app.state.sesiones() as sesion:
+            usuario = crear_usuario(sesion, correo.split("@")[0], correo, "contrasena-segura", rol)
+        respuesta = client.post(
+            "/auth/login", json={"correo": correo, "contrasena": "contrasena-segura"}
+        )
+        return usuario, {"Authorization": f"Bearer {respuesta.json()['access_token']}"}
+
+    return _con_sesion

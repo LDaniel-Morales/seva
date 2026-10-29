@@ -1,0 +1,59 @@
+{
+  "id": "air-power-italcer",
+  "descripcion": "Factura n.º 583 Air Power Group → Italcer, EXW Sassuolo, embalaje ya facturado y declaración de origen preferencial UE. Los montos de transporte y el tipo de cambio son simulados: la factura no los incluye.",
+  "fuente": "documento",
+  "entrada": {
+    "factura": {
+      "precio_total": "4821.00",
+      "moneda": "EUR",
+      "incoterm": "EXW",
+      "partidas": [
+        { "descripcion": "Mercancía según factura n.º 583", "importe": "4721.00" },
+        { "descripcion": "Embalaje: caja de madera", "importe": "100.00" }
+      ],
+      "embalaje_en_factura": "100.00",
+      "origen_preferencial_declarado": true
+    },
+    "respuestas": {
+      "hay_compraventa": true,
+      "restriccion_existe": false,
+      "condicion_existe": false,
+      "reversion_existe": false,
+      "vinculacion_supuestos": [],
+      "pagos_indirectos": "0",
+      "comisiones_venta": "0",
+      "comisiones_compra": "0",
+      "envases_no_incluidos": "0",
+      "embalaje_no_incluido": "0",
+      "carga_origen": "35.00",
+      "flete_origen": "180.00",
+      "flete_internacional": "950.00",
+      "seguro": "25.00",
+      "gastos_conexos": "60.00",
+      "assists": "0",
+      "regalias": "0",
+      "no_integrables_post_importacion": "0",
+      "flete_seguro_en_mexico": "0",
+      "contribuciones_mx": "0",
+      "intereses_desglosados": "0",
+      "tipo_cambio": "21.0000"
+    }
+  },
+  "esperado": {
+    "estado": "completo",
+    "metodo_sugerido": 1,
+    "metodos_descartados": [],
+    "valor_aduana_moneda_factura": "6071.00",
+    "valor_aduana_mxn": "127491.00",
+    "conceptos_incrementables": [
+      "carga_origen",
+      "flete_origen",
+      "flete_internacional",
+      "seguro",
+      "gastos_conexos"
+    ],
+    "notas_contienen": ["no se suma de nuevo", "origen preferencial"],
+    "reglas_disparadas_incluyen": ["C2-INC-04", "C2-INC-05", "C2-NOT-01"],
+    "reglas_no_disparadas": ["C2-INC-03"]
+  }
+}

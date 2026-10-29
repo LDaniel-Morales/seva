@@ -64,3 +64,41 @@ def crear_usuario(sesion: Session, nombre: str, correo: str, contrasena: str, ro
     sesion.add(usuario)
     sesion.commit()
     return usuario
+
+
+class UsuarioNoEncontrado(LookupError):
+    pass
+
+
+class CambioPropioNoPermitido(ValueError):
+    pass
+
+
+def listar_usuarios(sesion: Session) -> list[Usuario]:
+    return list(sesion.scalars(select(Usuario).order_by(Usuario.nombre, Usuario.id)))
+
+
+def actualizar_usuario(
+    sesion: Session,
+    admin: Usuario,
+    usuario_id: int,
+    nombre: str | None = None,
+    rol: Rol | None = None,
+    activo: bool | None = None,
+) -> Usuario:
+    usuario = sesion.get(Usuario, usuario_id)
+    if usuario is None:
+        raise UsuarioNoEncontrado(usuario_id)
+    # Evita que el sistema se quede sin quien administre.
+    if usuario.id == admin.id and (activo is False or (rol is not None and rol != Rol.admin)):
+        raise CambioPropioNoPermitido(
+            "No puedes desactivar tu propio usuario ni quitarte el rol de administrador."
+        )
+    if nombre is not None:
+        usuario.nombre = nombre
+    if rol is not None:
+        usuario.rol = rol
+    if activo is not None:
+        usuario.activo = activo
+    sesion.commit()
+    return usuario

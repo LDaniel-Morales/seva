@@ -27,6 +27,8 @@ class Nota:
 class Estado:
     hechos: dict[str, Any]
     notas: list[Nota] = field(default_factory=list)
+    # Método descartado → regla que lo descartó (para explicar el motivo en la salida).
+    descartes: dict[int, str] = field(default_factory=dict)
 
 
 def requisitos(accion: dict) -> set[str]:
@@ -46,6 +48,7 @@ def ejecutar(accion: dict, estado: Estado, regla: str) -> None:
     elif tipo == "descartar_metodo":
         if accion["metodo"] not in hechos[HECHO_DESCARTADOS]:
             hechos[HECHO_DESCARTADOS].append(accion["metodo"])
+            estado.descartes[accion["metodo"]] = regla
     elif tipo == "sugerir_metodo":
         hechos[HECHO_METODO] = accion["metodo"]
     elif tipo == "sumar":

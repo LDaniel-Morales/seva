@@ -12,7 +12,7 @@ Guía y minuta de la sesión de la tarjeta **E5-T15**. Antes de la sesión, el e
 | Duración | 60 minutos |
 | Experto | |
 | Equipo | |
-| Base revisada | `knowledge/base_conocimiento.yaml` v0.1.0 (45 reglas) |
+| Base revisada | `knowledge/base_conocimiento.yaml` v0.1.1 (50 reglas) |
 | Material de apoyo | `docs/arbol-decision-seva.md` y `docs/anexos/anexo-c.md` |
 
 ## Agenda

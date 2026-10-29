@@ -5,7 +5,7 @@
 
 meta:
   sistema: SEVA
-  version: "0.1.0"
+  version: "0.1.1"
   fecha: "2026-10-29"
   estado: "Borrador — pendiente de validación con el experto aduanero"
   fundamento:
@@ -261,6 +261,22 @@ hechos:
     tipo: bool
     fuente: derivado
     capa: C1
+  - id: f1_superado
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: f2_superado
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: f3_superado
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: f5_superado
+    tipo: bool
+    fuente: derivado
+    capa: C1
   - id: metodos_descartados
     tipo: lista
     fuente: derivado
@@ -318,11 +334,24 @@ reglas:
     fundamento: "Art. 64 LA; Art. 1.1 Acuerdo OMC"
     explicacion: "No hubo una compraventa para exportación a México, por lo que no existe un precio que sirva de base para el valor de transacción."
 
+  - id: C1-F1-00
+    modulo: C1
+    nombre: "Sin restricciones"
+    prioridad: 95
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: restriccion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f1_superado, valor: true}
+    fundamento: "Art. 67 fr. I LA; Art. 1.1 a) Acuerdo OMC"
+    explicacion: "El vendedor no impone restricciones al uso o la reventa de la mercancía."
+
   - id: C1-F1-01
     modulo: C1
     nombre: "Restricción no permitida"
     prioridad: 95
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: restriccion_existe, op: eq, valor: true}
       - {hecho: restriccion_tipo, op: eq, valor: otra}
     entonces:
@@ -335,18 +364,33 @@ reglas:
     nombre: "Restricción permitida"
     prioridad: 95
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: restriccion_existe, op: eq, valor: true}
       - {hecho: restriccion_tipo, op: in, valor: [ley, zona, no_sustancial]}
     entonces:
+      - {accion: asignar, hecho: f1_superado, valor: true}
       - {accion: nota, texto: "La restricción declarada es de las permitidas y no impide aplicar el valor de transacción."}
     fundamento: "Art. 67 fr. I incisos a) a c) LA; Art. 1.1 a) i) a iii) Acuerdo OMC"
     explicacion: "La restricción existe, pero es de las que la ley permite (impuesta por la autoridad, limitada a una zona de reventa o sin efecto sustancial en el valor)."
+
+  - id: C1-F2-00
+    modulo: C1
+    nombre: "Sin condiciones"
+    prioridad: 90
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: condicion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f2_superado, valor: true}
+    fundamento: "Art. 67 fr. II LA; Art. 1.1 b) Acuerdo OMC"
+    explicacion: "El precio no está sujeto a condiciones o contraprestaciones adicionales."
 
   - id: C1-F2-01
     modulo: C1
     nombre: "Condición no cuantificable"
     prioridad: 90
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: condicion_existe, op: eq, valor: true}
       - {hecho: condicion_cuantificable, op: eq, valor: false}
     entonces:
@@ -359,18 +403,33 @@ reglas:
     nombre: "Condición cuantificable"
     prioridad: 90
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: condicion_existe, op: eq, valor: true}
       - {hecho: condicion_cuantificable, op: eq, valor: true}
     entonces:
+      - {accion: asignar, hecho: f2_superado, valor: true}
       - {accion: nota, texto: "El valor de la condición forma parte del precio pagado y se integra en la Capa 2."}
     fundamento: "Art. 64 LA; Nota interpretativa al Art. 1.1 b) Acuerdo OMC"
     explicacion: "La condición se puede valorar en dinero, por lo que el método 1 sigue siendo aplicable y su valor se suma al precio."
+
+  - id: C1-F3-00
+    modulo: C1
+    nombre: "Sin reversión"
+    prioridad: 85
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: reversion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f3_superado, valor: true}
+    fundamento: "Art. 67 fr. III LA; Art. 1.1 c) Acuerdo OMC"
+    explicacion: "Ninguna parte del producto de la reventa o del uso de la mercancía regresa al vendedor."
 
   - id: C1-F3-01
     modulo: C1
     nombre: "Reversión no cuantificable"
     prioridad: 85
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: reversion_existe, op: eq, valor: true}
       - {hecho: reversion_cuantificable, op: eq, valor: false}
     entonces:
@@ -383,9 +442,11 @@ reglas:
     nombre: "Reversión cuantificable"
     prioridad: 85
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: reversion_existe, op: eq, valor: true}
       - {hecho: reversion_cuantificable, op: eq, valor: true}
     entonces:
+      - {accion: asignar, hecho: f3_superado, valor: true}
       - {accion: nota, texto: "La reversión es cuantificable; se sumará como incrementable en la Capa 2."}
     fundamento: "Art. 67 fr. III y Art. 65 fr. IV LA; Art. 8.1 d) Acuerdo OMC"
     explicacion: "Existe reversión al vendedor, pero su monto se conoce, por lo que se ajusta el precio en lugar de descartar el método."
@@ -395,6 +456,7 @@ reglas:
     nombre: "Existe vinculación"
     prioridad: 80
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculacion_supuestos, op: no_vacio}
     entonces:
       - {accion: asignar, hecho: vinculados, valor: true}
@@ -406,17 +468,31 @@ reglas:
     nombre: "No existe vinculación"
     prioridad: 80
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculacion_supuestos, op: vacio}
     entonces:
       - {accion: asignar, hecho: vinculados, valor: false}
     fundamento: "Art. 68 LA; Art. 15.4 Acuerdo OMC"
     explicacion: "No se cumple ningún supuesto de vinculación entre comprador y vendedor."
 
+  - id: C1-F5-00
+    modulo: C1
+    nombre: "Sin vinculación que evaluar"
+    prioridad: 75
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: vinculados, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f5_superado, valor: true}
+    fundamento: "Art. 67 fr. IV LA; Art. 1.1 d) Acuerdo OMC"
+    explicacion: "Comprador y vendedor no están vinculados, por lo que el precio no pudo verse influido por una vinculación."
+
   - id: C1-F5-01
     modulo: C1
     nombre: "Vinculación que influyó en el precio"
     prioridad: 75
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculados, op: eq, valor: true}
       - {hecho: vinculacion_influyo, op: eq, valor: true}
     entonces:
@@ -429,9 +505,11 @@ reglas:
     nombre: "Vinculación sin influencia en el precio"
     prioridad: 75
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculados, op: eq, valor: true}
       - {hecho: vinculacion_influyo, op: eq, valor: false}
     entonces:
+      - {accion: asignar, hecho: f5_superado, valor: true}
       - {accion: nota, texto: "Se acepta el precio con base en la declaración del usuario de que la vinculación no influyó (SP-01)."}
     fundamento: "Art. 67 fr. IV LA; Art. 1.2 Acuerdo OMC; Supuesto SP-01"
     explicacion: "Aunque existe vinculación, se declaró que no influyó en el precio, por lo que el método 1 sigue siendo aplicable."
@@ -442,10 +520,10 @@ reglas:
     prioridad: 70
     si:
       - {hecho: hay_compraventa, op: eq, valor: true}
-      - {hecho: restriccion_existe, op: conocido}
-      - {hecho: condicion_existe, op: conocido}
-      - {hecho: reversion_existe, op: conocido}
-      - {hecho: vinculados, op: conocido}
+      - {hecho: f1_superado, op: eq, valor: true}
+      - {hecho: f2_superado, op: eq, valor: true}
+      - {hecho: f3_superado, op: eq, valor: true}
+      - {hecho: f5_superado, op: eq, valor: true}
       - {hecho: metodos_descartados, op: no_contiene, valor: 1}
     entonces:
       - {accion: asignar, hecho: metodo_1_aplica, valor: true}
@@ -487,6 +565,7 @@ reglas:
     prioridad: 60
     si:
       - {hecho: cascada_activa, op: eq, valor: true}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: hay_identicas_aceptadas, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 2}
@@ -512,6 +591,7 @@ reglas:
     prioridad: 55
     si:
       - {hecho: metodos_descartados, op: contiene, valor: 2}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: hay_similares_aceptadas, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 3}
@@ -553,6 +633,7 @@ reglas:
     prioridad: 50
     si:
       - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: hay_reventa_mx_90d, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 4}
@@ -593,6 +674,7 @@ reglas:
     prioridad: 50
     si:
       - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: costos_productor_disponibles, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 5}
@@ -621,10 +703,24 @@ reglas:
     prioridad: 30
     si:
       - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: condicion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: calcular, hecho: valor_aduana_moneda_factura, expr: "precio_total + pagos_indirectos"}
+    fundamento: "Art. 64 LA; Art. 1 y Nota interpretativa al Art. 1 Acuerdo OMC"
+    explicacion: "La base es el total pagado o por pagar al vendedor, incluidos los pagos indirectos."
+
+  - id: C2-PRE-02
+    modulo: C2
+    nombre: "Precio pagado con condición cuantificable"
+    prioridad: 30
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: condicion_existe, op: eq, valor: true}
+      - {hecho: condicion_cuantificable, op: eq, valor: true}
     entonces:
       - {accion: calcular, hecho: valor_aduana_moneda_factura, expr: "precio_total + pagos_indirectos + condicion_monto"}
-    fundamento: "Art. 64 LA; Art. 1 y Nota interpretativa al Art. 1 Acuerdo OMC"
-    explicacion: "La base es el total pagado o por pagar al vendedor, incluidos pagos indirectos y el valor de condiciones cuantificables."
+    fundamento: "Art. 64 LA; Art. 1 y Nota interpretativa al Art. 1 b) Acuerdo OMC"
+    explicacion: "La base es el total pagado o por pagar al vendedor, incluidos los pagos indirectos y el valor de la condición cuantificable."
 
   - id: C2-INC-01
     modulo: C2
@@ -764,6 +860,7 @@ reglas:
     prioridad: 25
     si:
       - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: reversion_existe, op: eq, valor: true}
       - {hecho: reversion_cuantificable, op: eq, valor: true}
       - {hecho: reversion_monto, op: gt, valor: 0}
     entonces:
@@ -860,6 +957,7 @@ reglas:
     nombre: "Comisiones de compra"
     prioridad: 5
     si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
       - {hecho: comisiones_compra, op: gt, valor: 0}
     entonces:
       - {accion: nota, texto: "Las comisiones de compra no se suman al valor en aduana."}

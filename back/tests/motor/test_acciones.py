@@ -35,6 +35,7 @@ def test_descartar_metodo_no_repite(estado):
     ejecutar(accion, estado, "R2")
 
     assert estado.hechos["metodos_descartados"] == [1]
+    assert estado.descartes == {1: "R1"}
 
 
 def test_sugerir_metodo(estado):
