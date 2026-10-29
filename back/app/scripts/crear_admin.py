@@ -18,7 +18,12 @@ from app import models  # noqa: F401  (registra los modelos en Base.metadata)
 from app.core.config import Settings
 from app.core.db import Base, crear_engine
 from app.models import Rol
-from app.services.usuarios import ContrasenaInvalida, CorreoDuplicado, crear_usuario
+from app.services.usuarios import (
+    ContrasenaInvalida,
+    CorreoDuplicado,
+    CorreoInvalido,
+    crear_usuario,
+)
 
 
 class DatosInvalidos(ValueError):
@@ -61,7 +66,7 @@ def main(
         with Session(engine) as sesion:
             usuario = crear_usuario(sesion, nombre, correo, contrasena, Rol.admin)
             print(f"Admin creado: {usuario.nombre} <{usuario.correo}>")
-    except (CorreoDuplicado, ContrasenaInvalida) as error:
+    except (CorreoDuplicado, CorreoInvalido, ContrasenaInvalida) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     finally:
