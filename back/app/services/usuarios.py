@@ -1,3 +1,4 @@
+from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -6,12 +7,19 @@ from app.models import Rol, Usuario
 
 LONGITUD_MINIMA_CONTRASENA = 8
 
+# La misma validación que aplica la API al iniciar sesión.
+_validador_correo = TypeAdapter(EmailStr)
+
 
 class CorreoDuplicado(ValueError):
     pass
 
 
 class ContrasenaInvalida(ValueError):
+    pass
+
+
+class CorreoInvalido(ValueError):
     pass
 
 
@@ -37,6 +45,10 @@ def autenticar(sesion: Session, correo: str, contrasena: str) -> Usuario | None:
 
 
 def crear_usuario(sesion: Session, nombre: str, correo: str, contrasena: str, rol: Rol) -> Usuario:
+    try:
+        _validador_correo.validate_python(normalizar_correo(correo))
+    except ValidationError as error:
+        raise CorreoInvalido(f"El correo {correo.strip()} no es válido.") from error
     if len(contrasena) < LONGITUD_MINIMA_CONTRASENA:
         raise ContrasenaInvalida(
             f"La contraseña debe tener al menos {LONGITUD_MINIMA_CONTRASENA} caracteres."
