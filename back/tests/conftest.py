@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.db import Base, crear_engine
 from app.main import crear_app
+from app.motor.base import cargar_base
 
 SECRETO_PRUEBAS = "secreto-de-pruebas-con-mas-de-treinta-y-dos-caracteres"
 
@@ -29,3 +30,8 @@ def sesion():
     with Session(engine, expire_on_commit=False) as sesion:
         yield sesion
     engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def base_real():
+    return cargar_base(Settings().ruta_base_conocimiento)

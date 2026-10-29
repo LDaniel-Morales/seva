@@ -24,9 +24,9 @@ Facturas simuladas y casos de verificación del motor de inferencia. Cada caso e
     }
   },
   "esperado": {
-    "metodo_1_aplica": false,
-    "cascada_activa": true,
-    "metodos_descartados_incluyen": [1]
+    "estado": "borrador",
+    "metodos_descartados": [1],
+    "preguntas_pendientes": ["hay_identicas_aceptadas"]
   }
 }
 ```
@@ -36,6 +36,19 @@ Facturas simuladas y casos de verificación del motor de inferencia. Cada caso e
 - `entrada.factura` solo lleva hechos con `fuente: factura` del catálogo de `knowledge/base_conocimiento.yaml`.
 - `entrada.respuestas` solo lleva hechos con `fuente: usuario`.
 - Los montos y el tipo de cambio se escriben como **texto** (`"4821.00"`) para leerlos como `Decimal` sin pérdida de precisión.
-- En `esperado` solo se incluyen los campos que el caso quiere verificar.
+- En `esperado` solo se incluyen los campos que el caso quiere verificar:
+
+| Clave | Qué compara |
+|---|---|
+| `estado` | `borrador` o `completo` |
+| `metodo_sugerido` | Número del método (o `null`) |
+| `metodos_descartados` | Lista exacta, en el orden en que se descartaron |
+| `valor_aduana_moneda_factura`, `valor_aduana_mxn` | Monto como texto; se compara como número |
+| `conceptos_incrementables`, `conceptos_no_integrables` | Lista exacta de conceptos del desglose |
+| `notas_contienen` | Fragmentos de texto que deben aparecer en las notas |
+| `reglas_disparadas_incluyen`, `reglas_no_disparadas` | Identificadores de reglas de la traza |
+| `preguntas_pendientes` | Lista exacta de hechos que el motor pregunta |
+
+- `back/tests/test_casos.py` ejecuta cada caso de esta carpeta con `pytest`.
 - `fuente` indica de dónde sale el caso: `experto`, `simulado` o `documento`.
 - Nombre del archivo: el mismo `id` del caso, en minúsculas y con guiones (`air-power-italcer.json`).

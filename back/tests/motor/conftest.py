@@ -2,9 +2,6 @@ import copy
 
 import pytest
 
-from app.core.config import Settings
-from app.motor.base import cargar_base
-
 _BASE_MINIMA = {
     "meta": {"version": "9.9.9", "modulos": {"C1": "Capa 1", "CM": "Cascada", "C2": "Capa 2"}},
     "hechos": [
@@ -91,8 +88,3 @@ _BASE_MINIMA = {
 def base_minima() -> dict:
     """Base válida y pequeña; cada prueba la altera para provocar un error concreto."""
     return copy.deepcopy(_BASE_MINIMA)
-
-
-@pytest.fixture(scope="session")
-def base_real():
-    return cargar_base(Settings().ruta_base_conocimiento)
