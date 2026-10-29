@@ -1,7 +1,7 @@
 """Genera el Anexo C (Base de conocimiento de SEVA) a partir de base_conocimiento.yaml.
 
 Uso:
-    python generar_anexo_c.py [base_conocimiento.yaml] [anexo-c.md]
+    python knowledge/generar_anexo_c.py knowledge/base_conocimiento.yaml docs/anexos/anexo-c.md
 """
 import sys
 from pathlib import Path
