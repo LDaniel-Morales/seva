@@ -285,12 +285,12 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 
 #### E1-T21 · Cubrir los caminos del árbol con una batería de casos
 `(5 pts)` · Persona A · S3 · Must · Depende de E1-T18 · Rama `test/e1-t21-bateria-casos`
-- [ ] Un caso por cada filtro F0–F5 que descarta el método 1
-- [ ] Cascada completa 2 → 6 y la inversión 4 ↔ 5 a petición del importador
-- [ ] Un caso por grupo de Incoterm (E, F, C, D según SP-02)
-- [ ] Casos del experto si se recibieron (E5-T15)
+- [x] Un caso por cada filtro F0–F5 que descarta el método 1
+- [x] Cascada completa 2 → 6 y la inversión 4 ↔ 5 a petición del importador
+- [x] Un caso por grupo de Incoterm (E, F, C, D según SP-02)
+- [ ] Casos del experto si se recibieron (E5-T15): pendiente, la sesión no ha ocurrido
 - [x] Prueba parametrizada que recorre `data/casos/` (adelantada en E1-T18)
-- [ ] DoD cumplida
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -354,16 +354,16 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 
 #### E3-T22 · Consultar el historial y el detalle con permisos por rol
 `(3 pts)` · Persona A · S3 · Must · Depende de E3-T20 · Rama `feat/e3-t22-historial`
-- [ ] `GET /analisis` paginado, con filtros por fecha, método sugerido y estado
-- [ ] Aduanero: solo los suyos · admin: todos, con filtro por usuario
+- [x] `GET /analisis` paginado, con filtros por fecha, método sugerido y estado
+- [x] Aduanero: solo los suyos · admin: todos, con filtro por usuario
 - [x] `GET /analisis/{id}` devuelve el resultado tal como se generó (adelantado en E3-T20)
-- [ ] DoD cumplida
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E3-T28 · Exponer estadísticas y versión de la base
 `(2 pts)` · Persona A · S3 · Must · Depende de E3-T20 · Rama `feat/e3-t28-estadisticas`
-- [ ] `GET /estadisticas/resumen`: total, distribución por método y últimos análisis
-- [ ] `GET /conocimiento/version`
-- [ ] DoD cumplida
+- [x] `GET /estadisticas/resumen`: total, distribución por método y últimos análisis
+- [x] `GET /conocimiento/version`
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -394,7 +394,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 `(5 pts)` · Persona B · S2 · Must · Depende de E4-T24, E3-T20 · Rama `feat/e4-t25-capas`
 - [x] Muestra las preguntas pendientes que devuelve la API, con su texto y fundamento
 - [x] Envía respuestas con `PATCH /analisis/{id}` y continúa hasta `completo`
-- [ ] Permite retomar un borrador desde el historial (la ruta `/analisis/{id}` ya lo reabre; falta el historial, E4-T30)
+- [x] Permite retomar un borrador desde el historial (botón "Continuar" en E4-T30)
 - [x] DoD cumplida
 
 #### E4-T26 · Mostrar la Capa 2 en el asistente
@@ -405,29 +405,29 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 
 #### E4-T27 · Presentar el resultado con explicación, fundamento y traza
 `(3 pts)` · Persona B · S3 · Must · Depende de E4-T25 · Rama `feat/e4-t27-resultado`
-- [ ] Tarjeta con el método sugerido y los métodos descartados con su motivo
-- [ ] Desglose del valor en aduana (moneda de la factura y MXN)
-- [ ] Notas y traza con artículo y fracción; versión de la base
-- [ ] Componente reutilizable para la vista de detalle
-- [ ] DoD cumplida
+- [x] Tarjeta con el método sugerido y los métodos descartados con su motivo
+- [x] Desglose del valor en aduana (moneda de la factura y MXN)
+- [x] Notas y traza con artículo y fracción; versión de la base
+- [x] Componente reutilizable para la vista de detalle
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E4-T30 · Construir el historial y el detalle de análisis
 `(3 pts)` · Persona B · S3 · Must · Depende de E3-T22, E4-T27 · Rama `feat/e4-t30-historial`
-- [ ] Tabla paginada con filtros por fecha, método y estado; admin filtra por usuario
-- [ ] Detalle que reutiliza el componente de resultado
-- [ ] DoD cumplida
+- [x] Tabla paginada con filtros por fecha, método y estado; admin filtra por usuario
+- [x] Detalle que reutiliza el componente de resultado
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E4-T31 · Construir el panel de inicio
 `(3 pts)` · Persona B · S3 · Must · Depende de E3-T28 · Rama `feat/e4-t31-inicio`
-- [ ] Número de análisis, distribución por método sugerido y últimos análisis
-- [ ] Acceso directo a "Nuevo análisis"
-- [ ] DoD cumplida
+- [x] Número de análisis, distribución por método sugerido y últimos análisis
+- [x] Acceso directo a "Nuevo análisis"
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E4-T32 · Gestionar usuarios desde la interfaz (admin)
 `(3 pts)` · Persona B · S3 · Must · Depende de E2-T14 · Rama `feat/e4-t32-usuarios`
-- [ ] Listar, crear, cambiar rol y desactivar o reactivar
-- [ ] Oculta el menú y bloquea la ruta para aduaneros
-- [ ] DoD cumplida
+- [x] Listar, crear, cambiar rol y desactivar o reactivar
+- [x] Oculta el menú y bloquea la ruta para aduaneros
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E4-T33 · Probar de punta a punta el flujo del caso de referencia
 `(3 pts)` · Persona B · S4 · **Should** · Rama `test/e4-t33-e2e`
@@ -450,7 +450,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [ ] DoD cumplida
 
 #### E5-T29 · Aplicar los ajustes validados a la base y publicar la v0.2.0
-`(3 pts)` · Persona A · S3 · Must · Depende de E5-T15, E1-T21 · Rama `feat/e5-t29-base-v020`
+`(3 pts)` · Persona A · S3 · Must · **Bloqueada: espera la sesión con el experto (E5-T15)** · Depende de E5-T15, E1-T21 · Rama `feat/e5-t29-base-v020`
 - [ ] Cambios en el YAML solo en lo que el experto validó
 - [ ] `meta.version` a `0.2.0` y `estado` actualizado
 - [ ] Regenerar el Anexo C y correr las pruebas del motor
@@ -514,5 +514,5 @@ Estas tarjetas no tienen sprint. Corresponden a CLAUDE.md §10.
 | S0 | Terminado (PR #1 y #2) | 12 / 12 | Primer CI en verde. Pendiente: revisión del plan por el equipo |
 | S1 | Terminado (PR #3 y #4) | 24 / 26 | E5-T15 pasa al S2: espera la sesión con el experto (guía lista). Dos huecos en la base pasan a E1-T16 |
 | S2 | Terminado (PR #5) | 32 / 32 | Base de conocimiento v0.1.1. E5-T15 sigue pendiente de la sesión con el experto. La verificación en el navegador se hará al final |
-| S3 | En curso (`feat/sprint-3`) | 0 / 25 | E5-T29 (3 pts) bloqueada hasta la sesión con el experto (E5-T15) |
+| S3 | En curso (`feat/sprint-3`) | 22 / 25 | E5-T29 (3 pts) bloqueada hasta la sesión con el experto (E5-T15). La batería tiene 23 casos simulados; faltan los del experto |
 | S4 | Pendiente | — | |
