@@ -1,0 +1,32 @@
+/* Tokens del sistema de diseño de SEVA */
+:root {
+  /* Paleta institucional */
+  --color-bosque: #064e3b;
+  --color-esmeralda: #059669;
+  --color-menta: #34d399;
+  --color-menta-suave: #ecfdf5;
+
+  /* Superficies y texto */
+  --color-fondo: #f8fafb;
+  --color-superficie: #ffffff;
+  --color-borde: #e2e8f0;
+  --color-texto: #0f172a;
+  --color-texto-suave: #475569;
+  --color-error: #b91c1c;
+
+  /* Tipografía */
+  --fuente-titulos: 'Space Grotesk', system-ui, sans-serif;
+  --fuente-cuerpo: 'DM Sans', system-ui, sans-serif;
+
+  /* Forma y espaciado */
+  --radio-tarjeta: 16px;
+  --radio-control: 10px;
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+
+  --ancho-sidebar: 248px;
+}

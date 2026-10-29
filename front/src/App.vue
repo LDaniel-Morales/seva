@@ -1,7 +1,15 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
+
+import AppLayout from '@/components/AppLayout.vue'
+
+// Las rutas con meta.sinLayout (p. ej. el login) se muestran sin la barra lateral.
+const route = useRoute()
 </script>
 
 <template>
-  <RouterView />
+  <RouterView v-if="route.meta.sinLayout" />
+  <AppLayout v-else>
+    <RouterView />
+  </AppLayout>
 </template>
