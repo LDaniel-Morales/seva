@@ -1,0 +1,867 @@
+# =====================================================================
+# SEVA — Sistema Experto de Valoración Aduanera
+# Base de conocimiento (fuente única de verdad del motor y del Anexo C)
+# =====================================================================
+
+meta:
+  sistema: SEVA
+  version: "0.1.0"
+  fecha: "2026-10-29"
+  estado: "Borrador — pendiente de validación con el experto aduanero"
+  fundamento:
+    - "Ley Aduanera (LA), arts. 56, 64 a 78"
+    - "Acuerdo relativo a la Aplicación del Artículo VII del GATT de 1994 (Acuerdo de Valoración de la OMC)"
+    - "Código Fiscal de la Federación (CFF), art. 20"
+  modulos:
+    C1: "Capa 1 — Aplicabilidad del método de valor de transacción (filtros F0 a F5)"
+    CM: "Cascada de métodos secundarios (métodos 2 a 6)"
+    C2: "Capa 2 — Cálculo del valor en aduana por valor de transacción"
+
+# ---------------------------------------------------------------------
+# Supuestos provisionales (decisiones tomadas sin validación del experto)
+# ---------------------------------------------------------------------
+supuestos:
+  - id: SP-01
+    tema: "Evidencia de que la vinculación no influyó en el precio (F5)"
+    decision: "Se acepta la declaración del usuario como evidencia suficiente."
+  - id: SP-02
+    tema: "Incoterms del grupo D (DAP, DPU, DDP)"
+    decision: "Se tratan como CIF: no se suman flete ni seguro; solo se restan los no integrables que vengan desglosados."
+  - id: SP-03
+    tema: "Intereses por financiamiento"
+    decision: "Se restan solo si vienen desglosados del precio y pactados por escrito."
+  - id: SP-04
+    tema: "Tipo de cambio"
+    decision: "Lo captura el usuario; SEVA no consulta fuentes externas."
+
+# ---------------------------------------------------------------------
+# Catálogo de hechos (contrato de datos de entrada y hechos derivados)
+#   fuente: factura | usuario | derivado
+# ---------------------------------------------------------------------
+hechos:
+  # --- Capa 1: aplicabilidad del método 1 ---
+  - id: hay_compraventa
+    tipo: bool
+    fuente: usuario
+    capa: C1
+    pregunta: "¿La mercancía fue comprada por el importador, con un precio pagado o por pagar?"
+  - id: restriccion_existe
+    tipo: bool
+    fuente: usuario
+    capa: C1
+    pregunta: "¿El vendedor limita el uso o la reventa de la mercancía?"
+  - id: restriccion_tipo
+    tipo: enum
+    dominio: [ley, zona, no_sustancial, otra]
+    fuente: usuario
+    capa: C1
+    pregunta: "¿De qué tipo es la restricción? (impuesta por ley/autoridad, solo limita la zona de reventa, no afecta sustancialmente el valor, u otra)"
+  - id: condicion_existe
+    tipo: bool
+    fuente: usuario
+    capa: C1
+    pregunta: "¿El precio está sujeto a alguna condición o contraprestación adicional?"
+  - id: condicion_cuantificable
+    tipo: bool
+    fuente: usuario
+    capa: C1
+    pregunta: "¿Se puede determinar en dinero el valor de esa condición?"
+  - id: condicion_monto
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "¿Cuál es el valor en dinero de la condición? (moneda de la factura)"
+  - id: reversion_existe
+    tipo: bool
+    fuente: usuario
+    capa: C1
+    pregunta: "¿Parte de lo que se obtenga por la reventa o el uso de la mercancía regresa al vendedor?"
+  - id: reversion_cuantificable
+    tipo: bool
+    fuente: usuario
+    capa: C1
+    pregunta: "¿Se conoce o se puede calcular el monto que regresa al vendedor?"
+  - id: reversion_monto
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "¿Cuál es el monto de la reversión? (moneda de la factura)"
+  - id: vinculacion_supuestos
+    tipo: lista
+    dominio: [1, 2, 3, 4, 5, 6, 7, 8]
+    fuente: usuario
+    capa: C1
+    pregunta: "¿Se cumple alguno de los supuestos de vinculación del art. 68 entre comprador y vendedor? (selección múltiple; vacío si ninguno)"
+  - id: vinculacion_influyo
+    tipo: bool
+    fuente: usuario
+    capa: C1
+    pregunta: "¿La vinculación influyó en el precio? (responda 'no' solo si puede demostrar que el precio equivale al pactado con un comprador no vinculado)"
+
+  # --- Cascada de métodos ---
+  - id: hay_identicas_aceptadas
+    tipo: bool
+    fuente: usuario
+    capa: CM
+    pregunta: "¿Existen importaciones de mercancías idénticas, del mismo país de producción, en fechas cercanas y con valor aceptado por la aduana?"
+  - id: hay_similares_aceptadas
+    tipo: bool
+    fuente: usuario
+    capa: CM
+    pregunta: "¿Existen importaciones de mercancías similares (mismas funciones, comercialmente intercambiables) con valor aceptado?"
+  - id: invertir_4_5
+    tipo: bool
+    fuente: usuario
+    capa: CM
+    pregunta: "¿El importador solicita aplicar el método reconstruido antes que el deductivo?"
+  - id: hay_reventa_mx_90d
+    tipo: bool
+    fuente: usuario
+    capa: CM
+    pregunta: "¿La mercancía (o una idéntica o similar) se revende en México a compradores no vinculados, en el mismo estado, dentro de 90 días, y se conoce el precio?"
+  - id: costos_productor_disponibles
+    tipo: bool
+    fuente: usuario
+    capa: CM
+    pregunta: "¿El productor extranjero puede proporcionar información verificable de sus costos de producción?"
+
+  # --- Capa 2: datos de la factura ---
+  - id: precio_total
+    tipo: decimal
+    fuente: factura
+    capa: C2
+    pregunta: "Total de la factura (moneda de la factura)"
+  - id: moneda
+    tipo: enum
+    dominio: [MXN, USD, EUR, otra]
+    fuente: factura
+    capa: C2
+    pregunta: "Moneda de la factura (ISO 4217)"
+  - id: fecha_factura
+    tipo: fecha
+    fuente: factura
+    capa: C2
+    pregunta: "Fecha de la factura"
+  - id: incoterm
+    tipo: enum
+    dominio: [EXW, FCA, FAS, FOB, CFR, CPT, CIF, CIP, DAP, DPU, DDP]
+    fuente: factura
+    capa: C2
+    pregunta: "Incoterm pactado"
+  - id: partidas
+    tipo: lista
+    fuente: factura
+    capa: C2
+    pregunta: "Partidas: descripción, cantidad, precio unitario, importe y origen"
+  - id: embalaje_en_factura
+    tipo: decimal
+    fuente: factura
+    capa: C2
+    pregunta: "Importe de embalaje que ya viene facturado como partida (0 si no hay)"
+  - id: origen_preferencial_declarado
+    tipo: bool
+    fuente: factura
+    capa: C2
+    pregunta: "¿La factura incluye una declaración de origen preferencial?"
+
+  # --- Capa 2: datos que captura el usuario ---
+  - id: pagos_indirectos
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Pagos al vendedor fuera de la factura como condición de la venta (0 si no hay)"
+  - id: comisiones_venta
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Comisiones y corretajes pagados por el importador, excepto comisiones de compra"
+  - id: comisiones_compra
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Comisiones de compra pagadas al agente propio del importador"
+  - id: envases_no_incluidos
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Costo de envases que forman un todo con la mercancía, no incluido en el precio"
+  - id: embalaje_no_incluido
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Gastos de embalaje (materiales y mano de obra) no incluidos en el precio"
+  - id: carga_origen
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Gastos de carga en las instalaciones del vendedor"
+  - id: flete_origen
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Flete interno en el país de origen hasta el punto de embarque"
+  - id: flete_internacional
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Flete internacional hasta territorio nacional"
+  - id: seguro
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Seguro de transporte hasta territorio nacional"
+  - id: gastos_conexos
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Gastos conexos al transporte (manejo, carga y descarga) hasta territorio nacional"
+  - id: assists
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Valor de bienes o servicios aportados por el importador gratis o a precio reducido (moldes, herramientas, diseño fuera de México)"
+  - id: regalias
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Regalías o derechos de licencia pagados como condición de la venta"
+  - id: no_integrables_post_importacion
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Gastos incluidos y desglosados en la factura por construcción, instalación, armado, montaje, mantenimiento o asistencia técnica posteriores a la importación"
+  - id: flete_seguro_en_mexico
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Transporte, seguro y gastos conexos dentro de México, incluidos y desglosados en la factura"
+  - id: contribuciones_mx
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Contribuciones o cuotas compensatorias mexicanas incluidas y desglosadas en la factura"
+  - id: intereses_desglosados
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Intereses por financiamiento incluidos y desglosados en la factura"
+  - id: intereses_pactados_por_escrito
+    tipo: bool
+    fuente: usuario
+    capa: C2
+    pregunta: "¿El financiamiento está pactado por escrito?"
+  - id: tipo_cambio
+    tipo: decimal
+    fuente: usuario
+    capa: C2
+    pregunta: "Tipo de cambio aplicable a pesos mexicanos"
+
+  # --- Hechos derivados (los produce el motor) ---
+  - id: vinculados
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: metodos_descartados
+    tipo: lista
+    fuente: derivado
+    capa: CM
+  - id: metodo_1_aplica
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: cascada_activa
+    tipo: bool
+    fuente: derivado
+    capa: CM
+  - id: metodo_sugerido
+    tipo: enum
+    dominio: [1, 2, 3, 4, 5, 6]
+    fuente: derivado
+    capa: CM
+  - id: incrementables
+    tipo: lista
+    fuente: derivado
+    capa: C2
+  - id: no_integrables
+    tipo: lista
+    fuente: derivado
+    capa: C2
+  - id: valor_aduana_moneda_factura
+    tipo: decimal
+    fuente: derivado
+    capa: C2
+  - id: valor_aduana_mxn
+    tipo: decimal
+    fuente: derivado
+    capa: C2
+
+# ---------------------------------------------------------------------
+# Reglas
+#   si: lista de condiciones (todas deben cumplirse)
+#     op: eq | ne | in | gt | vacio | no_vacio | contiene | no_contiene | conocido | desconocido
+#   entonces: lista de acciones
+#     asignar | descartar_metodo | sugerir_metodo | sumar | restar | calcular | nota
+#   prioridad: mayor número = se evalúa primero
+# ---------------------------------------------------------------------
+reglas:
+
+  # ============================ CAPA 1 ==============================
+
+  - id: C1-F0-01
+    modulo: C1
+    nombre: "No existe compraventa para exportación"
+    prioridad: 100
+    si:
+      - {hecho: hay_compraventa, op: eq, valor: false}
+    entonces:
+      - {accion: descartar_metodo, metodo: 1}
+    fundamento: "Art. 64 LA; Art. 1.1 Acuerdo OMC"
+    explicacion: "No hubo una compraventa para exportación a México, por lo que no existe un precio que sirva de base para el valor de transacción."
+
+  - id: C1-F1-01
+    modulo: C1
+    nombre: "Restricción no permitida"
+    prioridad: 95
+    si:
+      - {hecho: restriccion_existe, op: eq, valor: true}
+      - {hecho: restriccion_tipo, op: eq, valor: otra}
+    entonces:
+      - {accion: descartar_metodo, metodo: 1}
+    fundamento: "Art. 67 fr. I LA; Art. 1.1 a) Acuerdo OMC"
+    explicacion: "El vendedor impone una restricción al uso o reventa que no está entre las permitidas, por lo que el precio no refleja el valor real de la mercancía."
+
+  - id: C1-F1-02
+    modulo: C1
+    nombre: "Restricción permitida"
+    prioridad: 95
+    si:
+      - {hecho: restriccion_existe, op: eq, valor: true}
+      - {hecho: restriccion_tipo, op: in, valor: [ley, zona, no_sustancial]}
+    entonces:
+      - {accion: nota, texto: "La restricción declarada es de las permitidas y no impide aplicar el valor de transacción."}
+    fundamento: "Art. 67 fr. I incisos a) a c) LA; Art. 1.1 a) i) a iii) Acuerdo OMC"
+    explicacion: "La restricción existe, pero es de las que la ley permite (impuesta por la autoridad, limitada a una zona de reventa o sin efecto sustancial en el valor)."
+
+  - id: C1-F2-01
+    modulo: C1
+    nombre: "Condición no cuantificable"
+    prioridad: 90
+    si:
+      - {hecho: condicion_existe, op: eq, valor: true}
+      - {hecho: condicion_cuantificable, op: eq, valor: false}
+    entonces:
+      - {accion: descartar_metodo, metodo: 1}
+    fundamento: "Art. 67 fr. II LA; Art. 1.1 b) Acuerdo OMC"
+    explicacion: "El precio depende de una condición o contraprestación cuyo valor no puede determinarse."
+
+  - id: C1-F2-02
+    modulo: C1
+    nombre: "Condición cuantificable"
+    prioridad: 90
+    si:
+      - {hecho: condicion_existe, op: eq, valor: true}
+      - {hecho: condicion_cuantificable, op: eq, valor: true}
+    entonces:
+      - {accion: nota, texto: "El valor de la condición forma parte del precio pagado y se integra en la Capa 2."}
+    fundamento: "Art. 64 LA; Nota interpretativa al Art. 1.1 b) Acuerdo OMC"
+    explicacion: "La condición se puede valorar en dinero, por lo que el método 1 sigue siendo aplicable y su valor se suma al precio."
+
+  - id: C1-F3-01
+    modulo: C1
+    nombre: "Reversión no cuantificable"
+    prioridad: 85
+    si:
+      - {hecho: reversion_existe, op: eq, valor: true}
+      - {hecho: reversion_cuantificable, op: eq, valor: false}
+    entonces:
+      - {accion: descartar_metodo, metodo: 1}
+    fundamento: "Art. 67 fr. III LA; Art. 1.1 c) Acuerdo OMC"
+    explicacion: "Parte del producto de la reventa o uso regresa al vendedor y su monto no puede determinarse."
+
+  - id: C1-F3-02
+    modulo: C1
+    nombre: "Reversión cuantificable"
+    prioridad: 85
+    si:
+      - {hecho: reversion_existe, op: eq, valor: true}
+      - {hecho: reversion_cuantificable, op: eq, valor: true}
+    entonces:
+      - {accion: nota, texto: "La reversión es cuantificable; se sumará como incrementable en la Capa 2."}
+    fundamento: "Art. 67 fr. III y Art. 65 fr. IV LA; Art. 8.1 d) Acuerdo OMC"
+    explicacion: "Existe reversión al vendedor, pero su monto se conoce, por lo que se ajusta el precio en lugar de descartar el método."
+
+  - id: C1-F4-01
+    modulo: C1
+    nombre: "Existe vinculación"
+    prioridad: 80
+    si:
+      - {hecho: vinculacion_supuestos, op: no_vacio}
+    entonces:
+      - {accion: asignar, hecho: vinculados, valor: true}
+    fundamento: "Art. 68 LA; Art. 15.4 Acuerdo OMC"
+    explicacion: "Comprador y vendedor cumplen al menos uno de los supuestos de vinculación; se debe evaluar si la vinculación influyó en el precio."
+
+  - id: C1-F4-02
+    modulo: C1
+    nombre: "No existe vinculación"
+    prioridad: 80
+    si:
+      - {hecho: vinculacion_supuestos, op: vacio}
+    entonces:
+      - {accion: asignar, hecho: vinculados, valor: false}
+    fundamento: "Art. 68 LA; Art. 15.4 Acuerdo OMC"
+    explicacion: "No se cumple ningún supuesto de vinculación entre comprador y vendedor."
+
+  - id: C1-F5-01
+    modulo: C1
+    nombre: "Vinculación que influyó en el precio"
+    prioridad: 75
+    si:
+      - {hecho: vinculados, op: eq, valor: true}
+      - {hecho: vinculacion_influyo, op: eq, valor: true}
+    entonces:
+      - {accion: descartar_metodo, metodo: 1}
+    fundamento: "Art. 67 fr. IV LA; Art. 1.1 d) y 1.2 Acuerdo OMC"
+    explicacion: "Comprador y vendedor están vinculados y la vinculación influyó en el precio."
+
+  - id: C1-F5-02
+    modulo: C1
+    nombre: "Vinculación sin influencia en el precio"
+    prioridad: 75
+    si:
+      - {hecho: vinculados, op: eq, valor: true}
+      - {hecho: vinculacion_influyo, op: eq, valor: false}
+    entonces:
+      - {accion: nota, texto: "Se acepta el precio con base en la declaración del usuario de que la vinculación no influyó (SP-01)."}
+    fundamento: "Art. 67 fr. IV LA; Art. 1.2 Acuerdo OMC; Supuesto SP-01"
+    explicacion: "Aunque existe vinculación, se declaró que no influyó en el precio, por lo que el método 1 sigue siendo aplicable."
+
+  - id: C1-FIN-01
+    modulo: C1
+    nombre: "Método 1 aplicable"
+    prioridad: 70
+    si:
+      - {hecho: hay_compraventa, op: eq, valor: true}
+      - {hecho: restriccion_existe, op: conocido}
+      - {hecho: condicion_existe, op: conocido}
+      - {hecho: reversion_existe, op: conocido}
+      - {hecho: vinculados, op: conocido}
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+    entonces:
+      - {accion: asignar, hecho: metodo_1_aplica, valor: true}
+      - {accion: sugerir_metodo, metodo: 1}
+    fundamento: "Arts. 64 y 67 LA; Art. 1 Acuerdo OMC"
+    explicacion: "La operación supera los cinco filtros, por lo que el valor en aduana se determina con el valor de transacción."
+
+  - id: C1-FIN-02
+    modulo: C1
+    nombre: "Activar cascada de métodos"
+    prioridad: 70
+    si:
+      - {hecho: metodos_descartados, op: contiene, valor: 1}
+    entonces:
+      - {accion: asignar, hecho: metodo_1_aplica, valor: false}
+      - {accion: asignar, hecho: cascada_activa, valor: true}
+    fundamento: "Art. 71 LA; Art. 2 Acuerdo OMC"
+    explicacion: "Al descartarse el valor de transacción, se aplican los métodos secundarios en orden sucesivo y por exclusión."
+
+  # ============================ CASCADA =============================
+
+  - id: CM-M2-01
+    modulo: CM
+    nombre: "Mercancías idénticas disponibles"
+    prioridad: 60
+    si:
+      - {hecho: cascada_activa, op: eq, valor: true}
+      - {hecho: metodo_sugerido, op: desconocido}
+      - {hecho: hay_identicas_aceptadas, op: eq, valor: true}
+    entonces:
+      - {accion: sugerir_metodo, metodo: 2}
+      - {accion: nota, texto: "Si hay varias importaciones idénticas, se toma el valor de transacción más bajo."}
+    fundamento: "Arts. 71 fr. I y 72 LA; Art. 2 Acuerdo OMC"
+    explicacion: "Existen importaciones de mercancías idénticas con valor aceptado, por lo que se usa su valor de transacción."
+
+  - id: CM-M2-02
+    modulo: CM
+    nombre: "Sin mercancías idénticas"
+    prioridad: 60
+    si:
+      - {hecho: cascada_activa, op: eq, valor: true}
+      - {hecho: hay_identicas_aceptadas, op: eq, valor: false}
+    entonces:
+      - {accion: descartar_metodo, metodo: 2}
+    fundamento: "Art. 72 LA; Art. 2 Acuerdo OMC"
+    explicacion: "No se cuenta con importaciones de mercancías idénticas con valor aceptado."
+
+  - id: CM-M3-01
+    modulo: CM
+    nombre: "Mercancías similares disponibles"
+    prioridad: 55
+    si:
+      - {hecho: metodos_descartados, op: contiene, valor: 2}
+      - {hecho: metodo_sugerido, op: desconocido}
+      - {hecho: hay_similares_aceptadas, op: eq, valor: true}
+    entonces:
+      - {accion: sugerir_metodo, metodo: 3}
+    fundamento: "Arts. 71 fr. II y 73 LA; Art. 3 Acuerdo OMC"
+    explicacion: "Existen importaciones de mercancías similares con valor aceptado, por lo que se usa su valor de transacción."
+
+  - id: CM-M3-02
+    modulo: CM
+    nombre: "Sin mercancías similares"
+    prioridad: 55
+    si:
+      - {hecho: metodos_descartados, op: contiene, valor: 2}
+      - {hecho: hay_similares_aceptadas, op: eq, valor: false}
+    entonces:
+      - {accion: descartar_metodo, metodo: 3}
+    fundamento: "Art. 73 LA; Art. 3 Acuerdo OMC"
+    explicacion: "No se cuenta con importaciones de mercancías similares con valor aceptado."
+
+  - id: CM-M4-01
+    modulo: CM
+    nombre: "Deductivo aplicable (orden normal)"
+    prioridad: 50
+    si:
+      - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: invertir_4_5, op: eq, valor: false}
+      - {hecho: metodo_sugerido, op: desconocido}
+      - {hecho: hay_reventa_mx_90d, op: eq, valor: true}
+    entonces:
+      - {accion: sugerir_metodo, metodo: 4}
+      - {accion: nota, texto: "Al precio de reventa se le restan comisiones o utilidades y gastos generales, fletes y seguros en México, y contribuciones de importación."}
+    fundamento: "Arts. 71 fr. III, 74 y 75 LA; Art. 5 Acuerdo OMC"
+    explicacion: "La mercancía se revende en México a compradores no vinculados dentro de 90 días; el valor se obtiene restando al precio de reventa los conceptos posteriores a la importación."
+
+  - id: CM-M4-02
+    modulo: CM
+    nombre: "Deductivo aplicable (orden invertido)"
+    prioridad: 45
+    si:
+      - {hecho: invertir_4_5, op: eq, valor: true}
+      - {hecho: metodos_descartados, op: contiene, valor: 5}
+      - {hecho: metodo_sugerido, op: desconocido}
+      - {hecho: hay_reventa_mx_90d, op: eq, valor: true}
+    entonces:
+      - {accion: sugerir_metodo, metodo: 4}
+    fundamento: "Arts. 71 último párrafo, 74 y 75 LA; Art. 4 y 5 Acuerdo OMC"
+    explicacion: "A petición del importador se evaluó primero el método reconstruido; al no ser aplicable, se usa el deductivo."
+
+  - id: CM-M4-03
+    modulo: CM
+    nombre: "Deductivo no aplicable"
+    prioridad: 50
+    si:
+      - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: hay_reventa_mx_90d, op: eq, valor: false}
+    entonces:
+      - {accion: descartar_metodo, metodo: 4}
+    fundamento: "Arts. 74 y 75 LA; Art. 5 Acuerdo OMC"
+    explicacion: "No hay reventa en México en las condiciones requeridas para el método deductivo."
+
+  - id: CM-M5-01
+    modulo: CM
+    nombre: "Reconstruido aplicable (orden normal)"
+    prioridad: 45
+    si:
+      - {hecho: invertir_4_5, op: eq, valor: false}
+      - {hecho: metodos_descartados, op: contiene, valor: 4}
+      - {hecho: metodo_sugerido, op: desconocido}
+      - {hecho: costos_productor_disponibles, op: eq, valor: true}
+    entonces:
+      - {accion: sugerir_metodo, metodo: 5}
+    fundamento: "Arts. 71 fr. IV y 77 LA; Art. 6 Acuerdo OMC"
+    explicacion: "El productor proporciona sus costos, por lo que el valor se reconstruye sumando materiales, fabricación, gastos generales, utilidad y transporte."
+
+  - id: CM-M5-02
+    modulo: CM
+    nombre: "Reconstruido aplicable (orden invertido)"
+    prioridad: 50
+    si:
+      - {hecho: invertir_4_5, op: eq, valor: true}
+      - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: metodo_sugerido, op: desconocido}
+      - {hecho: costos_productor_disponibles, op: eq, valor: true}
+    entonces:
+      - {accion: sugerir_metodo, metodo: 5}
+    fundamento: "Arts. 71 último párrafo y 77 LA; Arts. 4 y 6 Acuerdo OMC"
+    explicacion: "A petición del importador se aplica el método reconstruido antes que el deductivo, y el productor proporciona sus costos."
+
+  - id: CM-M5-03
+    modulo: CM
+    nombre: "Reconstruido no aplicable"
+    prioridad: 50
+    si:
+      - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: costos_productor_disponibles, op: eq, valor: false}
+    entonces:
+      - {accion: descartar_metodo, metodo: 5}
+    fundamento: "Art. 77 LA; Art. 6 Acuerdo OMC"
+    explicacion: "No se cuenta con información verificable de costos del productor extranjero."
+
+  - id: CM-M6-01
+    modulo: CM
+    nombre: "Último recurso"
+    prioridad: 40
+    si:
+      - {hecho: metodos_descartados, op: contiene, valor: 4}
+      - {hecho: metodos_descartados, op: contiene, valor: 5}
+      - {hecho: metodo_sugerido, op: desconocido}
+    entonces:
+      - {accion: sugerir_metodo, metodo: 6}
+      - {accion: nota, texto: "No pueden usarse como base: precios de mercancías producidas en México, el más alto de dos valores, precios del mercado interno del país exportador, costos distintos del método reconstruido, precios de exportación a terceros países ni valores mínimos o arbitrarios."}
+    fundamento: "Arts. 71 fr. V y 78 LA; Art. 7 Acuerdo OMC"
+    explicacion: "Ningún método anterior es aplicable; se aplican los métodos anteriores con flexibilidad razonable, respetando las prohibiciones legales."
+
+  # ============================ CAPA 2 ==============================
+
+  - id: C2-PRE-01
+    modulo: C2
+    nombre: "Precio pagado o por pagar"
+    prioridad: 30
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+    entonces:
+      - {accion: calcular, hecho: valor_aduana_moneda_factura, expr: "precio_total + pagos_indirectos + condicion_monto"}
+    fundamento: "Art. 64 LA; Art. 1 y Nota interpretativa al Art. 1 Acuerdo OMC"
+    explicacion: "La base es el total pagado o por pagar al vendedor, incluidos pagos indirectos y el valor de condiciones cuantificables."
+
+  - id: C2-INC-01
+    modulo: C2
+    nombre: "Comisiones de venta"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: comisiones_venta, op: gt, valor: 0}
+    entonces:
+      - {accion: sumar, conceptos: [comisiones_venta]}
+    fundamento: "Art. 65 fr. I inciso a) LA; Art. 8.1 a) i) Acuerdo OMC"
+    explicacion: "Las comisiones y corretajes pagados por el importador, distintos de las comisiones de compra, forman parte del valor."
+
+  - id: C2-INC-02
+    modulo: C2
+    nombre: "Envases no incluidos"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: envases_no_incluidos, op: gt, valor: 0}
+    entonces:
+      - {accion: sumar, conceptos: [envases_no_incluidos]}
+    fundamento: "Art. 65 fr. I inciso b) LA; Art. 8.1 a) ii) Acuerdo OMC"
+    explicacion: "El costo de los envases que forman un todo con la mercancía se suma si no venía en el precio."
+
+  - id: C2-INC-03
+    modulo: C2
+    nombre: "Embalaje no incluido"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: embalaje_no_incluido, op: gt, valor: 0}
+    entonces:
+      - {accion: sumar, conceptos: [embalaje_no_incluido]}
+    fundamento: "Art. 65 fr. I inciso c) LA; Art. 8.1 a) iii) Acuerdo OMC"
+    explicacion: "Los gastos de embalaje se suman si no venían en el precio."
+
+  - id: C2-INC-04
+    modulo: C2
+    nombre: "Embalaje ya facturado"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: embalaje_en_factura, op: gt, valor: 0}
+    entonces:
+      - {accion: nota, texto: "El embalaje ya viene facturado como partida y forma parte del precio; no se suma de nuevo."}
+    fundamento: "Art. 65 fr. I inciso c) LA"
+    explicacion: "Evita contar dos veces el embalaje que ya forma parte del total de la factura."
+
+  - id: C2-INC-05
+    modulo: C2
+    nombre: "Transporte en EXW"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: incoterm, op: eq, valor: EXW}
+    entonces:
+      - {accion: sumar, conceptos: [carga_origen, flete_origen, flete_internacional, seguro, gastos_conexos]}
+    fundamento: "Arts. 56 fr. I y 65 fr. I inciso d) LA; Art. 8.2 Acuerdo OMC"
+    explicacion: "En EXW el precio no incluye ningún transporte: se suman carga, flete en origen, flete internacional, seguro y gastos conexos hasta territorio nacional."
+
+  - id: C2-INC-06
+    modulo: C2
+    nombre: "Transporte en FCA, FAS y FOB"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: incoterm, op: in, valor: [FCA, FAS, FOB]}
+    entonces:
+      - {accion: sumar, conceptos: [flete_internacional, seguro, gastos_conexos]}
+    fundamento: "Arts. 56 fr. I y 65 fr. I inciso d) LA; Art. 8.2 Acuerdo OMC"
+    explicacion: "El vendedor entrega en origen: se suman flete internacional, seguro y gastos conexos hasta territorio nacional."
+
+  - id: C2-INC-07
+    modulo: C2
+    nombre: "Transporte en CFR y CPT"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: incoterm, op: in, valor: [CFR, CPT]}
+    entonces:
+      - {accion: sumar, conceptos: [seguro]}
+    fundamento: "Art. 65 fr. I inciso d) LA; Art. 8.2 b) Acuerdo OMC"
+    explicacion: "El precio ya incluye el flete hasta destino; solo se suma el seguro."
+
+  - id: C2-INC-08
+    modulo: C2
+    nombre: "Transporte en CIF y CIP"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: incoterm, op: in, valor: [CIF, CIP]}
+    entonces:
+      - {accion: nota, texto: "El precio ya incluye flete y seguro hasta destino; no se suman."}
+    fundamento: "Art. 65 fr. I inciso d) LA; Art. 8.2 Acuerdo OMC"
+    explicacion: "Flete y seguro ya forman parte del precio pactado."
+
+  - id: C2-INC-09
+    modulo: C2
+    nombre: "Transporte en grupo D"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: incoterm, op: in, valor: [DAP, DPU, DDP]}
+    entonces:
+      - {accion: nota, texto: "Incoterm del grupo D tratado como CIF (SP-02); revisar que los conceptos posteriores a la llegada vengan desglosados para restarlos."}
+    fundamento: "Arts. 65 fr. I inciso d) y 66 LA; Supuesto SP-02"
+    explicacion: "El precio ya incluye la entrega en México; no se suma transporte y se restan los conceptos posteriores si están desglosados."
+
+  - id: C2-INC-10
+    modulo: C2
+    nombre: "Bienes y servicios aportados (assists)"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: assists, op: gt, valor: 0}
+    entonces:
+      - {accion: sumar, conceptos: [assists]}
+    fundamento: "Art. 65 fr. II LA; Art. 8.1 b) Acuerdo OMC"
+    explicacion: "Los bienes o servicios que el importador aportó gratis o a precio reducido para producir la mercancía forman parte del valor."
+
+  - id: C2-INC-11
+    modulo: C2
+    nombre: "Regalías y licencias"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: regalias, op: gt, valor: 0}
+    entonces:
+      - {accion: sumar, conceptos: [regalias]}
+    fundamento: "Art. 65 fr. III LA; Art. 8.1 c) Acuerdo OMC"
+    explicacion: "Las regalías pagadas como condición de la venta forman parte del valor."
+
+  - id: C2-INC-12
+    modulo: C2
+    nombre: "Reversión al vendedor"
+    prioridad: 25
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: reversion_cuantificable, op: eq, valor: true}
+      - {hecho: reversion_monto, op: gt, valor: 0}
+    entonces:
+      - {accion: sumar, conceptos: [reversion_monto]}
+    fundamento: "Art. 65 fr. IV LA; Art. 8.1 d) Acuerdo OMC"
+    explicacion: "La parte del producto de la reventa que regresa al vendedor forma parte del valor."
+
+  - id: C2-NOI-01
+    modulo: C2
+    nombre: "Servicios posteriores a la importación"
+    prioridad: 20
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: no_integrables_post_importacion, op: gt, valor: 0}
+    entonces:
+      - {accion: restar, conceptos: [no_integrables_post_importacion]}
+    fundamento: "Art. 66 fr. I inciso a) LA; Nota interpretativa al Art. 1 Acuerdo OMC"
+    explicacion: "La instalación, montaje, mantenimiento o asistencia técnica posteriores a la importación no forman parte del valor si vienen desglosados."
+
+  - id: C2-NOI-02
+    modulo: C2
+    nombre: "Transporte dentro de México"
+    prioridad: 20
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: flete_seguro_en_mexico, op: gt, valor: 0}
+    entonces:
+      - {accion: restar, conceptos: [flete_seguro_en_mexico]}
+    fundamento: "Art. 66 fr. I inciso b) LA; Nota interpretativa al Art. 1 Acuerdo OMC"
+    explicacion: "El transporte y seguro posteriores a la llegada a México no forman parte del valor si vienen desglosados."
+
+  - id: C2-NOI-03
+    modulo: C2
+    nombre: "Contribuciones mexicanas"
+    prioridad: 20
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: contribuciones_mx, op: gt, valor: 0}
+    entonces:
+      - {accion: restar, conceptos: [contribuciones_mx]}
+    fundamento: "Art. 66 fr. I inciso c) LA; Nota interpretativa al Art. 1 Acuerdo OMC"
+    explicacion: "Las contribuciones y cuotas compensatorias mexicanas no forman parte del valor si vienen desglosadas."
+
+  - id: C2-NOI-04
+    modulo: C2
+    nombre: "Intereses por financiamiento"
+    prioridad: 20
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: intereses_desglosados, op: gt, valor: 0}
+      - {hecho: intereses_pactados_por_escrito, op: eq, valor: true}
+    entonces:
+      - {accion: restar, conceptos: [intereses_desglosados]}
+    fundamento: "Decisión del Comité de Valoración en Aduana de la OMC sobre intereses; Supuesto SP-03 (fundamento nacional por confirmar)"
+    explicacion: "Los intereses por financiamiento pactados por escrito y desglosados no forman parte del valor."
+
+  - id: C2-TC-01
+    modulo: C2
+    nombre: "Conversión a pesos"
+    prioridad: 10
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: moneda, op: ne, valor: MXN}
+    entonces:
+      - {accion: calcular, hecho: valor_aduana_mxn, expr: "valor_aduana_moneda_factura * tipo_cambio"}
+    fundamento: "Art. 56 LA; Art. 20 CFF; Supuesto SP-04"
+    explicacion: "El valor en moneda extranjera se convierte a pesos con el tipo de cambio aplicable."
+
+  - id: C2-TC-02
+    modulo: C2
+    nombre: "Factura en pesos"
+    prioridad: 10
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: moneda, op: eq, valor: MXN}
+    entonces:
+      - {accion: calcular, hecho: valor_aduana_mxn, expr: "valor_aduana_moneda_factura"}
+    fundamento: "Art. 56 LA"
+    explicacion: "La factura ya está en pesos; no se requiere conversión."
+
+  - id: C2-NOT-01
+    modulo: C2
+    nombre: "Origen preferencial"
+    prioridad: 5
+    si:
+      - {hecho: origen_preferencial_declarado, op: eq, valor: true}
+    entonces:
+      - {accion: nota, texto: "La declaración de origen preferencial no modifica el valor en aduana; es relevante para la tasa arancelaria preferencial (p. ej., TLCUEM)."}
+    fundamento: "Arts. 64 a 66 LA (por exclusión)"
+    explicacion: "El origen de la mercancía afecta el arancel aplicable, no la base gravable."
+
+  - id: C2-NOT-02
+    modulo: C2
+    nombre: "Comisiones de compra"
+    prioridad: 5
+    si:
+      - {hecho: comisiones_compra, op: gt, valor: 0}
+    entonces:
+      - {accion: nota, texto: "Las comisiones de compra no se suman al valor en aduana."}
+    fundamento: "Art. 65 fr. I inciso a) LA; Art. 8.1 a) i) Acuerdo OMC"
+    explicacion: "La ley excluye expresamente las comisiones pagadas al agente propio del comprador."
