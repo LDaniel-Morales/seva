@@ -6,6 +6,7 @@ import HistorialView from '@/views/HistorialView.vue'
 import InicioView from '@/views/InicioView.vue'
 import LoginView from '@/views/LoginView.vue'
 import NuevoAnalisisView from '@/views/NuevoAnalisisView.vue'
+import UsuariosView from '@/views/UsuariosView.vue'
 
 // meta.publica: no requiere sesión · meta.soloInvitado: redirige a inicio si ya hay sesión
 // meta.sinLayout: sin barra lateral · meta.roles: roles que pueden entrar
@@ -14,6 +15,7 @@ export const routes = [
   { path: '/analisis/nuevo', name: 'nuevo-analisis', component: NuevoAnalisisView },
   { path: '/analisis/:id(\\d+)', name: 'analisis', component: AnalisisView },
   { path: '/historial', name: 'historial', component: HistorialView },
+  { path: '/usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: ['admin'] } },
   {
     path: '/login',
     name: 'login',

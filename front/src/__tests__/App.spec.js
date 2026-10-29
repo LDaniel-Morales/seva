@@ -67,4 +67,14 @@ describe('App', () => {
     expect(sesion.autenticado).toBe(false)
     expect(router.currentRoute.value.name).toBe('login')
   })
+
+  it('muestra el enlace de usuarios solo al admin', async () => {
+    const sesion = iniciarSesion()
+    const { wrapper } = await montarEn('/')
+    expect(wrapper.find('nav').text()).not.toContain('Usuarios')
+
+    sesion.usuario = { nombre: 'Admin', rol: 'admin' }
+    await flushPromises()
+    expect(wrapper.find('nav').text()).toContain('Usuarios')
+  })
 })

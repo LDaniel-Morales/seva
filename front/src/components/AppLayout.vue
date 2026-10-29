@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { useSesionStore } from '@/stores/sesion'
@@ -11,12 +12,14 @@ function salir() {
   router.push({ name: 'login' })
 }
 
-// Las vistas de análisis, historial y usuarios se agregan aquí conforme existan sus rutas.
-const navegacion = [
+const ENLACES = [
   { nombre: 'inicio', texto: 'Inicio' },
   { nombre: 'nuevo-analisis', texto: 'Nuevo análisis' },
   { nombre: 'historial', texto: 'Historial' },
+  { nombre: 'usuarios', texto: 'Usuarios', soloAdmin: true },
 ]
+
+const navegacion = computed(() => ENLACES.filter((enlace) => !enlace.soloAdmin || sesion.esAdmin))
 </script>
 
 <template>
@@ -158,8 +161,20 @@ nav {
     padding: var(--espacio-3) var(--espacio-4);
   }
 
+  .sidebar {
+    flex-wrap: wrap;
+  }
+
+  /* En celular la navegación ocupa su propia fila y se desplaza si no cabe. */
   nav {
     flex-direction: row;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .sidebar__enlace {
+    white-space: nowrap;
   }
 
   .cuenta {
