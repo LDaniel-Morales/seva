@@ -70,3 +70,12 @@ def test_rechaza_una_contrasena_corta(settings, capsys):
 
     assert main(settings, entorno, sin_consola, sin_consola) == 1
     assert "al menos 8" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("correo", ["sin-arroba", "admin@seva.local"])
+def test_rechaza_un_correo_que_no_podria_iniciar_sesion(settings, capsys, correo):
+    entorno = ENTORNO | {"SEVA_ADMIN_CORREO": correo}
+
+    assert main(settings, entorno, sin_consola, sin_consola) == 1
+    assert "no es válido" in capsys.readouterr().err
+    assert usuarios(settings) == []
