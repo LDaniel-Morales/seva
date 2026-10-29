@@ -1,38 +1,4 @@
-from datetime import UTC, datetime
-
 import pytest
-
-from app.models import Analisis, Rol
-from tests.test_analisis_api import FACTURA, RESPUESTAS
-
-
-@pytest.fixture
-def escenario(client, con_sesion):
-    """Ana tiene un borrador y dos completos (método 1); Luis, un borrador."""
-    ana, encabezados_ana = con_sesion("ana@seva.mx")
-    luis, encabezados_luis = con_sesion("luis@seva.mx")
-    _, encabezados_admin = con_sesion("admin@seva.mx", Rol.admin)
-
-    def crear(encabezados, respuestas=None):
-        cuerpo = {"factura": FACTURA, "respuestas": respuestas or {}}
-        return client.post("/analisis", json=cuerpo, headers=encabezados).json()["id"]
-
-    ids = {
-        "ana_borrador": crear(encabezados_ana),
-        "ana_completo_1": crear(encabezados_ana, RESPUESTAS),
-        "ana_completo_2": crear(encabezados_ana, RESPUESTAS),
-        "luis_borrador": crear(encabezados_luis),
-    }
-    # El primer análisis de Ana se fecha en septiembre para probar los filtros de fecha.
-    with client.app.state.sesiones() as sesion:
-        sesion.get(Analisis, ids["ana_borrador"]).creado_en = datetime(2026, 9, 15, 12, tzinfo=UTC)
-        sesion.commit()
-    return {
-        "ids": ids,
-        "ana": (ana, encabezados_ana),
-        "luis": (luis, encabezados_luis),
-        "admin": encabezados_admin,
-    }
 
 
 def ids_de(respuesta) -> list[int]:

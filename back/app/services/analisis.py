@@ -91,6 +91,45 @@ def listar_analisis(
     return list(elementos), total
 
 
+@dataclass(frozen=True)
+class Resumen:
+    total: int
+    borradores: int
+    completos: int
+    # Método sugerido (1 a 6) → análisis completos que lo concluyeron.
+    por_metodo: dict[int, int]
+    ultimos: list[Analisis]
+
+
+def resumir_analisis(sesion: Session, usuario: Usuario, cuantos_ultimos: int = 5) -> Resumen:
+    visibles = consulta_visible(usuario).subquery()
+    por_estado = dict(
+        sesion.execute(select(visibles.c.estado, func.count()).group_by(visibles.c.estado)).all()
+    )
+    por_metodo = dict(
+        sesion.execute(
+            select(visibles.c.metodo_sugerido, func.count())
+            .where(visibles.c.estado == EstadoAnalisis.completo)
+            .group_by(visibles.c.metodo_sugerido)
+        ).all()
+    )
+    ultimos = sesion.scalars(
+        consulta_visible(usuario)
+        .options(joinedload(Analisis.usuario))
+        .order_by(Analisis.creado_en.desc(), Analisis.id.desc())
+        .limit(cuantos_ultimos)
+    ).all()
+    borradores = por_estado.get(EstadoAnalisis.borrador, 0)
+    completos = por_estado.get(EstadoAnalisis.completo, 0)
+    return Resumen(
+        total=borradores + completos,
+        borradores=borradores,
+        completos=completos,
+        por_metodo={metodo: por_metodo.get(metodo, 0) for metodo in range(1, 7)},
+        ultimos=list(ultimos),
+    )
+
+
 def _inicio_del_dia(dia: date) -> datetime:
     return datetime.combine(dia, time.min, tzinfo=UTC)
 

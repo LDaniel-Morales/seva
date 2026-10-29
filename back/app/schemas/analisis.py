@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-from app.models import EstadoAnalisis
+from app.models import Analisis, EstadoAnalisis
 
 VERSION_CONTRATO = "1.0"
 
@@ -97,6 +97,24 @@ class AnalisisResumen(BaseModel):
     version_base: str
     creado_en: datetime
     actualizado_en: datetime
+
+    @classmethod
+    def desde(cls, analisis: Analisis) -> "AnalisisResumen":
+        factura = analisis.entrada["factura"]
+        return cls(
+            id=analisis.id,
+            usuario_id=analisis.usuario_id,
+            usuario_nombre=analisis.usuario.nombre,
+            estado=analisis.estado,
+            metodo_sugerido=analisis.metodo_sugerido,
+            valor_aduana_mxn=analisis.valor_aduana_mxn,
+            precio_total=factura["precio_total"],
+            moneda=factura["moneda"],
+            incoterm=factura["incoterm"],
+            version_base=analisis.version_base,
+            creado_en=analisis.creado_en,
+            actualizado_en=analisis.actualizado_en,
+        )
 
 
 class PaginaAnalisis(BaseModel):
