@@ -13,9 +13,9 @@ def errores_de(datos) -> list[str]:
 
 
 def test_carga_la_base_real(base_real):
-    assert base_real.version == "0.1.0"
-    assert len(base_real.reglas) == 45
-    assert len(base_real.hechos) == 50
+    assert base_real.version == "0.1.1"
+    assert len(base_real.reglas) == 50
+    assert len(base_real.hechos) == 54
 
 
 def test_ordena_por_prioridad_y_conserva_el_orden_del_yaml_en_empates(base_real):
@@ -23,7 +23,7 @@ def test_ordena_por_prioridad_y_conserva_el_orden_del_yaml_en_empates(base_real)
     assert prioridades == sorted(prioridades, reverse=True)
 
     empatadas = [regla.id for regla in base_real.reglas if regla.prioridad == 95]
-    assert empatadas == ["C1-F1-01", "C1-F1-02"]
+    assert empatadas == ["C1-F1-00", "C1-F1-01", "C1-F1-02"]
 
 
 def test_acepta_la_base_minima(base_minima):
@@ -126,4 +126,4 @@ def test_la_app_no_arranca_con_una_base_invalida(tmp_path):
 
 
 def test_la_app_carga_la_base_al_arrancar(client):
-    assert client.app.state.base.version == "0.1.0"
+    assert client.app.state.base.version == "0.1.1"
