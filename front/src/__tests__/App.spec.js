@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -6,6 +6,9 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { guardaDeSesion, routes } from '../router'
 import { useSesionStore } from '../stores/sesion'
 import App from '../App.vue'
+import * as estadisticas from '../api/estadisticas'
+
+vi.mock('../api/estadisticas')
 
 async function montarEn(ruta) {
   const router = createRouter({ history: createMemoryHistory(), routes })
@@ -26,6 +29,14 @@ describe('App', () => {
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
+    estadisticas.obtenerResumen.mockResolvedValue({
+      total: 0,
+      borradores: 0,
+      completos: 0,
+      por_metodo: [],
+      ultimos: [],
+    })
+    estadisticas.obtenerVersionBase.mockResolvedValue(null)
   })
 
   it('muestra el inicio dentro del layout cuando hay sesión', async () => {
@@ -35,7 +46,7 @@ describe('App', () => {
 
     expect(wrapper.find('.sidebar').exists()).toBe(true)
     expect(wrapper.find('.cuenta').text()).toContain('Ana Pérez')
-    expect(wrapper.text()).toContain('Sistema Experto de Valoración Aduanera')
+    expect(wrapper.text()).toContain('Hola, Ana Pérez')
   })
 
   it('muestra el login sin layout cuando no hay sesión', async () => {
