@@ -1,12 +1,24 @@
-from fastapi import APIRouter, HTTPException, status
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.core.dependencias import BaseActual, SesionDB, UsuarioActual
+from app.models import Analisis, EstadoAnalisis
 from app.motor import HechosInvalidos
-from app.schemas.analisis import AnalisisCrear, AnalisisLeer, AnalisisResponder
+from app.schemas.analisis import (
+    AnalisisCrear,
+    AnalisisLeer,
+    AnalisisResponder,
+    AnalisisResumen,
+    PaginaAnalisis,
+)
 from app.services.analisis import (
     AnalisisCompleto,
     AnalisisNoEncontrado,
+    FiltrosHistorial,
     crear_analisis,
+    listar_analisis,
     obtener_analisis,
     responder_analisis,
 )
@@ -23,6 +35,47 @@ def _datos_invalidos(error: HechosInvalidos) -> HTTPException:
 
 def _no_encontrado() -> HTTPException:
     return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="El análisis no existe.")
+
+
+def resumir(analisis: Analisis) -> AnalisisResumen:
+    factura = analisis.entrada["factura"]
+    return AnalisisResumen(
+        id=analisis.id,
+        usuario_id=analisis.usuario_id,
+        usuario_nombre=analisis.usuario.nombre,
+        estado=analisis.estado,
+        metodo_sugerido=analisis.metodo_sugerido,
+        valor_aduana_mxn=analisis.valor_aduana_mxn,
+        precio_total=factura["precio_total"],
+        moneda=factura["moneda"],
+        incoterm=factura["incoterm"],
+        version_base=analisis.version_base,
+        creado_en=analisis.creado_en,
+        actualizado_en=analisis.actualizado_en,
+    )
+
+
+@router.get("")
+def listar(
+    usuario: UsuarioActual,
+    sesion: SesionDB,
+    pagina: Annotated[int, Query(ge=1)] = 1,
+    tamano: Annotated[int, Query(ge=1, le=100)] = 20,
+    desde: date | None = None,
+    hasta: date | None = None,
+    metodo: Annotated[int | None, Query(ge=1, le=6)] = None,
+    estado: EstadoAnalisis | None = None,
+    usuario_id: int | None = None,
+) -> PaginaAnalisis:
+    """Historial: un aduanero ve los suyos; el admin, todos o los de `usuario_id`."""
+    filtros = FiltrosHistorial(desde, hasta, metodo, estado, usuario_id)
+    elementos, total = listar_analisis(sesion, usuario, filtros, pagina, tamano)
+    return PaginaAnalisis(
+        elementos=[resumir(analisis) for analisis in elementos],
+        total=total,
+        pagina=pagina,
+        tamano=tamano,
+    )
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

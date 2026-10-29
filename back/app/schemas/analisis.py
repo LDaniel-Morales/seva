@@ -80,3 +80,27 @@ class AnalisisLeer(BaseModel):
     version_base: str
     creado_en: datetime
     actualizado_en: datetime
+
+
+class AnalisisResumen(BaseModel):
+    """Fila del historial: lo necesario para listar sin cargar el resultado completo."""
+
+    id: int
+    usuario_id: int
+    usuario_nombre: str
+    estado: EstadoAnalisis
+    metodo_sugerido: int | None
+    valor_aduana_mxn: Decimal | None
+    precio_total: Decimal
+    moneda: str
+    incoterm: str
+    version_base: str
+    creado_en: datetime
+    actualizado_en: datetime
+
+
+class PaginaAnalisis(BaseModel):
+    elementos: list[AnalisisResumen]
+    total: int
+    pagina: int
+    tamano: int
