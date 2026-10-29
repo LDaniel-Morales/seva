@@ -36,6 +36,7 @@ class ResultadoInferencia:
     notas: list[Nota]
     # Vacía cuando el análisis está completo; si no, lo que falta contestar en la capa actual.
     preguntas: list[Pregunta]
+    descartes: dict[int, str]
     version_base: str
 
     @property
@@ -73,6 +74,7 @@ def inferir(base: BaseConocimiento, entrada: dict[str, Any]) -> ResultadoInferen
         traza=traza,
         notas=estado.notas,
         preguntas=preguntas_pendientes(base, estado.hechos, disparadas),
+        descartes=estado.descartes,
         version_base=base.version,
     )
 
