@@ -8,7 +8,7 @@ import EyebrowLabel from '@/components/EyebrowLabel.vue'
 import AyudaIncoterm from '@/components/analisis/AyudaIncoterm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
 import PreguntasForm from '@/components/analisis/PreguntasForm.vue'
-import ResumenResultado from '@/components/analisis/ResumenResultado.vue'
+import ResultadoAnalisis from '@/components/analisis/ResultadoAnalisis.vue'
 import { CAPAS } from '@/utils/etiquetas'
 
 const TITULOS = {
@@ -81,7 +81,7 @@ watch(() => route.params.id, cargar, { immediate: true })
 
       <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
 
-      <ResumenResultado v-if="completo" :resultado="resultado" />
+      <ResultadoAnalisis v-if="completo" :resultado="resultado" :entrada="analisis.entrada" />
 
       <template v-else>
         <p v-if="capa === 'CM' && descarteMetodo1" class="vista__aviso">
