@@ -177,7 +177,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Mover `knowledge/anexo-c.md` a `docs/anexos/anexo-c.md` y regenerarlo con el comando de CLAUDE.md
 - [x] `.gitignore`: `*.db`, `.env`, `.venv/`, `__pycache__/`, `node_modules/`, `dist/`, `.pytest_cache/`, `.ruff_cache/`
 - [x] Crear `data/casos/` con un `README.md` que explique el formato de un caso
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T02 · Andamiar `back/` con FastAPI, uv, Ruff y pytest
 `(3 pts)` · Persona A · S0 · Must · Rama `chore/e0-t02-back`
@@ -186,7 +186,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] `GET /health` con su prueba
 - [x] Configuración por variables de entorno (`app/core/config.py`) y `.env.example`
 - [x] `ruff check .` y `pytest` pasan
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T03 · Andamiar `front/` con Vue 3, Vite, Router, Pinia y Vitest
 `(3 pts)` · Persona B · S0 · Must · Rama `chore/e0-t03-front`
@@ -194,7 +194,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Estructura `src/{views,components,stores,router,api}`
 - [x] Vitest, ESLint y Prettier configurados; scripts `dev`, `test`, `lint`
 - [x] `VITE_API_URL` en `.env.example`
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T04 · Aplicar los tokens del sistema de diseño y el layout base
 `(2 pts)` · Persona B · S0 · Must · Rama `style/e0-t04-diseno`
@@ -202,20 +202,20 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Space Grotesk (títulos) y DM Sans (cuerpo)
 - [x] Componentes base: tarjeta (borde fino, radio 16px), etiqueta eyebrow y botón
 - [x] Layout con barra lateral y área de contenido
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T05 · Configurar CI para los PR hacia `dev`
 `(2 pts)` · Persona A · S0 · **Should** · Rama `ci/e0-t05-github-actions`
 - [x] Job `back`: instalar, `ruff check .`, `pytest`
 - [x] Job `front`: `npm ci`, `npm run lint`, `npm run test`
 - [x] Job `conocimiento`: ejecutar `generar_anexo_c.py` y fallar si el Anexo C quedó desactualizado
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T06 · Publicar el plan Scrum y las convenciones
 `(1 pt)` · Persona B · S0 · Must · Rama `docs/plan-scrum`
 - [x] Crear `docs/scrum.md` (este documento)
 - [ ] Revisión del equipo en el primer planning
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 ---
 
@@ -227,36 +227,36 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 
 #### E1-T07 · Cargar y validar la base de conocimiento contra el catálogo de hechos
 `(3 pts)` · Persona A · S1 · Must · Depende de E0-T02 · Rama `feat/e1-t07-cargar-base`
-- [ ] `motor/base.py`: carga el YAML al iniciar la app
-- [ ] Valida que cada hecho usado en `si`/`entonces` exista en el catálogo
-- [ ] Valida que cada regla tenga `fundamento` y `explicacion`, y que operadores y acciones sean válidos
-- [ ] Error claro si la base es inválida; la app no arranca
-- [ ] Pruebas con una base válida y con bases inválidas
-- [ ] DoD cumplida
+- [x] `motor/base.py`: carga el YAML al iniciar la app
+- [x] Valida que cada hecho usado en `si`/`entonces` exista en el catálogo
+- [x] Valida que cada regla tenga `fundamento` y `explicacion`, y que operadores y acciones sean válidos
+- [x] Error claro si la base es inválida; la app no arranca
+- [x] Pruebas con una base válida y con bases inválidas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E1-T08 · Evaluar los 10 operadores de condición
 `(3 pts)` · Persona A · S1 · Must · Depende de E1-T07 · Rama `feat/e1-t08-operadores`
-- [ ] `eq`, `ne`, `in`, `gt`, `vacio`, `no_vacio`, `contiene`, `no_contiene`, `conocido`, `desconocido`
-- [ ] Comparaciones numéricas con `Decimal`, nunca `float`
-- [ ] Una condición sobre un hecho desconocido no falla: se reporta como faltante
-- [ ] Pruebas parametrizadas por operador
-- [ ] DoD cumplida
+- [x] `eq`, `ne`, `in`, `gt`, `vacio`, `no_vacio`, `contiene`, `no_contiene`, `conocido`, `desconocido`
+- [x] Comparaciones numéricas con `Decimal`, nunca `float`
+- [x] Una condición sobre un hecho desconocido no falla: se reporta como faltante
+- [x] Pruebas parametrizadas por operador
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E1-T09 · Ejecutar las 7 acciones
 `(3 pts)` · Persona A · S1 · Must · Depende de E1-T07 · Rama `feat/e1-t09-acciones`
-- [ ] `asignar`, `descartar_metodo`, `sugerir_metodo`, `sumar`, `restar`, `calcular`, `nota`
-- [ ] `sumar` y `restar` acumulan en incrementables y no integrables con su concepto
-- [ ] Pruebas por acción
-- [ ] DoD cumplida
+- [x] `asignar`, `descartar_metodo`, `sugerir_metodo`, `sumar`, `restar`, `calcular`, `nota`
+- [x] `sumar` y `restar` acumulan en incrementables y no integrables con su concepto
+- [x] Pruebas por acción
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E1-T10 · Encadenar hacia adelante con disparo único y traza
 `(5 pts)` · Persona A · S1 · Must · Depende de E1-T08, E1-T09 · Rama `feat/e1-t10-encadenamiento`
-- [ ] Evalúa reglas por prioridad descendente y repite hasta que ningún hecho cambie
-- [ ] Cada regla se dispara una sola vez por análisis
-- [ ] Traza: reglas disparadas en orden, con explicación y fundamento
-- [ ] Protección contra ciclos (límite de iteraciones con error explícito)
-- [ ] Pruebas del orden de disparo y de la condición de paro
-- [ ] DoD cumplida
+- [x] Dispara la regla habilitada de mayor prioridad y vuelve a empezar hasta que ninguna esté habilitada
+- [x] Cada regla se dispara una sola vez por análisis
+- [x] Traza: reglas disparadas en orden, con explicación y fundamento
+- [x] Terminación garantizada: cada regla se dispara una vez, así que hay a lo más tantas vueltas como reglas
+- [x] Pruebas del orden de disparo y de la condición de paro
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E1-T16 · Devolver preguntas pendientes cuando faltan hechos
 `(3 pts)` · Persona A · S2 · Must · Depende de E1-T10 · Rama `feat/e1-t16-preguntas`
@@ -264,6 +264,8 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [ ] Solo pregunta lo necesario para la siguiente regla (orden F0 → F5 → cascada → Capa 2)
 - [ ] Estado `borrador` si hay preguntas pendientes, `completo` si no
 - [ ] Pruebas: factura sin respuestas, respuestas parciales y completas
+- [ ] Corregir C1-FIN-01: concluye método 1 si `restriccion_existe`, `condicion_existe` o `reversion_existe` son verdaderos pero falta su detalle (tipo o cuantificable), o si hay vinculación y falta `vinculacion_influyo`
+- [ ] Corregir C2-PRE-01: usa `condicion_monto`, que solo se pregunta cuando hay condición; sin condición no se calcula el valor en aduana
 - [ ] DoD cumplida
 
 #### E1-T17 · Ensamblar la salida del motor
@@ -299,25 +301,25 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 
 #### E2-T11 · Crear los modelos `usuarios` y `analisis` y la sesión de SQLite
 `(3 pts)` · Persona B · S1 · Must · Depende de E0-T02 · Rama `feat/e2-t11-modelos`
-- [ ] Modelos SQLAlchemy 2 con los campos mínimos de CLAUDE.md §8
-- [ ] Creación de tablas al arrancar; archivo `.db` fuera del control de versiones
-- [ ] Dependencia `get_db` y base de datos temporal para las pruebas
-- [ ] DoD cumplida
+- [x] Modelos SQLAlchemy 2 con los campos mínimos de CLAUDE.md §8
+- [x] Creación de tablas al arrancar; archivo `.db` fuera del control de versiones
+- [x] Dependencia `get_db` y base de datos temporal para las pruebas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E2-T12 · Implementar login con JWT y hash Argon2
 `(3 pts)` · Persona B · S1 · Must · Depende de E2-T11 · Rama `feat/e2-t12-auth`
-- [ ] `POST /auth/login` y `GET /auth/yo`
-- [ ] Hash Argon2 (o bcrypt); JWT de acceso con expiración configurable
-- [ ] Todas las rutas protegidas excepto `/auth/login` y `/health`
-- [ ] Un usuario desactivado no puede iniciar sesión
-- [ ] Dependencias `usuario_actual` y `requiere_rol("admin")`
-- [ ] DoD cumplida
+- [x] `POST /auth/login` y `GET /auth/yo`
+- [x] Hash Argon2 (o bcrypt); JWT de acceso con expiración configurable
+- [x] Todas las rutas protegidas excepto `/auth/login` y `/health`
+- [x] Un usuario desactivado no puede iniciar sesión
+- [x] Dependencias `usuario_actual` y `requiere_rol("admin")`
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E2-T13 · Crear el primer admin con un script de arranque
 `(1 pt)` · Persona B · S1 · Must · Depende de E2-T12 · Rama `feat/e2-t13-crear-admin`
-- [ ] `python -m app.scripts.crear_admin` pide los datos por consola o variables de entorno
-- [ ] Sin credenciales fijas en el código
-- [ ] DoD cumplida
+- [x] `python -m app.scripts.crear_admin` pide los datos por consola o variables de entorno
+- [x] Sin credenciales fijas en el código
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E2-T14 · Gestionar usuarios desde la API (admin)
 `(3 pts)` · Persona B · S2 · Must · Depende de E2-T12 · Rama `feat/e2-t14-usuarios`
@@ -374,11 +376,11 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 
 #### E4-T23 · Conectar el cliente API, la sesión y las guardas de ruta
 `(3 pts)` · Persona B · S1 · Must · Depende de E0-T03 · Rama `feat/e4-t23-sesion`
-- [ ] `src/api/cliente.js` con el token en cada petición y cierre de sesión ante 401
-- [ ] Store `sesion` (usuario, rol, token)
-- [ ] Guardas: rutas privadas, solo-admin e invitado
-- [ ] Vista Login con mensajes de error en español
-- [ ] DoD cumplida
+- [x] `src/api/cliente.js` con el token en cada petición y cierre de sesión ante 401
+- [x] Store `sesion` (usuario, rol, token)
+- [x] Guardas: rutas privadas, solo-admin e invitado
+- [x] Vista Login con mensajes de error en español
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E4-T24 · Capturar los datos de la factura (paso 1 del asistente)
 `(5 pts)` · Persona B · S2 · Must · Depende de E3-T19 · Rama `feat/e4-t24-factura`
@@ -443,7 +445,8 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [ ] Sesión con las 7 preguntas de `docs/arbol-decision-seva.md` §8
 - [ ] Decisión sobre cada supuesto SP-01 a SP-04 (se mantiene, se ajusta o se retira)
 - [ ] Solicitar de 5 a 10 casos anonimizados (al menos uno que no sea método 1)
-- [ ] Minuta en `docs/validacion-experto.md`
+- [x] Guía y plantilla de minuta en `docs/validacion-experto.md`
+- [ ] Minuta llenada y subida después de la sesión
 - [ ] DoD cumplida
 
 #### E5-T29 · Aplicar los ajustes validados a la base y publicar la v0.2.0
@@ -508,8 +511,8 @@ Estas tarjetas no tienen sprint. Corresponden a CLAUDE.md §10.
 
 | Sprint | Estado | Puntos hechos | Notas de la retrospectiva |
 |---|---|---|---|
-| S0 | En revisión (PR de `chore/e0-t01-t05`) | 12 / 12 | |
-| S1 | Pendiente | — | |
+| S0 | Terminado (PR #1 y #2) | 12 / 12 | Primer CI en verde. Pendiente: revisión del plan por el equipo |
+| S1 | En curso (`feat/sprint-1`) | 24 / 26 | E5-T15 espera la sesión con el experto (guía lista). Se detectaron dos huecos en la base; se corrigen en E1-T16 |
 | S2 | Pendiente | — | |
 | S3 | Pendiente | — | |
 | S4 | Pendiente | — | |

@@ -1,12 +1,41 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { useSesionStore } from '@/stores/sesion'
 import InicioView from '@/views/InicioView.vue'
+import LoginView from '@/views/LoginView.vue'
 
-export const routes = [{ path: '/', name: 'inicio', component: InicioView }]
+// meta.publica: no requiere sesión · meta.soloInvitado: redirige a inicio si ya hay sesión
+// meta.sinLayout: sin barra lateral · meta.roles: roles que pueden entrar
+export const routes = [
+  { path: '/', name: 'inicio', component: InicioView },
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginView,
+    meta: { publica: true, soloInvitado: true, sinLayout: true },
+  },
+  { path: '/:pathMatch(.*)*', redirect: { name: 'inicio' } },
+]
+
+export function guardaDeSesion(destino) {
+  const sesion = useSesionStore()
+  if (destino.meta.publica) {
+    return destino.meta.soloInvitado && sesion.autenticado ? { name: 'inicio' } : true
+  }
+  if (!sesion.autenticado) {
+    return { name: 'login', query: { redirect: destino.fullPath } }
+  }
+  if (destino.meta.roles && !destino.meta.roles.includes(sesion.usuario?.rol)) {
+    return { name: 'inicio' }
+  }
+  return true
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
+
+router.beforeEach(guardaDeSesion)
 
 export default router

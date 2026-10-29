@@ -1,5 +1,15 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+
+import { useSesionStore } from '@/stores/sesion'
+
+const sesion = useSesionStore()
+const router = useRouter()
+
+function salir() {
+  sesion.cerrarSesion()
+  router.push({ name: 'login' })
+}
 
 // Las vistas de análisis, historial y usuarios se agregan aquí conforme existan sus rutas.
 const navegacion = [{ nombre: 'inicio', texto: 'Inicio' }]
@@ -22,6 +32,11 @@ const navegacion = [{ nombre: 'inicio', texto: 'Inicio' }]
           {{ item.texto }}
         </RouterLink>
       </nav>
+      <div v-if="sesion.usuario" class="cuenta">
+        <span class="cuenta__nombre">{{ sesion.usuario.nombre }}</span>
+        <span class="cuenta__rol">{{ sesion.usuario.rol }}</span>
+        <button type="button" class="cuenta__salir" @click="salir">Cerrar sesión</button>
+      </div>
     </aside>
     <main class="contenido">
       <slot />
@@ -84,6 +99,43 @@ nav {
   color: #fff;
 }
 
+.cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  margin-top: auto;
+  padding: var(--espacio-4) var(--espacio-3) 0;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+
+.cuenta__nombre {
+  font-weight: 600;
+}
+
+.cuenta__rol {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-menta);
+}
+
+.cuenta__salir {
+  align-self: flex-start;
+  margin-top: var(--espacio-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d1fae5;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cuenta__salir:hover {
+  color: #fff;
+}
+
 .contenido {
   padding: var(--espacio-8);
   min-width: 0;
@@ -104,6 +156,24 @@ nav {
 
   nav {
     flex-direction: row;
+  }
+
+  .cuenta {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--espacio-3);
+    margin-top: 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .cuenta__nombre,
+  .cuenta__rol {
+    display: none;
+  }
+
+  .cuenta__salir {
+    margin-top: 0;
   }
 
   .contenido {
