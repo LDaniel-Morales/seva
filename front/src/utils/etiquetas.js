@@ -60,3 +60,13 @@ export function opcionesDe(hecho, dominio) {
   const textos = OPCIONES[hecho] ?? {}
   return dominio.map((valor) => ({ valor, texto: textos[valor] ?? String(valor) }))
 }
+
+export const ESTADOS = {
+  borrador: 'Borrador',
+  completo: 'Completo',
+}
+
+export const ROLES = {
+  admin: 'Administrador',
+  aduanero: 'Aduanero',
+}

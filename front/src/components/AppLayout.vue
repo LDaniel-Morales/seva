@@ -15,6 +15,7 @@ function salir() {
 const navegacion = [
   { nombre: 'inicio', texto: 'Inicio' },
   { nombre: 'nuevo-analisis', texto: 'Nuevo análisis' },
+  { nombre: 'historial', texto: 'Historial' },
 ]
 </script>
 
