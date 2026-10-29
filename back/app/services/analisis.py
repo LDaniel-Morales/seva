@@ -5,10 +5,13 @@ completo con cada respuesta. Un análisis completo es inmutable: si cambian los 
 uno nuevo, para saber qué versión de las reglas produjo cada resultado.
 """
 
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy.orm import Session
+from sqlalchemy import Select, func, select
+from sqlalchemy.orm import Session, joinedload
 
 from app.models import Analisis, EstadoAnalisis, Rol, Usuario
 from app.motor import BaseConocimiento, HechosInvalidos, analizar
@@ -41,6 +44,94 @@ def obtener_analisis(sesion: Session, usuario: Usuario, analisis_id: int) -> Ana
     if analisis is None or (usuario.rol != Rol.admin and analisis.usuario_id != usuario.id):
         raise AnalisisNoEncontrado(analisis_id)
     return analisis
+
+
+@dataclass(frozen=True)
+class FiltrosHistorial:
+    desde: date | None = None
+    hasta: date | None = None
+    metodo: int | None = None
+    estado: EstadoAnalisis | None = None
+    # Solo lo usa el admin; un aduanero siempre ve únicamente los suyos.
+    usuario_id: int | None = None
+
+
+def consulta_visible(usuario: Usuario, usuario_id: int | None = None) -> Select:
+    """Análisis que el usuario puede ver: los suyos, o todos (o los de usuario_id) si es admin."""
+    consulta = select(Analisis)
+    if usuario.rol != Rol.admin:
+        return consulta.where(Analisis.usuario_id == usuario.id)
+    if usuario_id is not None:
+        consulta = consulta.where(Analisis.usuario_id == usuario_id)
+    return consulta
+
+
+def listar_analisis(
+    sesion: Session, usuario: Usuario, filtros: FiltrosHistorial, pagina: int, tamano: int
+) -> tuple[list[Analisis], int]:
+    consulta = consulta_visible(usuario, filtros.usuario_id)
+    # Las fechas se interpretan como días completos en UTC.
+    if filtros.desde:
+        consulta = consulta.where(Analisis.creado_en >= _inicio_del_dia(filtros.desde))
+    if filtros.hasta:
+        siguiente = _inicio_del_dia(filtros.hasta) + timedelta(days=1)
+        consulta = consulta.where(Analisis.creado_en < siguiente)
+    if filtros.metodo is not None:
+        consulta = consulta.where(Analisis.metodo_sugerido == filtros.metodo)
+    if filtros.estado is not None:
+        consulta = consulta.where(Analisis.estado == filtros.estado)
+
+    total = sesion.scalar(select(func.count()).select_from(consulta.subquery()))
+    elementos = sesion.scalars(
+        consulta.options(joinedload(Analisis.usuario))
+        .order_by(Analisis.creado_en.desc(), Analisis.id.desc())
+        .offset((pagina - 1) * tamano)
+        .limit(tamano)
+    ).all()
+    return list(elementos), total
+
+
+@dataclass(frozen=True)
+class Resumen:
+    total: int
+    borradores: int
+    completos: int
+    # Método sugerido (1 a 6) → análisis completos que lo concluyeron.
+    por_metodo: dict[int, int]
+    ultimos: list[Analisis]
+
+
+def resumir_analisis(sesion: Session, usuario: Usuario, cuantos_ultimos: int = 5) -> Resumen:
+    visibles = consulta_visible(usuario).subquery()
+    por_estado = dict(
+        sesion.execute(select(visibles.c.estado, func.count()).group_by(visibles.c.estado)).all()
+    )
+    por_metodo = dict(
+        sesion.execute(
+            select(visibles.c.metodo_sugerido, func.count())
+            .where(visibles.c.estado == EstadoAnalisis.completo)
+            .group_by(visibles.c.metodo_sugerido)
+        ).all()
+    )
+    ultimos = sesion.scalars(
+        consulta_visible(usuario)
+        .options(joinedload(Analisis.usuario))
+        .order_by(Analisis.creado_en.desc(), Analisis.id.desc())
+        .limit(cuantos_ultimos)
+    ).all()
+    borradores = por_estado.get(EstadoAnalisis.borrador, 0)
+    completos = por_estado.get(EstadoAnalisis.completo, 0)
+    return Resumen(
+        total=borradores + completos,
+        borradores=borradores,
+        completos=completos,
+        por_metodo={metodo: por_metodo.get(metodo, 0) for metodo in range(1, 7)},
+        ultimos=list(ultimos),
+    )
+
+
+def _inicio_del_dia(dia: date) -> datetime:
+    return datetime.combine(dia, time.min, tzinfo=UTC)
 
 
 def responder_analisis(

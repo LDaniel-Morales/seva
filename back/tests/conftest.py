@@ -1,8 +1,11 @@
+import json
+from datetime import UTC, datetime
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.core.config import Settings
+from app.core.config import RAIZ_REPO, Settings
 from app.core.db import Base, crear_engine
 from app.main import crear_app
 from app.motor.base import cargar_base
@@ -52,3 +55,36 @@ def con_sesion(client):
         return usuario, {"Authorization": f"Bearer {respuesta.json()['access_token']}"}
 
     return _con_sesion
+
+
+@pytest.fixture
+def escenario(client, con_sesion):
+    """Ana tiene un borrador y dos completos (método 1); Luis, un borrador."""
+    from app.models import Analisis, Rol
+
+    caso = json.loads((RAIZ_REPO / "data" / "casos" / "air-power-italcer.json").read_text("utf-8"))
+    factura, respuestas_completas = caso["entrada"]["factura"], caso["entrada"]["respuestas"]
+    ana, encabezados_ana = con_sesion("ana@seva.mx")
+    luis, encabezados_luis = con_sesion("luis@seva.mx")
+    _, encabezados_admin = con_sesion("admin@seva.mx", Rol.admin)
+
+    def crear(encabezados, respuestas=None):
+        cuerpo = {"factura": factura, "respuestas": respuestas or {}}
+        return client.post("/analisis", json=cuerpo, headers=encabezados).json()["id"]
+
+    ids = {
+        "ana_borrador": crear(encabezados_ana),
+        "ana_completo_1": crear(encabezados_ana, respuestas_completas),
+        "ana_completo_2": crear(encabezados_ana, respuestas_completas),
+        "luis_borrador": crear(encabezados_luis),
+    }
+    # El primer análisis de Ana se fecha en septiembre para probar los filtros de fecha.
+    with client.app.state.sesiones() as sesion:
+        sesion.get(Analisis, ids["ana_borrador"]).creado_en = datetime(2026, 9, 15, 12, tzinfo=UTC)
+        sesion.commit()
+    return {
+        "ids": ids,
+        "ana": (ana, encabezados_ana),
+        "luis": (luis, encabezados_luis),
+        "admin": encabezados_admin,
+    }

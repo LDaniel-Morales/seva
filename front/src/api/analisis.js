@@ -14,3 +14,12 @@ export function obtenerAnalisis(id) {
 export function responderAnalisis(id, respuestas) {
   return solicitar(`/analisis/${id}`, { metodo: 'PATCH', cuerpo: { respuestas } })
 }
+
+// filtros: { pagina, tamano, desde, hasta, metodo, estado, usuario_id }; se omiten los vacíos.
+export function listarAnalisis(filtros = {}) {
+  const parametros = new URLSearchParams(
+    Object.entries(filtros).filter(([, valor]) => valor !== '' && valor != null),
+  )
+  const consulta = parametros.toString()
+  return solicitar(`/analisis${consulta ? `?${consulta}` : ''}`)
+}

@@ -81,6 +81,8 @@ class BaseConocimiento:
     # Ordenadas por prioridad descendente; con la misma prioridad conservan el orden del YAML.
     reglas: tuple[Regla, ...]
     supuestos: tuple[dict, ...] = field(default_factory=tuple)
+    fecha: str | None = None
+    estado: str | None = None
 
 
 def cargar_base(ruta: Path) -> BaseConocimiento:
@@ -118,6 +120,8 @@ def construir_base(datos: Any) -> BaseConocimiento:
         hechos=hechos,
         reglas=tuple(ordenadas),
         supuestos=tuple(datos.get("supuestos") or ()),
+        fecha=meta.get("fecha"),
+        estado=meta.get("estado"),
     )
 
 
