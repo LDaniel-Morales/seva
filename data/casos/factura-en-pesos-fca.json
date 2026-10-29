@@ -1,0 +1,50 @@
+{
+  "id": "factura-en-pesos-fca",
+  "descripcion": "Factura en MXN (FCA): no se pregunta ni se aplica tipo de cambio",
+  "fuente": "simulado",
+  "entrada": {
+    "factura": {
+      "precio_total": "50000.00",
+      "moneda": "MXN",
+      "incoterm": "FCA",
+      "embalaje_en_factura": "0",
+      "origen_preferencial_declarado": false
+    },
+    "respuestas": {
+      "hay_compraventa": true,
+      "restriccion_existe": false,
+      "condicion_existe": false,
+      "reversion_existe": false,
+      "vinculacion_supuestos": [],
+      "pagos_indirectos": "0",
+      "comisiones_venta": "0",
+      "comisiones_compra": "0",
+      "envases_no_incluidos": "0",
+      "embalaje_no_incluido": "0",
+      "assists": "0",
+      "regalias": "0",
+      "no_integrables_post_importacion": "0",
+      "flete_seguro_en_mexico": "0",
+      "contribuciones_mx": "0",
+      "intereses_desglosados": "0",
+      "flete_internacional": "4000.00",
+      "seguro": "0",
+      "gastos_conexos": "500.00"
+    }
+  },
+  "esperado": {
+    "estado": "completo",
+    "valor_aduana_moneda_factura": "54500.00",
+    "valor_aduana_mxn": "54500.00",
+    "conceptos_incrementables": [
+      "flete_internacional",
+      "gastos_conexos"
+    ],
+    "reglas_disparadas_incluyen": [
+      "C2-TC-02"
+    ],
+    "reglas_no_disparadas": [
+      "C2-TC-01"
+    ]
+  }
+}

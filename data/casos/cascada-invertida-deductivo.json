@@ -1,0 +1,39 @@
+{
+  "id": "cascada-invertida-deductivo",
+  "descripcion": "El importador pide invertir 4 y 5; no hay costos del productor: método 4",
+  "fuente": "simulado",
+  "entrada": {
+    "factura": {
+      "precio_total": "10000.00",
+      "moneda": "USD",
+      "incoterm": "CIF",
+      "embalaje_en_factura": "0",
+      "origen_preferencial_declarado": false
+    },
+    "respuestas": {
+      "hay_compraventa": false,
+      "hay_identicas_aceptadas": false,
+      "hay_similares_aceptadas": false,
+      "invertir_4_5": true,
+      "hay_reventa_mx_90d": true,
+      "costos_productor_disponibles": false
+    }
+  },
+  "esperado": {
+    "estado": "completo",
+    "metodo_sugerido": 4,
+    "metodos_descartados": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "reglas_disparadas_incluyen": [
+      "CM-M5-03",
+      "CM-M4-02"
+    ],
+    "reglas_no_disparadas": [
+      "CM-M4-01"
+    ]
+  }
+}

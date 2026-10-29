@@ -1,0 +1,35 @@
+{
+  "id": "f1-restriccion-no-permitida-metodo-2",
+  "descripcion": "Restricción no permitida (F1); hay mercancías idénticas: método 2",
+  "fuente": "simulado",
+  "entrada": {
+    "factura": {
+      "precio_total": "10000.00",
+      "moneda": "USD",
+      "incoterm": "CIF",
+      "embalaje_en_factura": "0",
+      "origen_preferencial_declarado": false
+    },
+    "respuestas": {
+      "hay_compraventa": true,
+      "restriccion_existe": true,
+      "restriccion_tipo": "otra",
+      "hay_identicas_aceptadas": true
+    }
+  },
+  "esperado": {
+    "estado": "completo",
+    "metodo_sugerido": 2,
+    "metodos_descartados": [
+      1
+    ],
+    "reglas_disparadas_incluyen": [
+      "C1-F1-01",
+      "C1-FIN-02",
+      "CM-M2-01"
+    ],
+    "notas_contienen": [
+      "se toma el valor de transacción más bajo"
+    ]
+  }
+}
