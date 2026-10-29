@@ -19,7 +19,9 @@ seva/
 # Backend
 cd back
 uv sync --extra dev               # o: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-uvicorn app.main:app --reload     # http://localhost:8000/health
+cp .env.example .env              # y define SEVA_JWT_SECRETO (mínimo 32 caracteres)
+python -m app.scripts.crear_admin # crea el primer usuario admin
+uvicorn app.main:app --reload     # http://localhost:8000/docs
 pytest
 ruff check .
 
