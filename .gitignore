@@ -20,14 +20,21 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Node
+# Node y Vite
 node_modules/
 dist/
+dist-ssr/
 coverage/
 *.local
+*.timestamp-*-*.mjs
+.eslintcache
+
+# Logs
+*.log
 
 # Editores y sistema
 .vscode/*
 !.vscode/extensions.json
 .idea/
+*.sw?
 .DS_Store

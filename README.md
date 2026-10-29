@@ -27,8 +27,9 @@ ruff check .
 cd front
 npm install
 npm run dev                       # http://localhost:5173
+npm run build
 npm run test
-npm run lint
+npm run lint                      # npm run format para aplicar Prettier
 
 # Base de conocimiento: regenerar el Anexo C después de cambiar el YAML
 python knowledge/generar_anexo_c.py knowledge/base_conocimiento.yaml docs/anexos/anexo-c.md
