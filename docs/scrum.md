@@ -177,7 +177,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Mover `knowledge/anexo-c.md` a `docs/anexos/anexo-c.md` y regenerarlo con el comando de CLAUDE.md
 - [x] `.gitignore`: `*.db`, `.env`, `.venv/`, `__pycache__/`, `node_modules/`, `dist/`, `.pytest_cache/`, `.ruff_cache/`
 - [x] Crear `data/casos/` con un `README.md` que explique el formato de un caso
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T02 · Andamiar `back/` con FastAPI, uv, Ruff y pytest
 `(3 pts)` · Persona A · S0 · Must · Rama `chore/e0-t02-back`
@@ -186,7 +186,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] `GET /health` con su prueba
 - [x] Configuración por variables de entorno (`app/core/config.py`) y `.env.example`
 - [x] `ruff check .` y `pytest` pasan
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T03 · Andamiar `front/` con Vue 3, Vite, Router, Pinia y Vitest
 `(3 pts)` · Persona B · S0 · Must · Rama `chore/e0-t03-front`
@@ -194,7 +194,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Estructura `src/{views,components,stores,router,api}`
 - [x] Vitest, ESLint y Prettier configurados; scripts `dev`, `test`, `lint`
 - [x] `VITE_API_URL` en `.env.example`
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T04 · Aplicar los tokens del sistema de diseño y el layout base
 `(2 pts)` · Persona B · S0 · Must · Rama `style/e0-t04-diseno`
@@ -202,20 +202,20 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 - [x] Space Grotesk (títulos) y DM Sans (cuerpo)
 - [x] Componentes base: tarjeta (borde fino, radio 16px), etiqueta eyebrow y botón
 - [x] Layout con barra lateral y área de contenido
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T05 · Configurar CI para los PR hacia `dev`
 `(2 pts)` · Persona A · S0 · **Should** · Rama `ci/e0-t05-github-actions`
 - [x] Job `back`: instalar, `ruff check .`, `pytest`
 - [x] Job `front`: `npm ci`, `npm run lint`, `npm run test`
 - [x] Job `conocimiento`: ejecutar `generar_anexo_c.py` y fallar si el Anexo C quedó desactualizado
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 #### E0-T06 · Publicar el plan Scrum y las convenciones
 `(1 pt)` · Persona B · S0 · Must · Rama `docs/plan-scrum`
 - [x] Crear `docs/scrum.md` (este documento)
 - [ ] Revisión del equipo en el primer planning
-- [ ] DoD cumplida (al fusionar el PR)
+- [x] DoD cumplida
 
 ---
 
@@ -508,8 +508,8 @@ Estas tarjetas no tienen sprint. Corresponden a CLAUDE.md §10.
 
 | Sprint | Estado | Puntos hechos | Notas de la retrospectiva |
 |---|---|---|---|
-| S0 | En revisión (PR de `chore/e0-t01-t05`) | 12 / 12 | |
-| S1 | Pendiente | — | |
+| S0 | Terminado (PR #1 y #2) | 12 / 12 | Primer CI en verde. Pendiente: revisión del plan por el equipo |
+| S1 | En curso (`feat/sprint-1`) | 0 / 26 | |
 | S2 | Pendiente | — | |
 | S3 | Pendiente | — | |
 | S4 | Pendiente | — | |
