@@ -1,16 +1,17 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.core.dependencias import BaseActual, SesionDB, UsuarioActual
-from app.models import EstadoAnalisis
+from app.core.dependencias import BaseActual, SesionDB, UsuarioActual, requiere_rol
+from app.models import EstadoAnalisis, Rol, Usuario
 from app.motor import HechosInvalidos
 from app.schemas.analisis import (
     AnalisisCrear,
     AnalisisLeer,
     AnalisisResponder,
     AnalisisResumen,
+    EventoLeer,
     PaginaAnalisis,
 )
 from app.services.analisis import (
@@ -19,6 +20,7 @@ from app.services.analisis import (
     AnalisisSinTerminar,
     FiltrosHistorial,
     NoEsElAutor,
+    bitacora,
     concluir_analisis,
     crear_analisis,
     listar_analisis,
@@ -96,7 +98,7 @@ def responder(
 ) -> AnalisisLeer:
     try:
         analisis = obtener_analisis(sesion, usuario, analisis_id)
-        analisis = responder_analisis(sesion, base, analisis, datos.respuestas)
+        analisis = responder_analisis(sesion, base, analisis, datos.respuestas, usuario)
     except AnalisisNoEncontrado as error:
         raise _no_encontrado() from error
     except AnalisisCompleto as error:
@@ -132,3 +134,24 @@ def concluir(analisis_id: int, usuario: UsuarioActual, sesion: SesionDB) -> Anal
             detail="Faltan preguntas por responder antes de guardar la valoración.",
         ) from error
     return AnalisisLeer.model_validate(analisis)
+
+
+Admin = Annotated[Usuario, Depends(requiere_rol(Rol.admin))]
+
+
+@router.get("/{analisis_id}/bitacora")
+def ver_bitacora(analisis_id: int, admin: Admin, sesion: SesionDB) -> list[EventoLeer]:
+    """Bitácora de la valoración (solo admin): quién hizo qué, cuándo y cómo."""
+    try:
+        analisis = obtener_analisis(sesion, admin, analisis_id)
+    except AnalisisNoEncontrado as error:
+        raise _no_encontrado() from error
+    return [
+        EventoLeer(
+            creado_en=evento.creado_en,
+            quien=evento.usuario.nombre if evento.usuario else "SEVA",
+            que=evento.que,
+            como=evento.como,
+        )
+        for evento in bitacora(analisis)
+    ]

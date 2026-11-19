@@ -12,6 +12,7 @@ from app.core.db import Base
 from app.models.tipos import DecimalTexto, FechaUTC, ahora_utc
 
 if TYPE_CHECKING:
+    from app.models.evento import EventoAnalisis
     from app.models.usuario import Usuario
 
 
@@ -50,3 +51,6 @@ class Analisis(Base):
     )
 
     usuario: Mapped[Usuario] = relationship(back_populates="analisis")
+    eventos: Mapped[list[EventoAnalisis]] = relationship(
+        back_populates="analisis", order_by="EventoAnalisis.id"
+    )

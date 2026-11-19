@@ -320,3 +320,49 @@ def test_solo_el_autor_concluye_su_valoracion(client, ana, con_sesion):
 
     assert de_luis.status_code == 404
     assert del_admin.status_code == 403
+
+
+def test_la_bitacora_registra_cada_paso_en_orden(client, ana, con_sesion):
+    _, encabezados_admin = con_sesion("admin@seva.mx", Rol.admin)
+    parciales = {clave: valor for clave, valor in RESPUESTAS.items() if clave != "seguro"}
+    analisis_id = crear(client, ana[1], respuestas=CAPA_1).json()["id"]
+    client.patch(f"/analisis/{analisis_id}", json={"respuestas": parciales}, headers=ana[1])
+    client.patch(
+        f"/analisis/{analisis_id}", json={"respuestas": {"seguro": "25.00"}}, headers=ana[1]
+    )
+    client.post(f"/analisis/{analisis_id}/concluir", headers=ana[1])
+
+    respuesta = client.get(f"/analisis/{analisis_id}/bitacora", headers=encabezados_admin)
+
+    assert respuesta.status_code == 200
+    eventos = [(e["quien"], e["que"], e["como"]) for e in respuesta.json()]
+    assert eventos == [
+        ("ana", "Creó la valoración", "Asistente web"),
+        ("ana", "Capturó los datos de la operación", "Paso 1, Datos de la operación"),
+        ("ana", "Respondió 5 preguntas", "Paso 2, Aplicabilidad"),
+        ("SEVA", "Determinó el método 1", "Motor de reglas"),
+        ("ana", f"Respondió {len(parciales) - 5} preguntas", "Paso 2, Aplicabilidad"),
+        ("ana", "Respondió 1 pregunta", "Paso 2, Aplicabilidad"),
+        ("SEVA", "Calculó el valor en aduana: 127,491.00 MXN", "Motor de reglas"),
+        ("ana", "Guardó la valoración como concluida", "Asistente web"),
+    ]
+    assert all(e["creado_en"].endswith("Z") for e in respuesta.json())
+
+
+def test_la_bitacora_registra_las_correcciones(client, ana, con_sesion):
+    _, encabezados_admin = con_sesion("admin@seva.mx", Rol.admin)
+    analisis_id = crear(client, ana[1], respuestas=CAPA_1).json()["id"]
+
+    client.patch(
+        f"/analisis/{analisis_id}", json={"respuestas": {"hay_compraventa": False}}, headers=ana[1]
+    )
+
+    eventos = client.get(f"/analisis/{analisis_id}/bitacora", headers=encabezados_admin).json()
+    # Sin compraventa el método 1 se descarta; la cascada aún no tiene respuestas.
+    assert (eventos[-1]["quien"], eventos[-1]["que"]) == ("ana", "Corrigió 1 respuesta")
+
+
+def test_solo_el_admin_ve_la_bitacora(client, ana):
+    analisis_id = crear(client, ana[1]).json()["id"]
+
+    assert client.get(f"/analisis/{analisis_id}/bitacora", headers=ana[1]).status_code == 403

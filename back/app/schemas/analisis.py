@@ -158,6 +158,15 @@ class AnalisisResumen(BaseModel):
         )
 
 
+class EventoLeer(BaseModel):
+    """Renglón de la bitácora: cuándo, quién (una persona o SEVA), qué y cómo."""
+
+    creado_en: datetime
+    quien: str
+    que: str
+    como: str
+
+
 class PaginaAnalisis(BaseModel):
     elementos: list[AnalisisResumen]
     total: int
