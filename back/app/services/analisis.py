@@ -1,8 +1,9 @@
 """Análisis de valoración: crear, contestar preguntas pendientes y consultar.
 
 La entrada (factura y respuestas) se guarda tal como llegó y el motor se vuelve a ejecutar
-completo con cada respuesta. Un análisis completo es inmutable: si cambian los datos se crea
-uno nuevo, para saber qué versión de las reglas produjo cada resultado.
+completo con cada respuesta. Las respuestas se guardan en el orden en que se dieron; al
+corregir una, se descartan las que ya no aplican. Un análisis completo es inmutable: si cambian
+los datos se crea uno nuevo, para saber qué versión de las reglas produjo cada resultado.
 """
 
 from dataclasses import dataclass
@@ -155,15 +156,52 @@ def responder_analisis(
     if analisis.estado == EstadoAnalisis.completo:
         raise AnalisisCompleto(analisis.id)
     _validar_respuestas(base, respuestas)
-    acumuladas = dict(analisis.entrada["respuestas"])
+    anteriores = analisis.entrada["respuestas"]
+    acumuladas = dict(anteriores)
     for hecho, valor in respuestas.items():
         if valor is None:
             acumuladas.pop(hecho, None)
         else:
             acumuladas[hecho] = valor
+    corrige = any(
+        hecho in anteriores and anteriores[hecho] != valor for hecho, valor in respuestas.items()
+    )
+    if corrige:
+        acumuladas = _respuestas_vigentes(base, analisis.entrada["factura"], acumuladas)
     _ejecutar(analisis, base, {**analisis.entrada, "respuestas": acumuladas})
     sesion.commit()
     return analisis
+
+
+# Se capturan con los datos de la operación (paso 1), antes de que el motor los pregunte.
+HECHOS_DEL_PASO_1 = ("tipo_cambio",)
+
+
+def _respuestas_vigentes(
+    base: BaseConocimiento, factura: dict[str, Any], respuestas: dict[str, Any]
+) -> dict[str, Any]:
+    """Repite el análisis desde cero con las respuestas dadas y conserva solo las que el motor
+    vuelve a preguntar, en el orden en que las pregunta.
+
+    Al corregir una respuesta, las que dependían de la anterior dejan de preguntarse y se
+    descartan (por ejemplo, la Capa 2 si el método 1 ya no aplica).
+    """
+    vigentes: dict[str, Any] = {}
+    while True:
+        salida = analizar(base, factura | vigentes)
+        nuevas = [
+            pregunta["hecho"]
+            for pregunta in salida["preguntas_pendientes"]
+            if pregunta["hecho"] in respuestas and pregunta["hecho"] not in vigentes
+        ]
+        if not nuevas:
+            break
+        for hecho in nuevas:
+            vigentes[hecho] = respuestas[hecho]
+    for hecho in HECHOS_DEL_PASO_1:
+        if hecho in respuestas and hecho not in vigentes:
+            vigentes[hecho] = respuestas[hecho]
+    return vigentes
 
 
 def _validar_respuestas(base: BaseConocimiento, respuestas: dict[str, Any]) -> None:

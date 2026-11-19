@@ -30,6 +30,10 @@ def crear(client, encabezados, factura=FACTURA, respuestas=None):
     return client.post("/analisis", json=cuerpo, headers=encabezados)
 
 
+def pendientes_hechos(cuerpo) -> list[str]:
+    return [p["hecho"] for p in cuerpo["resultado"]["preguntas_pendientes"]]
+
+
 def pendientes(respuesta) -> list[str]:
     return [p["hecho"] for p in respuesta.json()["resultado"]["preguntas_pendientes"]]
 
@@ -207,3 +211,68 @@ def test_rechaza_una_operacion_invalida(client, ana):
     respuesta = client.post("/analisis", json=cuerpo, headers=ana[1])
 
     assert respuesta.status_code == 422
+
+
+def _borrador_con_capa_2_parcial(client, encabezados):
+    """Capa 1 favorable y Capa 2 casi completa: sigue en borrador porque falta un monto."""
+    parciales = {clave: valor for clave, valor in RESPUESTAS.items() if clave != "seguro"}
+    return crear(client, encabezados, respuestas=parciales).json()["id"]
+
+
+def test_corregir_un_filtro_descarta_las_respuestas_que_ya_no_aplican(client, ana):
+    analisis_id = _borrador_con_capa_2_parcial(client, ana[1])
+
+    respuesta = client.patch(
+        f"/analisis/{analisis_id}",
+        json={"respuestas": {"restriccion_existe": True}},
+        headers=ana[1],
+    )
+
+    cuerpo = respuesta.json()
+    guardadas = cuerpo["entrada"]["respuestas"]
+    assert respuesta.status_code == 200
+    assert guardadas["restriccion_existe"] is True
+    # Los demás filtros se siguen preguntando y se conservan; la Capa 2 ya no se pregunta
+    # mientras falte el tipo de restricción, así que sus montos se descartan.
+    assert guardadas["hay_compraventa"] is True
+    assert guardadas["condicion_existe"] is False
+    assert "flete_internacional" not in guardadas
+    # El tipo de cambio se capturó en el paso 1 y se conserva.
+    assert guardadas["tipo_cambio"] == "21.0000"
+    assert pendientes(respuesta) == ["restriccion_tipo"]
+
+
+def test_las_respuestas_vigentes_quedan_en_el_orden_en_que_se_preguntan(client, ana):
+    analisis_id = _borrador_con_capa_2_parcial(client, ana[1])
+
+    cuerpo = client.patch(
+        f"/analisis/{analisis_id}",
+        json={"respuestas": {"condicion_existe": True, "condicion_cuantificable": True}},
+        headers=ana[1],
+    ).json()
+
+    orden = list(cuerpo["entrada"]["respuestas"])
+    assert orden[:6] == [
+        "hay_compraventa",
+        "restriccion_existe",
+        "condicion_existe",
+        "reversion_existe",
+        "vinculacion_supuestos",
+        "condicion_cuantificable",
+    ]
+    # Con la condición cuantificable, el motor vuelve a pedir los montos de la Capa 2.
+    assert "flete_internacional" in orden
+    assert pendientes_hechos(cuerpo) == ["condicion_monto", "seguro"]
+
+
+def test_volver_a_dar_la_misma_respuesta_no_descarta_nada(client, ana):
+    analisis_id = _borrador_con_capa_2_parcial(client, ana[1])
+
+    cuerpo = client.patch(
+        f"/analisis/{analisis_id}",
+        json={"respuestas": {"restriccion_existe": False, "seguro": "25.00"}},
+        headers=ana[1],
+    ).json()
+
+    assert cuerpo["entrada"]["respuestas"] == RESPUESTAS | {"seguro": "25.00"}
+    assert cuerpo["estado"] == "completo"
