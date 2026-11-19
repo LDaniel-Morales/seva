@@ -79,6 +79,25 @@ describe('LoginView', () => {
 
     expect(wrapper.find('[role="alert"]').text()).toBe('Correo o contraseña incorrectos.')
     expect(router.currentRoute.value.name).toBe('login')
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('muestra y oculta la contraseña', async () => {
+    const { wrapper } = await montar()
+    const contrasena = wrapper.findAll('input')[1]
+    const boton = wrapper.find('.login__ver')
+
+    expect(contrasena.attributes('type')).toBe('password')
+    await boton.trigger('click')
+    expect(contrasena.attributes('type')).toBe('text')
+    expect(boton.text()).toBe('Ocultar')
+    expect(boton.attributes('aria-label')).toBe('Ocultar contraseña')
+  })
+
+  it('no ofrece accesos de demostración', async () => {
+    const { wrapper } = await montar()
+
+    expect(wrapper.text()).not.toContain('demostración')
+    expect(wrapper.find('img').attributes('alt')).toBe('SEVA')
   })
 })

@@ -20,7 +20,7 @@ def login(datos: LoginEntrada, sesion: SesionDB, request: Request) -> Token:
     if not usuario.activo:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Tu usuario está desactivado. Contacta al administrador.",
+            detail="Su usuario está desactivado. Contacte al administrador.",
         )
     settings = request.app.state.settings
     token = crear_token(usuario.id, usuario.rol, settings.jwt_secreto, settings.jwt_minutos)
