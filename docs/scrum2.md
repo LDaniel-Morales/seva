@@ -9,13 +9,13 @@ Extensión de [`docs/scrum.md`](scrum.md). Este plan cubre el cambio de la inter
 | Equipo | Las mismas 2 líneas de trabajo: **Persona A** (API, base de conocimiento y vistas de consulta) · **Persona B** (sistema de diseño y asistente) |
 | Validación | Experto aduanero: valida los textos de ayuda nuevos (E9-T53) |
 | Fuente | `Sistema de diseño SEVA/` (fuera del repositorio): `readme.md`, `tokens/`, `components/`, `ui_kits/app/` y `SEVA Prototipo v2.dc.html` |
-| Rama de trabajo | `feat/new-desing` (creada desde `dev`) |
+| Ramas | `feat/new-desing` (sprint 5) · desde el sprint 6, una rama por sprint: `feat/sprint-6`, `feat/sprint-7`… creadas desde `dev` |
 
 Objetivo del rediseño: **SEVA adopta el sistema de diseño institucional (encabezado oscuro, asistente de una pregunta a la vez, resultado con fundamento enlazado a la ley) y suma folio, bitácora, exportación a PDF, visor de la Ley Aduanera y una vista que explica la base de reglas, sin mover la lógica de valoración fuera del YAML.**
 
 | Épica | Nombre | Puntos |
 |---|---|---|
-| E7 | Fundación del nuevo diseño | 14 |
+| E7 | Fundación del nuevo diseño | 19 |
 | E8 | Estructura, acceso y menú por rol | 9 |
 | E9 | Asistente de valoración | 31 |
 | E10 | Resultado y conclusión | 11 |
@@ -23,7 +23,7 @@ Objetivo del rediseño: **SEVA adopta el sistema de diseño institucional (encab
 | E12 | Administración de usuarios | 5 |
 | E13 | Marco legal y base de reglas | 15 |
 | E14 | Cierre del rediseño | 7 |
-| | **Total** | **108** |
+| | **Total** | **113** |
 
 ---
 
@@ -146,7 +146,7 @@ Cada pregunta trae un criterio por defecto para no bloquear el trabajo. Si no ha
 |---|---|---|---|
 | P1 | ¿El rediseño debe estar listo para la exposición del 30/11? | **Respondida (19/11): sí.** El rediseño completo se hace el 19/11; la ruta corta (§8) queda como plan de respaldo | Calendario |
 | P2 | ¿El admin puede crear valoraciones, como dice `CLAUDE.md`, o solo consulta, como en el prototipo? | Se respeta `CLAUDE.md`: el admin ve "Nueva valoración" además de Historial general y Usuarios | E8-T44, E11-T63 |
-| P3 | ¿Se conserva el panel de inicio, que el prototipo no tiene? | Sí, con el nuevo estilo; el admin aterriza en Historial general y el agente en Inicio | E8-T44, E8-T46 |
+| P3 | ¿Se conserva el panel de inicio, que el prototipo no tiene? | **Respondida (19/11): sí, como pide `CLAUDE.md` §8.6.** El admin aterriza en Historial general y el agente en Inicio | E8-T44, E8-T46 |
 | P4 | ¿El inicio de sesión es con usuario o con correo? | Con correo, como hoy; el campo "Usuario" del prototipo no se agrega | E8-T45, E12-T64 |
 | P5 | ¿Se captura el nombre del importador? | No; la columna "Importador" muestra el RFC | E9-T47, E11-T61 |
 | P6 | ¿"Guardar valoración" es el único momento en que la valoración queda concluida? | **Respondida (19/11): sí.** Aunque el motor ya tenga resultado, sigue en `borrador` hasta que el usuario la guarda | E10-T56 |
@@ -158,7 +158,7 @@ Cada pregunta trae un criterio por defecto para no bloquear el trabajo. Si no ha
 
 ## 7. Convenciones que cambian
 
-- **Rama:** todo el rediseño se trabaja en `feat/new-desing` con un commit por tarjeta, y se abre un PR hacia `dev` al cerrar cada sprint. Si el PO prefiere una rama por tarjeta, se usa `<tipo>/e#-t##-<tema>` como en el plan inicial.
+- **Rama:** una por sprint (`feat/sprint-6`, `feat/sprint-7`…) creada desde `dev`, con un commit por tarjeta y un PR hacia `dev` al cerrar el sprint. El sprint 5 se trabajó en `feat/new-desing`.
 - **Alcances nuevos de commit:** `diseno` (tokens y componentes base), `asistente`, `marco-legal`, `reglas`, `bitacora`.
 - **Estados de la valoración en pantalla:** `borrador` → "Borrador", `completo` → "Concluida".
 
@@ -184,7 +184,7 @@ La del plan inicial, más: la pantalla de la tarjeta está en el prototipo o en 
 | Sprint | Fechas | Días | Capacidad (A + B) | Planificado A | Planificado B |
 |---|---|---|---|---|---|
 | S5 | 19/11 · bloque 1 | 5 | 30 | 15 | 16 |
-| S6 | 19/11 · bloque 2 | 5 | 30 | 14 | 14 |
+| S6 | 19/11 · bloque 2 | 5 | 30 | 14 | 19 |
 | S7 | 19/11 · bloque 3 | 5 | 30 | 12 | 15 |
 | S8 | 19/11 · bloque 4 | 5 | 30 | 11 + estabilización | 11 + estabilización |
 | | | | **120** | **52** | **56** |
@@ -196,7 +196,7 @@ A: E7-T42 · E9-T47 · E9-T49 · E9-T53 · E10-T56 — B: E7-T38 · E7-T39 · E7
 
 ### Sprint 6 · Acceso y asistente
 **Objetivo:** login y menú por rol nuevos; el agente captura los datos de la operación y responde la Capa 1 pregunta por pregunta.
-A: E11-T59 · E11-T60 · E12-T64 · E13-T68 · E13-T66 — B: E8-T44 · E8-T45 · E9-T48 · E9-T50
+A: E11-T59 · E11-T60 · E12-T64 · E13-T68 · E13-T66 — B: E7-T73 · E8-T44 · E8-T45 · E9-T48 · E9-T50
 **Demo por rol:** agente: login → paso 1 con folio → preguntas F0–F5 con la transición a la cascada. Admin: login → aterriza en Historial general. Ambos abren la Ley Aduanera en Marco legal.
 
 ### Sprint 7 · Asistente completo y resultado
@@ -262,6 +262,18 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 - [x] Crear `docs/scrum2.md` (este documento)
 - [ ] Respuestas del PO a P1–P9 anotadas en §6 (P1 y P6 respondidas)
 - [ ] DoD cumplida (al fusionar el PR)
+
+#### E7-T73 · Depurar el diseño para que sea tan mínimo como el prototipo
+`(5 pts)` · Persona B · S6 · Must · Depende de E8-T43 · Rama `feat/sprint-6`
+
+Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas redondeadas, sombras, encabezados y textos que el prototipo no tiene.
+- [ ] Sin títulos ni eyebrows que repitan lo que ya dicen las migas o el menú (por ejemplo "Inicio" + "INICIO" + "Hola, …")
+- [ ] Íconos solo en el menú lateral y en los submenús (pestañas); ninguno en botones, avisos ni contenido
+- [ ] Sin sombras en tarjetas y tablas; borde fino de 1 px y menos cajas: contenido sobre la página separado por líneas
+- [ ] Sin pies de página: ni "Prototipo académico…" en el lateral ni la versión de la base en Inicio
+- [ ] Lateral como el prototipo: menú principal, "Consulta" en tipo oración y gris, íconos `light`
+- [ ] Resultado y reglas aplicadas en submenús (pestañas) en lugar de tarjetas apiladas
+- [ ] DoD cumplida
 
 ---
 
@@ -344,6 +356,7 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 - [ ] "Evaluando reglas…" mientras responde la API
 - [ ] Transición "El valor de transacción no aplica. Se evaluarán los métodos 2 a 6 en orden" al descartarse el método 1
 - [ ] "Pregunta anterior" y "Guardar borrador"
+- [ ] Columna "Recorrido" con los filtros y su estado, como el prototipo (se adelanta de E9-T51)
 - [ ] DoD cumplida
 
 #### E9-T51 · Agregar la columna de respuestas y la revisión
