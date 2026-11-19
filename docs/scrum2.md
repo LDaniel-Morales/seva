@@ -5,7 +5,7 @@ Extensión de [`docs/scrum.md`](scrum.md). Este plan cubre el cambio de la inter
 | Dato | Valor |
 |---|---|
 | Duración | 4 sprints de 1 semana (S5 a S8) |
-| Fechas | **Por confirmar** (ver P1 y R1). El plan inicial cierra con el S4 (23/11 → 27/11) y la entrega del 30/11 |
+| Fechas | **Jueves 19/11/2026**: S5 a S8 se hacen como bloques consecutivos el mismo día (P1), antes del S4 del plan inicial y de la entrega del 30/11 |
 | Equipo | Las mismas 2 líneas de trabajo: **Persona A** (API, base de conocimiento y vistas de consulta) · **Persona B** (sistema de diseño y asistente) |
 | Validación | Experto aduanero: valida los textos de ayuda nuevos (E9-T53) |
 | Fuente | `Sistema de diseño SEVA/` (fuera del repositorio): `readme.md`, `tokens/`, `components/`, `ui_kits/app/` y `SEVA Prototipo v2.dc.html` |
@@ -144,12 +144,12 @@ Cada pregunta trae un criterio por defecto para no bloquear el trabajo. Si no ha
 
 | # | Pregunta | Criterio por defecto | Afecta |
 |---|---|---|---|
-| P1 | ¿El rediseño debe estar listo para la exposición del 30/11? | No: S5–S8 se programan después del S4 del plan inicial. Si la respuesta es sí, se hace solo la **ruta corta** (§8) y el resto queda en backlog | Calendario |
+| P1 | ¿El rediseño debe estar listo para la exposición del 30/11? | **Respondida (19/11): sí.** El rediseño completo se hace el 19/11; la ruta corta (§8) queda como plan de respaldo | Calendario |
 | P2 | ¿El admin puede crear valoraciones, como dice `CLAUDE.md`, o solo consulta, como en el prototipo? | Se respeta `CLAUDE.md`: el admin ve "Nueva valoración" además de Historial general y Usuarios | E8-T44, E11-T63 |
 | P3 | ¿Se conserva el panel de inicio, que el prototipo no tiene? | Sí, con el nuevo estilo; el admin aterriza en Historial general y el agente en Inicio | E8-T44, E8-T46 |
 | P4 | ¿El inicio de sesión es con usuario o con correo? | Con correo, como hoy; el campo "Usuario" del prototipo no se agrega | E8-T45, E12-T64 |
 | P5 | ¿Se captura el nombre del importador? | No; la columna "Importador" muestra el RFC | E9-T47, E11-T61 |
-| P6 | ¿"Guardar valoración" es el único momento en que la valoración queda concluida? | Sí: aunque el motor ya tenga resultado, sigue en `borrador` hasta que el usuario la guarda | E10-T56 |
+| P6 | ¿"Guardar valoración" es el único momento en que la valoración queda concluida? | **Respondida (19/11): sí.** Aunque el motor ya tenga resultado, sigue en `borrador` hasta que el usuario la guarda | E10-T56 |
 | P7 | ¿Los logotipos de `assets/` son oficiales y se usan íconos solo en menús? | Sí a ambos | E7-T39, E8-T43 |
 | P8 | ¿El texto del rol en pantalla es "Agente de aduana"? | Sí; en el back el rol sigue siendo `aduanero` | E8-T43, E12-T65 |
 | P9 | ¿Se agrega el PDF de la Ley Aduanera (2 MB) al repositorio? | Sí, en `front/public/ley/`; es texto público | E13-T66 |
@@ -183,10 +183,10 @@ La del plan inicial, más: la pantalla de la tarjeta está en el prototipo o en 
 
 | Sprint | Fechas | Días | Capacidad (A + B) | Planificado A | Planificado B |
 |---|---|---|---|---|---|
-| S5 | Por confirmar | 5 | 30 | 15 | 16 |
-| S6 | Por confirmar | 5 | 30 | 14 | 14 |
-| S7 | Por confirmar | 5 | 30 | 12 | 15 |
-| S8 | Por confirmar | 5 | 30 | 11 + estabilización | 11 + estabilización |
+| S5 | 19/11 · bloque 1 | 5 | 30 | 15 | 16 |
+| S6 | 19/11 · bloque 2 | 5 | 30 | 14 | 14 |
+| S7 | 19/11 · bloque 3 | 5 | 30 | 12 | 15 |
+| S8 | 19/11 · bloque 4 | 5 | 30 | 11 + estabilización | 11 + estabilización |
 | | | | **120** | **52** | **56** |
 
 ### Sprint 5 · Fundación visual y contrato
@@ -211,7 +211,7 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 
 **Ruta crítica:** E7-T38 → E7-T40 → E9-T48 → E9-T50 → E9-T51 → E10-T57 → E11-T63 → E14-T70, en paralelo con E9-T47 → E9-T49 → E10-T56.
 
-**Ruta corta para la exposición** (si P1 = sí, 37 pts): E7-T38 · E7-T39 · E7-T40 · E7-T41 · E8-T43 · E8-T44 · E8-T45 · E9-T48 · E9-T50 · E9-T52 · E10-T57, con el contrato actual (sin folio ni datos de la operación nuevos) y conclusión automática como hoy.
+**Ruta corta de respaldo** (si el día no alcanza, 37 pts): E7-T38 · E7-T39 · E7-T40 · E7-T41 · E8-T43 · E8-T44 · E8-T45 · E9-T48 · E9-T50 · E9-T52 · E10-T57, con el contrato actual (sin folio ni datos de la operación nuevos) y conclusión automática como hoy.
 
 ---
 
@@ -260,7 +260,7 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 #### E7-T42 · Publicar el plan Scrum del rediseño
 `(1 pt)` · Persona A · S5 · Must · Rama `feat/new-desing`
 - [x] Crear `docs/scrum2.md` (este documento)
-- [ ] Respuestas del PO a P1–P9 anotadas en §6
+- [ ] Respuestas del PO a P1–P9 anotadas en §6 (P1 y P6 respondidas)
 - [ ] DoD cumplida
 
 ---
@@ -568,7 +568,7 @@ Continúa la numeración del plan inicial.
 
 | # | Riesgo | Mitigación |
 |---|---|---|
-| R1 | El rediseño (108 pts) no cabe antes de la entrega del 30/11: el S4 ya está reservado para estabilizar y para los entregables | P1: por defecto va después del S4; si debe mostrarse en la exposición, solo la ruta corta (37 pts) |
+| R1 | El rediseño (108 pts) no cabe antes de la entrega del 30/11: el S4 ya está reservado para estabilizar y para los entregables | P1 respondida: se hace el 19/11 por bloques en el orden de la ruta crítica; si el tiempo no alcanza, se cierra con la ruta corta (37 pts) y el resto pasa al backlog |
 | R2 | Cambiar la conclusión a explícita (P6) altera los estados que ya usan el historial, el panel y las pruebas | E10-T56 entra en el S5 con sus pruebas; el front se adapta en el mismo sprint |
 | R3 | El experto no revisa a tiempo los textos de ayuda | Se publican marcados como borrador (SD-04); no bloquean el asistente |
 | R4 | El PDF de la ley cambia de formato y el índice de artículos no se detecta | La búsqueda por texto sigue funcionando; la lista de artículos clave muestra la página solo si la encontró |
