@@ -9,6 +9,7 @@ from app import models  # noqa: F401  (registra los modelos en Base.metadata)
 from app.api import analisis, auth, conocimiento, estadisticas, health, usuarios
 from app.core.config import Settings, get_settings
 from app.core.db import Base, crear_engine
+from app.core.migraciones import migrar
 from app.core.seguridad import LONGITUD_MINIMA_SECRETO
 from app.motor.base import cargar_base
 
@@ -26,6 +27,7 @@ def crear_app(settings: Settings | None = None) -> FastAPI:
         app.state.base = cargar_base(settings.ruta_base_conocimiento)
         engine = crear_engine(settings.database_url)
         Base.metadata.create_all(engine)
+        migrar(engine)
         app.state.sesiones = sessionmaker(engine, expire_on_commit=False)
         yield
         engine.dispose()

@@ -15,6 +15,13 @@ if TYPE_CHECKING:
     from app.models.usuario import Usuario
 
 
+PREFIJO_FOLIO = "SEVA"
+
+
+def formato_folio(anio: int, consecutivo: int) -> str:
+    return f"{PREFIJO_FOLIO}-{anio}-{consecutivo:04d}"
+
+
 class EstadoAnalisis(StrEnum):
     borrador = "borrador"
     completo = "completo"
@@ -24,6 +31,8 @@ class Analisis(Base):
     __tablename__ = "analisis"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    # SEVA-AAAA-NNNN: consecutivo por año de creación. Nulo solo en bases anteriores al folio.
+    folio: Mapped[str | None] = mapped_column(String(20), unique=True, index=True)
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), index=True)
     estado: Mapped[EstadoAnalisis] = mapped_column(
         Enum(EstadoAnalisis, native_enum=False, length=20), default=EstadoAnalisis.borrador

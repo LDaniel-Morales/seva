@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app import models  # noqa: F401  (registra los modelos en Base.metadata)
 from app.core.config import Settings
 from app.core.db import Base, crear_engine
+from app.core.migraciones import migrar
 from app.models import Rol
 from app.services.usuarios import (
     ContrasenaInvalida,
@@ -62,6 +63,7 @@ def main(
 
     engine = crear_engine(settings.database_url)
     Base.metadata.create_all(engine)
+    migrar(engine)
     try:
         with Session(engine) as sesion:
             usuario = crear_usuario(sesion, nombre, correo, contrasena, Rol.admin)

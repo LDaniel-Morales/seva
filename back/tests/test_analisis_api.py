@@ -43,7 +43,8 @@ def test_crea_un_borrador_con_las_preguntas_de_la_capa_1(client, ana):
     cuerpo = respuesta.json()
     assert cuerpo["estado"] == "borrador"
     assert cuerpo["usuario_id"] == usuario.id
-    assert cuerpo["entrada"]["version_contrato"] == "1.0"
+    assert cuerpo["entrada"]["version_contrato"] == "1.1"
+    assert cuerpo["folio"].startswith("SEVA-")
     assert cuerpo["version_base"] == "0.1.1"
     assert cuerpo["valor_aduana_mxn"] is None
     assert pendientes(respuesta)[0] == "hay_compraventa"
@@ -163,3 +164,46 @@ def test_requiere_sesion(client):
 
 def test_un_analisis_inexistente_responde_404(client, ana):
     assert client.get("/analisis/999", headers=ana[1]).status_code == 404
+
+
+def test_asigna_folios_consecutivos_por_anio(client, ana, con_sesion):
+    _, encabezados_luis = con_sesion("luis@seva.mx")
+
+    folios = [
+        crear(client, ana[1]).json()["folio"],
+        crear(client, encabezados_luis).json()["folio"],
+        crear(client, ana[1]).json()["folio"],
+    ]
+
+    anio = folios[0].split("-")[1]
+    assert folios == [f"SEVA-{anio}-0001", f"SEVA-{anio}-0002", f"SEVA-{anio}-0003"]
+
+
+def test_guarda_la_operacion_y_la_muestra_en_el_historial(client, ana):
+    operacion = {
+        "rfc_importador": "ime140822kq7",
+        "fraccion_arancelaria": "8467.19.99",
+        "descripcion_mercancia": "Equipo neumático, Air Power a Italcer",
+    }
+    cuerpo = {"factura": FACTURA, "operacion": operacion, "respuestas": {}}
+
+    creado = client.post("/analisis", json=cuerpo, headers=ana[1]).json()
+    fila = client.get("/analisis", headers=ana[1]).json()["elementos"][0]
+
+    assert creado["entrada"]["operacion"]["rfc_importador"] == "IME140822KQ7"
+    assert fila["folio"] == creado["folio"]
+    assert fila["rfc_importador"] == "IME140822KQ7"
+    assert fila["descripcion_mercancia"] == "Equipo neumático, Air Power a Italcer"
+
+
+def test_rechaza_una_operacion_invalida(client, ana):
+    operacion = {
+        "rfc_importador": "XX",
+        "fraccion_arancelaria": "8467.19.99",
+        "descripcion_mercancia": "Equipo",
+    }
+    cuerpo = {"factura": FACTURA, "operacion": operacion, "respuestas": {}}
+
+    respuesta = client.post("/analisis", json=cuerpo, headers=ana[1])
+
+    assert respuesta.status_code == 422

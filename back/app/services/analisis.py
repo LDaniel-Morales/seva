@@ -14,6 +14,8 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Analisis, EstadoAnalisis, Rol, Usuario
+from app.models.analisis import PREFIJO_FOLIO, formato_folio
+from app.models.tipos import ahora_utc
 from app.motor import BaseConocimiento, HechosInvalidos, analizar
 from app.schemas.analisis import AnalisisCrear
 
@@ -31,11 +33,24 @@ def crear_analisis(
 ) -> Analisis:
     entrada = datos.model_dump(mode="json", exclude_none=True)
     _validar_respuestas(base, entrada["respuestas"])
-    analisis = Analisis(usuario=usuario)
+    creado_en = ahora_utc()
+    analisis = Analisis(
+        usuario=usuario, creado_en=creado_en, folio=_siguiente_folio(sesion, creado_en.year)
+    )
     _ejecutar(analisis, base, entrada)
     sesion.add(analisis)
     sesion.commit()
     return analisis
+
+
+def _siguiente_folio(sesion: Session, anio: int) -> str:
+    """Consecutivo anual: SEVA-2026-0001, SEVA-2026-0002… Se reinicia cada año."""
+    prefijo = f"{PREFIJO_FOLIO}-{anio}-"
+    ultimo = sesion.scalar(
+        select(func.max(Analisis.folio)).where(Analisis.folio.like(f"{prefijo}%"))
+    )
+    consecutivo = int(ultimo.removeprefix(prefijo)) + 1 if ultimo else 1
+    return formato_folio(anio, consecutivo)
 
 
 def obtener_analisis(sesion: Session, usuario: Usuario, analisis_id: int) -> Analisis:
