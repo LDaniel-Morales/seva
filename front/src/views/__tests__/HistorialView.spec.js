@@ -62,7 +62,7 @@ describe('HistorialView', () => {
 
     const filas = wrapper.findAll('tbody tr')
     expect(filas).toHaveLength(2)
-    expect(filas[0].text()).toContain('Completo')
+    expect(filas[0].text()).toContain('Concluida')
     expect(filas[0].text()).toContain('4,821.00 EUR · EXW')
     expect(filas[0].text()).toContain('127,491.00')
     expect(filas[0].find('a').text()).toBe('Ver')

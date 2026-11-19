@@ -1,6 +1,6 @@
 # Anexo C. Base de conocimiento del Sistema Experto de Valoración Aduanera (SEVA)
 
-**Versión:** 0.1.1 · **Fecha:** 2026-10-29 · **Estado:** Borrador — pendiente de validación con el experto aduanero
+**Versión:** 0.1.2 · **Fecha:** 2026-11-19 · **Estado:** Borrador — pendiente de validación con el experto aduanero
 
 Este anexo se genera automáticamente a partir del archivo `base_conocimiento.yaml`, el mismo que carga el motor de inferencia de SEVA. Por lo tanto, el contenido del anexo corresponde exactamente a la base de conocimiento implementada.
 
@@ -87,6 +87,47 @@ Los identificadores siguen el formato `módulo-grupo-número`:
 | `no_integrables` | lista | — | Derivado (motor) | C2 | — |
 | `valor_aduana_moneda_factura` | decimal | — | Derivado (motor) | C2 | — |
 | `valor_aduana_mxn` | decimal | — | Derivado (motor) | C2 | — |
+
+### C.3.1 Ayuda de las preguntas
+
+Explicación que la interfaz muestra en «¿Qué significa esto?». Borrador pendiente de revisión del experto aduanero.
+
+| Hecho | Explicación | Ejemplo | Artículo |
+|---|---|---|---|
+| `hay_compraventa` | El método 1 parte del precio de una venta. Si la mercancía no se compró, por ejemplo porque es una muestra gratuita, un envío en consignación o un préstamo, no existe un precio que usar y se pasa al siguiente método. | Una factura comercial normal entre comprador y vendedor sí es compraventa; un envío entre sucursales de la misma empresa no lo es. | Art. 64 LA |
+| `restriccion_existe` | Si el vendedor le impone condiciones sobre lo que puede hacer con la mercancía, el precio refleja esas condiciones y no el valor real. Después se pregunta de qué tipo es, porque algunas restricciones sí se permiten. | Que el vendedor prohíba revender la mercancía a cualquier persona es una restricción. | Art. 67 fr. I LA |
+| `restriccion_tipo` | Hay tres restricciones que no impiden usar el método 1: las que impone la ley o la autoridad mexicana, las que solo limitan la zona geográfica de reventa y las que no afectan sustancialmente el valor. Cualquier otra lo descarta. | Una NOM que limita el uso de un producto es una restricción impuesta por la ley y no cuenta. | Art. 67 fr. I LA |
+| `condicion_existe` | Algunas ventas se cierran con una condición: «se lo vendo a este precio si también me compra otra cosa». Si existe una condición así, después se pregunta si se puede traducir a dinero. | El vendedor fija un precio bajo a condición de que el comprador adquiera otras mercancías en cantidades determinadas. | Art. 67 fr. II LA |
+| `condicion_cuantificable` | Si el valor de la condición se puede expresar en dinero, se toma en cuenta y el método 1 sigue siendo válido. Si no se puede, no se sabe cuánto vale realmente la mercancía y el método 1 se descarta. | — | Art. 67 fr. II LA |
+| `condicion_monto` | Es el valor en dinero de la condición, en la moneda de la factura. Forma parte del precio pagado. | — | Art. 64 LA |
+| `reversion_existe` | Si parte de lo que usted obtenga al revender o usar la mercancía en México regresa al vendedor, ese monto también es parte del precio. | «Cuando revenda esto en México, me entrega el 10 % de lo que gane.» | Art. 67 fr. III LA |
+| `reversion_cuantificable` | Si se conoce o se puede calcular el monto que regresa al vendedor, se suma como incrementable y el método 1 sigue siendo válido. Si no se puede calcular, el método 1 se descarta. | — | Art. 67 fr. III LA |
+| `reversion_monto` | Monto que regresa al vendedor por la reventa o el uso de la mercancía, en la moneda de la factura. Se suma al precio como incrementable. | — | Art. 65 fr. IV LA |
+| `vinculacion_supuestos` | Dos personas están vinculadas cuando existe entre ellas una relación de control, de propiedad, laboral o familiar. La ley enumera ocho supuestos; basta con que se cumpla uno. Estar vinculados no descarta el método 1 por sí mismo: después se pregunta si la relación influyó en el precio. | Una empresa mexicana que compra a su casa matriz en otro país. | Art. 68 LA |
+| `vinculacion_influyo` | Estar vinculados no descalifica el precio; solo importa si la relación lo alteró. Se puede demostrar que no influyó cuando el precio se fijó igual que con clientes no vinculados, o cuando se parece a valores aceptados antes para mercancías idénticas o similares. | — | Art. 67 fr. IV LA |
+| `hay_identicas_aceptadas` | Si alguien más importó exactamente la misma mercancía hace poco y la aduana aceptó su valor, se puede usar ese valor. Deben ser iguales en todo, producidas en el mismo país y exportadas a México en fechas cercanas. | Otro importador trajo el mismo modelo de computadora, del mismo fabricante, el mes pasado. | Art. 72 LA |
+| `hay_similares_aceptadas` | Si no hay mercancías idénticas, se buscan similares: no son iguales, pero cumplen las mismas funciones y son comercialmente intercambiables. Se consideran la calidad, el prestigio comercial y la marca. | Un modelo equivalente de otra marca, con la misma función y especificaciones parecidas. | Art. 73 LA |
+| `invertir_4_5` | La ley permite que el importador pida aplicar el método reconstruido (5) antes que el deductivo (4). Si no lo pidió, se sigue el orden normal. | — | Art. 71 LA |
+| `hay_reventa_mx_90d` | El método deductivo parte del precio al que se revende la mercancía en México y le resta, hacia atrás, las utilidades, los gastos, los fletes internos y los impuestos, hasta llegar al valor en la frontera. | La mercancía se vende a distribuidores no vinculados en México dentro de los 90 días siguientes a la importación. | Art. 74 LA |
+| `costos_productor_disponibles` | El método reconstruido arma el valor como una receta: materiales y fabricación, más gastos generales y la utilidad normal del productor, más transporte. Exige que el productor extranjero comparta sus costos de forma verificable, lo cual es poco común. | — | Art. 77 LA |
+| `pagos_indirectos` | Son pagos que el comprador hace al vendedor, o a un tercero en beneficio del vendedor, fuera de la factura y como condición de la venta. Forman parte del precio pagado. Escriba 0 si no hay. | El importador liquida una deuda del vendedor como parte del trato. | Art. 64 LA |
+| `comisiones_venta` | Las comisiones y corretajes que paga el importador se suman al precio, salvo las comisiones de compra (las que paga a su propio agente por representarlo). Escriba 0 si no hay. | Una comisión que el importador paga al agente del vendedor. | Art. 65 fr. I a) LA |
+| `comisiones_compra` | Es lo que el importador paga a su propio agente por representarlo en la compra. No se suma al precio; se pide para distinguirla de las demás comisiones. Escriba 0 si no hay. | — | Art. 65 fr. I a) LA |
+| `envases_no_incluidos` | Costo de los envases que, para efectos aduaneros, forman un todo con la mercancía, si no viene incluido en el precio. Se suma como incrementable. Escriba 0 si no hay. | — | Art. 65 fr. I b) LA |
+| `embalaje_no_incluido` | Gastos de embalaje (materiales y mano de obra) que el importador pagó aparte. Si el embalaje ya viene facturado en el precio, no se vuelve a sumar. Escriba 0 si no hay. | — | Art. 65 fr. I c) LA |
+| `carga_origen` | Gastos de carga de la mercancía en las instalaciones del vendedor que no estén incluidos en el precio. Se suman hasta el lugar de entrada a México. Escriba 0 si el Incoterm ya los incluye. | — | Art. 65 fr. I d) LA |
+| `flete_origen` | Flete dentro del país de origen hasta el punto de embarque, si no está incluido en el precio. Escriba 0 si el Incoterm ya lo incluye. | — | Art. 65 fr. I d) LA |
+| `flete_internacional` | Flete desde el punto de embarque hasta la entrada a territorio nacional, si no está incluido en el precio. Escriba 0 si el Incoterm ya lo incluye (grupos C y D). | — | Art. 65 fr. I d) LA |
+| `seguro` | Seguro de la mercancía hasta la entrada a territorio nacional, si no está incluido en el precio. Escriba 0 si el Incoterm ya lo incluye (CIF, CIP y grupo D). | — | Art. 65 fr. I d) LA |
+| `gastos_conexos` | Gastos de manejo, carga y descarga ligados al transporte hasta la entrada a territorio nacional, si no están incluidos en el precio. Escriba 0 si no hay. | — | Art. 65 fr. I d) LA |
+| `assists` | Bienes o servicios que el importador entregó al productor gratis o a precio reducido para fabricar la mercancía, como moldes, matrices, herramientas o diseños hechos fuera de México. Su valor se suma al precio. Escriba 0 si no hay. | El importador envía al fabricante extranjero los moldes para producir las piezas. | Art. 65 fr. II LA |
+| `regalias` | Regalías o derechos de licencia relacionados con la mercancía que el importador paga como condición de la venta, por ejemplo por patentes, marcas o derechos de autor. Se suman al precio. Escriba 0 si no hay. | — | Art. 65 fr. III LA |
+| `no_integrables_post_importacion` | Gastos de construcción, instalación, armado, montaje, mantenimiento o asistencia técnica realizados después de la importación. Se restan solo si vienen incluidos y desglosados en la factura. Escriba 0 si no hay. | La factura distingue el precio de una máquina y el servicio de montaje en la planta del importador. | Art. 66 fr. I a) LA |
+| `flete_seguro_en_mexico` | Transporte, seguro y gastos conexos dentro de México, después de la entrada al país. Se restan solo si vienen incluidos y desglosados en la factura. Escriba 0 si no hay. | — | Art. 66 fr. I b) LA |
+| `contribuciones_mx` | Contribuciones y cuotas compensatorias que se pagan en México por la importación. Se restan solo si vienen incluidas y desglosadas en la factura. Escriba 0 si no hay. | — | Art. 66 fr. I c) LA |
+| `intereses_desglosados` | Intereses por financiar la compra. Se restan solo si vienen desglosados en la factura y el financiamiento está pactado por escrito (supuesto SP-03). Escriba 0 si no hay. | — | Art. 66 LA |
+| `intereses_pactados_por_escrito` | Los intereses solo se restan si el financiamiento está pactado por escrito. Si no, se quedan en el valor (supuesto SP-03). | — | Art. 66 LA |
+| `tipo_cambio` | Tipo de cambio para convertir el valor a pesos. Use el que publica el Banco de México en el Diario Oficial de la Federación el día hábil anterior al que corresponde. SEVA no lo consulta: usted lo captura (supuesto SP-04). | 21.0000 pesos por euro. | Art. 56 LA; Art. 20 CFF |
 
 ## C.4 Reglas
 

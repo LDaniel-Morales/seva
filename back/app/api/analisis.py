@@ -16,7 +16,10 @@ from app.schemas.analisis import (
 from app.services.analisis import (
     AnalisisCompleto,
     AnalisisNoEncontrado,
+    AnalisisSinTerminar,
     FiltrosHistorial,
+    NoEsElAutor,
+    concluir_analisis,
     crear_analisis,
     listar_analisis,
     obtener_analisis,
@@ -99,4 +102,29 @@ def responder(
         ) from error
     except HechosInvalidos as error:
         raise _datos_invalidos(error) from error
+    return AnalisisLeer.model_validate(analisis)
+
+
+@router.post("/{analisis_id}/concluir")
+def concluir(analisis_id: int, usuario: UsuarioActual, sesion: SesionDB) -> AnalisisLeer:
+    """Guarda la valoración como concluida ("Guardar valoración"). Ya no podrá modificarse."""
+    try:
+        analisis = obtener_analisis(sesion, usuario, analisis_id)
+        analisis = concluir_analisis(sesion, usuario, analisis)
+    except AnalisisNoEncontrado as error:
+        raise _no_encontrado() from error
+    except NoEsElAutor as error:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo quien hizo la valoración puede guardarla como concluida.",
+        ) from error
+    except AnalisisCompleto as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="La valoración ya está concluida."
+        ) from error
+    except AnalisisSinTerminar as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Faltan preguntas por responder antes de guardar la valoración.",
+        ) from error
     return AnalisisLeer.model_validate(analisis)

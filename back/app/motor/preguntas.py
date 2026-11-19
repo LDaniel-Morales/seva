@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.motor.acciones import requisitos
-from app.motor.base import BaseConocimiento, Regla
+from app.motor.base import Ayuda, BaseConocimiento, Regla
 from app.motor.condiciones import evaluar_condicion
 
 
@@ -27,6 +27,7 @@ class Pregunta:
     dominio: tuple | None
     reglas: tuple[str, ...]
     fundamento: str
+    ayuda: Ayuda | None = None
 
 
 def preguntas_pendientes(
@@ -60,6 +61,7 @@ def preguntas_pendientes(
                 dominio=hecho.dominio,
                 reglas=tuple(regla.id for regla in reglas),
                 fundamento=reglas[0].fundamento,
+                ayuda=hecho.ayuda,
             )
         )
     return preguntas

@@ -45,6 +45,18 @@ class BaseConocimientoInvalida(Exception):
         super().__init__(f"La base de conocimiento tiene {len(errores)} error(es):\n{detalle}")
 
 
+CAMPOS_AYUDA = {"simple", "ejemplo", "articulo"}
+
+
+@dataclass(frozen=True)
+class Ayuda:
+    """Explicación de una pregunta para quien no conoce la ley de memoria."""
+
+    simple: str
+    articulo: str
+    ejemplo: str | None = None
+
+
 @dataclass(frozen=True)
 class Hecho:
     id: str
@@ -53,6 +65,7 @@ class Hecho:
     capa: str
     pregunta: str | None = None
     dominio: tuple | None = None
+    ayuda: Ayuda | None = None
 
 
 @dataclass(frozen=True)
@@ -125,6 +138,29 @@ def construir_base(datos: Any) -> BaseConocimiento:
     )
 
 
+def _construir_ayuda(crudo: dict, fuente: str, donde: str, errores: list[str]) -> Ayuda | None:
+    """Todo hecho que pregunta el usuario lleva ayuda con explicación y artículo."""
+    ayuda = crudo.get("ayuda")
+    if ayuda is None:
+        if fuente == "usuario":
+            errores.append(f"{donde}: un hecho de usuario requiere ayuda")
+        return None
+    if fuente != "usuario":
+        errores.append(f"{donde}: solo los hechos de usuario llevan ayuda")
+        return None
+    if not isinstance(ayuda, dict):
+        errores.append(f"{donde}: la ayuda debe tener simple, articulo y, opcional, ejemplo")
+        return None
+    sobrantes = set(ayuda) - CAMPOS_AYUDA
+    if sobrantes:
+        errores.append(f"{donde}: campos de ayuda desconocidos {sorted(sobrantes)}")
+    faltantes = [campo for campo in ("simple", "articulo") if not ayuda.get(campo)]
+    if faltantes:
+        errores.append(f"{donde}: la ayuda requiere {', '.join(faltantes)}")
+        return None
+    return Ayuda(simple=ayuda["simple"], articulo=ayuda["articulo"], ejemplo=ayuda.get("ejemplo"))
+
+
 def _construir_hechos(crudos: list, modulos: set[str], errores: list[str]) -> dict[str, Hecho]:
     hechos: dict[str, Hecho] = {}
     if not crudos:
@@ -157,6 +193,7 @@ def _construir_hechos(crudos: list, modulos: set[str], errores: list[str]) -> di
             capa=capa,
             pregunta=crudo.get("pregunta"),
             dominio=tuple(dominio) if dominio else None,
+            ayuda=_construir_ayuda(crudo, fuente, donde, errores),
         )
 
     for id_ in HECHOS_DEL_MOTOR:

@@ -26,9 +26,11 @@ function pregunta(hecho, capa, tipo = 'bool') {
 function analisis({ estado = 'borrador', preguntas = [], ...resultado } = {}) {
   return {
     id: 7,
+    folio: 'SEVA-2026-0007',
     estado,
     entrada: { factura: { incoterm: 'EXW' }, respuestas: {} },
     resultado: {
+      estado: preguntas.length ? 'borrador' : 'completo',
       metodo_sugerido: null,
       metodos_descartados: [],
       valor_aduana: null,
@@ -47,7 +49,7 @@ async function montar() {
   const router = createRouter({ history: createMemoryHistory(), routes })
   router.push('/analisis/7')
   await router.isReady()
-  const wrapper = mount(AnalisisView, { global: { plugins: [router] } })
+  const wrapper = mount(AnalisisView, { attachTo: document.body, global: { plugins: [router] } })
   await flushPromises()
   return wrapper
 }
@@ -77,7 +79,6 @@ describe('AnalisisView', () => {
     )
     api.responderAnalisis.mockResolvedValue(
       analisis({
-        estado: 'completo',
         metodo_sugerido: 1,
         valor_aduana: {
           moneda: 'EUR',
@@ -151,5 +152,33 @@ describe('AnalisisView', () => {
     const wrapper = await montar()
 
     expect(wrapper.find('[role="alert"]').text()).toBe('El análisis no existe.')
+  })
+
+  it('con resultado pide confirmación y guarda la valoración como concluida', async () => {
+    api.obtenerAnalisis.mockResolvedValue(analisis({ metodo_sugerido: 1 }))
+    api.concluirAnalisis.mockResolvedValue(analisis({ estado: 'completo', metodo_sugerido: 1 }))
+    const wrapper = await montar()
+
+    const boton = wrapper.findAll('button').find((b) => b.text() === 'Guardar valoración')
+    await boton.trigger('click')
+    const dialogo = document.body.querySelector('[role="alertdialog"]')
+    expect(dialogo.textContent).toContain('SEVA-2026-0007 se guardará como concluida')
+
+    dialogo.querySelector('.boton--primario').click()
+    await flushPromises()
+
+    expect(api.concluirAnalisis).toHaveBeenCalledWith(7)
+    expect(wrapper.text()).toContain('Concluida')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Guardar valoración')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('una valoración concluida no ofrece guardarla de nuevo', async () => {
+    api.obtenerAnalisis.mockResolvedValue(analisis({ estado: 'completo', metodo_sugerido: 1 }))
+
+    const wrapper = await montar()
+
+    expect(wrapper.text()).toContain('SEVA-2026-0007 · Concluida')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Guardar valoración')).toBe(false)
   })
 })

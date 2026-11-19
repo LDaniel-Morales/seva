@@ -69,9 +69,8 @@ function cambiar(valor, activa) {
 .opciones__etiqueta {
   margin-bottom: var(--espacio-2);
   padding: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-texto);
+  font: var(--weight-medium) 14px/1.4 var(--font-body);
+  color: var(--fg-1);
 }
 
 .opciones__lista {
@@ -91,10 +90,13 @@ function cambiar(valor, activa) {
   align-items: flex-start;
   gap: var(--espacio-2);
   padding: var(--espacio-2) var(--espacio-3);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-control);
-  background: var(--color-superficie);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
   cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
 }
 
 .opcion:has(input:checked) {
@@ -117,7 +119,7 @@ function cambiar(valor, activa) {
 }
 
 .opciones__error {
-  color: var(--color-error);
+  color: var(--seva-error-fg);
 }
 
 .opciones--error .opcion {

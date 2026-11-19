@@ -223,45 +223,45 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 
 #### E7-T38 · Actualizar los tokens del sistema de diseño
 `(2 pts)` · Persona B · S5 · Must · Rama `feat/new-desing`
-- [ ] `tokens.css` con la paleta completa (`--seva-forest-*`, `--seva-emerald-*`, `--seva-mint-*`, neutros) y los alias semánticos de `tokens/colors.css`
-- [ ] Colores semánticos de éxito, advertencia, error e información (fondo, borde, texto e ícono)
-- [ ] JetBrains Mono junto a Space Grotesk y DM Sans; escala de texto de la app (64/40/28/20/16/14/12)
-- [ ] Espaciado de 4 px, radios (8/12/16/24/999), `--shadow-card`, `--shadow-raised`, `--focus-ring` y transiciones
-- [ ] Las vistas actuales siguen funcionando con los tokens nuevos
-- [ ] DoD cumplida
+- [x] `tokens.css` con la paleta completa (`--seva-forest-*`, `--seva-emerald-*`, `--seva-mint-*`, neutros) y los alias semánticos de `tokens/colors.css`
+- [x] Colores semánticos de éxito, advertencia, error e información (fondo, borde, texto e ícono)
+- [x] JetBrains Mono junto a Space Grotesk y DM Sans; escala de texto de la app (64/40/28/20/16/14/12)
+- [x] Espaciado de 4 px, radios (8/12/16/24/999), `--shadow-card`, `--shadow-raised`, `--focus-ring` y transiciones
+- [x] Las vistas actuales siguen funcionando con los tokens nuevos
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E7-T39 · Agregar íconos y logotipos
 `(1 pt)` · Persona B · S5 · Must · Depende de P7 · Rama `feat/new-desing`
-- [ ] `@phosphor-icons/web` por npm con los estilos `regular` y `bold`
-- [ ] `seva-logo.png`, `seva-logo-light.png` y `seva-logotipo.png` en `front/src/assets/marca/`
-- [ ] Componente `SevaIcon` con texto alternativo o `aria-hidden`
-- [ ] DoD cumplida
+- [x] `@phosphor-icons/web` por npm con los estilos `light` (menú, como el prototipo) y `bold` (botones)
+- [x] `seva-logo.png`, `seva-logo-light.png` y `seva-logotipo.png` en `front/src/assets/marca/`
+- [x] Componente `SevaIcon` con texto alternativo o `aria-hidden`
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E7-T40 · Adaptar los componentes base al nuevo diseño
 `(5 pts)` · Persona B · S5 · Must · Depende de E7-T38 · Rama `feat/new-desing`
-- [ ] `BaseButton`: variantes primario, secundario y fantasma; tamaños `sm`/`md`/`lg`; hover, press de 1 px, foco y deshabilitado según `readme.md`
-- [ ] `BaseCard` con variantes destacada (tinte menta), oscura (verde bosque) y cita (barra esmeralda de 5 px)
-- [ ] `EyebrowLabel` con viñeta `•` y línea opcional; `BasePill` sólida, suave y de contorno
-- [ ] Campos (`BaseField`, `BaseInput`, `BaseSelect`) con borde de error `#B04141` y ayuda o error debajo; `CurrencyInput` con selector de moneda; `DateInput`
-- [ ] `BaseAlert` con los cuatro tonos, título accionable y texto
-- [ ] Pruebas de los componentes actualizadas
-- [ ] DoD cumplida
+- [x] `BaseButton`: variantes primario, secundario y fantasma; tamaños `sm`/`md`/`lg`; hover, press de 1 px, foco y deshabilitado según `readme.md`
+- [x] `BaseCard` con variantes destacada (tinte menta), oscura (verde bosque) y cita (barra esmeralda de 5 px)
+- [x] `EyebrowLabel` con viñeta `•` y línea opcional; `BasePill` sólida, suave y de contorno
+- [x] Campos (`BaseField`, `BaseInput`, `BaseSelect`) con borde de error `#B04141` y ayuda o error debajo; `BaseCurrencyInput` con selector de moneda; la fecha usa `BaseInput type="date"` en monoespaciada
+- [x] `BaseAlert` con los cuatro tonos, título accionable y texto
+- [x] Pruebas de los componentes actualizadas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E7-T41 · Crear los componentes de interacción
 `(5 pts)` · Persona B · S5 · Must · Depende de E7-T40 · Rama `feat/new-desing`
-- [ ] `BaseDialog` de confirmación (título, texto, Cancelar y acción; acción destructiva en rojo) que cierra con Esc y devuelve el foco
-- [ ] `BaseToast` que desaparece a los 3 s y se anuncia con `aria-live`
-- [ ] `BaseDrawer` lateral de 420 px con fondo oscurecido
-- [ ] `BaseTabs` con subrayado esmeralda y navegación con flechas
-- [ ] `DataTable` con encabezado en mayúsculas, fila clicable y estado vacío
-- [ ] Pruebas por componente
-- [ ] DoD cumplida
+- [x] `BaseDialog` de confirmación (título, texto, Cancelar y acción; acción destructiva en rojo) que cierra con Esc y devuelve el foco
+- [x] `BaseToast` que desaparece a los 3 s y se anuncia con `aria-live`
+- [x] `BaseDrawer` lateral de 420 px con fondo oscurecido
+- [x] `BaseTabs` con subrayado esmeralda y navegación con flechas
+- [x] `DataTable` con encabezado en mayúsculas, fila clicable y estado vacío
+- [x] Pruebas por componente
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E7-T42 · Publicar el plan Scrum del rediseño
 `(1 pt)` · Persona A · S5 · Must · Rama `feat/new-desing`
 - [x] Crear `docs/scrum2.md` (este documento)
 - [ ] Respuestas del PO a P1–P9 anotadas en §6 (P1 y P6 respondidas)
-- [ ] DoD cumplida
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -271,12 +271,12 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 
 #### E8-T43 · Construir el layout nuevo
 `(3 pts)` · Persona B · S5 · Must · Depende de E7-T40, E7-T41 · Rama `feat/new-desing`
-- [ ] Encabezado oscuro de 64 px con logotipo y "Sistema Experto de Valoración Aduanera"
-- [ ] Lateral de 240 px con nombre, rol ("Agente de aduana" o "Administrador"), sección "Consulta" y pie "Prototipo académico, Ley Aduanera vigente 2026"
-- [ ] Migas de pan por vista (Nueva valoración / paso actual; Historial / folio)
-- [ ] "Cerrar sesión" con diálogo de confirmación
-- [ ] Contenido a 880 px máximo (1160 px en Marco legal y Base de reglas)
-- [ ] DoD cumplida
+- [x] Encabezado oscuro de 64 px con logotipo y "Sistema Experto de Valoración Aduanera"
+- [x] Lateral de 240 px con nombre, rol ("Agente de aduana" o "Administrador"), sección "Consulta" y pie "Prototipo académico, Ley Aduanera vigente 2026"
+- [x] Migas de pan por vista (Nueva valoración / paso actual; Historial / folio)
+- [x] "Cerrar sesión" con diálogo de confirmación
+- [x] Contenido a 880 px máximo (1160 px en Marco legal y Base de reglas)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E8-T44 · Ordenar el menú y la ruta inicial por rol
 `(2 pts)` · Persona B · S6 · Must · Depende de E8-T43, P2, P3 · Rama `feat/new-desing`
@@ -310,14 +310,14 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 
 #### E9-T47 · Agregar los datos de la operación y el folio al análisis
 `(5 pts)` · Persona A · S5 · Must · Depende de P5 · Rama `feat/new-desing`
-- [ ] Bloque `operacion` en la entrada: `rfc_importador`, `fraccion_arancelaria`, `descripcion_mercancia`, `fecha_entrada` (opcional) (D11)
-- [ ] Validación: RFC `^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$`; fracción `0000.00.00` con NICO opcional; descripción no vacía
-- [ ] `version_contrato` 1.1; el contrato 1.0 se sigue aceptando
-- [ ] Columna `folio` única con formato `SEVA-AAAA-NNNN` y consecutivo por año (D9); aparece en lectura y en el historial
-- [ ] `tipo_cambio` se puede enviar desde el paso 1 como respuesta (SP-04)
-- [ ] `docs/contrato-facturia.md` actualizado
-- [ ] Pruebas de validación, folio consecutivo y compatibilidad con 1.0
-- [ ] DoD cumplida
+- [x] Bloque `operacion` en la entrada: `rfc_importador`, `fraccion_arancelaria`, `descripcion_mercancia`, `fecha_entrada` (opcional) (D11)
+- [x] Validación: RFC `^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$`; fracción `0000.00.00` con NICO opcional; descripción no vacía
+- [x] `version_contrato` 1.1; el contrato 1.0 se sigue aceptando
+- [x] Columna `folio` única con formato `SEVA-AAAA-NNNN` y consecutivo por año (D9); aparece en lectura y en el historial
+- [x] `tipo_cambio` se puede enviar desde el paso 1 como respuesta (SP-04)
+- [x] `docs/contrato-facturia.md` actualizado
+- [x] Pruebas de validación, folio consecutivo y compatibilidad con 1.0
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T48 · Construir el paso 1 · Datos de la operación
 `(5 pts)` · Persona B · S6 · Must · Depende de E7-T40, E9-T47 · Rama `feat/new-desing`
@@ -331,11 +331,11 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 
 #### E9-T49 · Permitir corregir respuestas de un borrador
 `(3 pts)` · Persona A · S5 · Must · Depende de E9-T47 · Rama `feat/new-desing`
-- [ ] `PATCH /analisis/{id}` acepta cambiar una respuesta ya dada
-- [ ] Al cambiarla se descartan las respuestas que se pidieron después de ella y el motor se vuelve a ejecutar
-- [ ] La salida indica en qué orden se hicieron las preguntas (para la columna "Respuestas")
-- [ ] Pruebas: corregir F1 de "no" a "sí" lleva a la cascada y borra las respuestas de Capa 2
-- [ ] DoD cumplida
+- [x] `PATCH /analisis/{id}` acepta cambiar una respuesta ya dada
+- [x] Al cambiarla se descartan las respuestas que se pidieron después de ella y el motor se vuelve a ejecutar
+- [x] La salida indica en qué orden se hicieron las preguntas (para la columna "Respuestas")
+- [x] Pruebas: corregir F1 de "no" a "sí" lleva a la cascada y borra las respuestas de Capa 2
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T50 · Mostrar las preguntas una a la vez
 `(5 pts)` · Persona B · S6 · Must · Depende de E9-T48 · Rama `feat/new-desing`
@@ -362,12 +362,12 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 
 #### E9-T53 · Agregar la ayuda de cada pregunta a la base de conocimiento
 `(3 pts)` · Persona A · S5 · Must · Rama `feat/new-desing`
-- [ ] Campo `ayuda` en los hechos con `fuente: usuario`: `simple`, `ejemplo` (opcional) y `articulo`
-- [ ] Borrador de textos a partir de `SIMPLE` del prototipo (`v2:873`), marcado para revisión del experto (SD-04)
-- [ ] `generar_anexo_c.py` valida el campo y lo incluye en el Anexo C; `meta.version` sube de versión menor
-- [ ] Las preguntas pendientes devuelven la ayuda
-- [ ] Anexo C regenerado y pruebas del motor en verde
-- [ ] DoD cumplida
+- [x] Campo `ayuda` en los hechos con `fuente: usuario`: `simple`, `ejemplo` (opcional) y `articulo`
+- [x] Borrador de textos a partir de `SIMPLE` del prototipo (`v2:873`), marcado para revisión del experto (SD-04)
+- [x] `generar_anexo_c.py` valida el campo y lo incluye en el Anexo C (C.3.1); `meta.version` sube a `0.1.2` (la `0.2.0` queda para E5-T29)
+- [x] Las preguntas pendientes devuelven la ayuda
+- [x] Anexo C regenerado y pruebas del motor en verde
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T54 · Mostrar "¿Qué significa esto?"
 `(2 pts)` · Persona B · S7 · Must · Depende de E9-T53, E7-T41 · Rama `feat/new-desing`
@@ -390,12 +390,12 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 
 #### E10-T56 · Concluir la valoración de forma explícita
 `(3 pts)` · Persona A · S5 · Must · Depende de P6 · Rama `feat/new-desing`
-- [ ] `POST /analisis/{id}/concluir`: solo el dueño, solo si el motor ya no tiene preguntas pendientes
-- [ ] Hasta concluirse, la valoración sigue en `borrador` aunque tenga resultado
-- [ ] Una valoración concluida no se modifica (409)
-- [ ] Ajustar `CLAUDE.md` §8.4 y §8.7 a esta regla
-- [ ] Pruebas
-- [ ] DoD cumplida
+- [x] `POST /analisis/{id}/concluir`: solo el dueño, solo si el motor ya no tiene preguntas pendientes
+- [x] Hasta concluirse, la valoración sigue en `borrador` aunque tenga resultado
+- [x] Una valoración concluida no se modifica (409)
+- [x] Ajustar `CLAUDE.md` §8.4 y §8.7 a esta regla (archivo local, no se versiona)
+- [x] Pruebas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E10-T57 · Construir la pantalla de resultado
 `(5 pts)` · Persona B · S7 · Must · Depende de E10-T56, E9-T51 · Rama `feat/new-desing`
@@ -581,7 +581,7 @@ Continúa la numeración del plan inicial.
 
 | Sprint | Estado | Puntos hechos | Notas de la retrospectiva |
 |---|---|---|---|
-| S5 | Pendiente | — | |
+| S5 | Terminado, en revisión (PR hacia `dev`) | 31 / 31 | E7-T38 a E7-T39 entraron en el PR #7; el resto va en el PR del sprint. Base de conocimiento 0.1.2. La ayuda de las preguntas espera revisión del experto. Revisado en el navegador: layout a 1440 y 1024 px, cierre de sesión y "Guardar valoración" |
 | S6 | Pendiente | — | |
 | S7 | Pendiente | — | |
 | S8 | Pendiente | — | |

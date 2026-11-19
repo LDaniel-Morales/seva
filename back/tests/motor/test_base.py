@@ -13,7 +13,7 @@ def errores_de(datos) -> list[str]:
 
 
 def test_carga_la_base_real(base_real):
-    assert base_real.version == "0.1.1"
+    assert base_real.version == "0.1.2"
     assert len(base_real.reglas) == 50
     assert len(base_real.hechos) == 54
 
@@ -104,6 +104,39 @@ def test_reporta_hecho_del_motor_faltante(base_minima):
     assert any("'incrementables'" in error for error in errores_de(base_minima))
 
 
+def test_todo_hecho_de_usuario_de_la_base_real_tiene_ayuda(base_real):
+    sin_ayuda = [h.id for h in base_real.hechos.values() if h.fuente == "usuario" and not h.ayuda]
+
+    assert sin_ayuda == []
+
+
+def test_reporta_hecho_de_usuario_sin_ayuda(base_minima):
+    del base_minima["hechos"][0]["ayuda"]
+
+    assert any("requiere ayuda" in error for error in errores_de(base_minima))
+
+
+@pytest.mark.parametrize(
+    ("ayuda", "mensaje"),
+    [
+        ({"simple": "Texto"}, "requiere articulo"),
+        ({"articulo": "Art. 64 LA"}, "requiere simple"),
+        ({"simple": "Texto", "articulo": "Art. 64", "fuente": "x"}, "campos de ayuda desconocidos"),
+        ("Texto suelto", "debe tener simple"),
+    ],
+)
+def test_reporta_ayuda_incompleta(base_minima, ayuda, mensaje):
+    base_minima["hechos"][0]["ayuda"] = ayuda
+
+    assert any(mensaje in error for error in errores_de(base_minima))
+
+
+def test_reporta_ayuda_en_un_hecho_que_no_es_de_usuario(base_minima):
+    base_minima["hechos"][1]["ayuda"] = {"simple": "Texto", "articulo": "Art. 65 LA"}
+
+    assert any("solo los hechos de usuario" in error for error in errores_de(base_minima))
+
+
 def test_reporta_todos_los_errores_juntos(base_minima):
     base_minima["reglas"][0]["si"][0]["op"] = "igual"
     del base_minima["reglas"][1]["explicacion"]
@@ -126,4 +159,4 @@ def test_la_app_no_arranca_con_una_base_invalida(tmp_path):
 
 
 def test_la_app_carga_la_base_al_arrancar(client):
-    assert client.app.state.base.version == "0.1.1"
+    assert client.app.state.base.version == "0.1.2"

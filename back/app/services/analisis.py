@@ -1,8 +1,11 @@
 """Análisis de valoración: crear, contestar preguntas pendientes y consultar.
 
-La entrada (factura y respuestas) se guarda tal como llegó y el motor se vuelve a ejecutar
-completo con cada respuesta. Un análisis completo es inmutable: si cambian los datos se crea
-uno nuevo, para saber qué versión de las reglas produjo cada resultado.
+Un análisis queda en borrador mientras se contesta, aunque el motor ya tenga resultado, y pasa a
+completo cuando el usuario lo guarda. La entrada (factura y respuestas) se guarda tal como llegó
+y el motor se vuelve a ejecutar
+completo con cada respuesta. Las respuestas se guardan en el orden en que se dieron; al
+corregir una, se descartan las que ya no aplican. Un análisis completo es inmutable: si cambian
+los datos se crea uno nuevo, para saber qué versión de las reglas produjo cada resultado.
 """
 
 from dataclasses import dataclass
@@ -14,7 +17,10 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Analisis, EstadoAnalisis, Rol, Usuario
+from app.models.analisis import PREFIJO_FOLIO, formato_folio
+from app.models.tipos import ahora_utc
 from app.motor import BaseConocimiento, HechosInvalidos, analizar
+from app.motor.salida import ESTADO_COMPLETO
 from app.schemas.analisis import AnalisisCrear
 
 
@@ -26,16 +32,37 @@ class AnalisisCompleto(ValueError):
     pass
 
 
+class AnalisisSinTerminar(ValueError):
+    """El motor todavía tiene preguntas pendientes: no hay resultado que guardar."""
+
+
+class NoEsElAutor(PermissionError):
+    pass
+
+
 def crear_analisis(
     sesion: Session, base: BaseConocimiento, usuario: Usuario, datos: AnalisisCrear
 ) -> Analisis:
     entrada = datos.model_dump(mode="json", exclude_none=True)
     _validar_respuestas(base, entrada["respuestas"])
-    analisis = Analisis(usuario=usuario)
+    creado_en = ahora_utc()
+    analisis = Analisis(
+        usuario=usuario, creado_en=creado_en, folio=_siguiente_folio(sesion, creado_en.year)
+    )
     _ejecutar(analisis, base, entrada)
     sesion.add(analisis)
     sesion.commit()
     return analisis
+
+
+def _siguiente_folio(sesion: Session, anio: int) -> str:
+    """Consecutivo anual: SEVA-2026-0001, SEVA-2026-0002… Se reinicia cada año."""
+    prefijo = f"{PREFIJO_FOLIO}-{anio}-"
+    ultimo = sesion.scalar(
+        select(func.max(Analisis.folio)).where(Analisis.folio.like(f"{prefijo}%"))
+    )
+    consecutivo = int(ultimo.removeprefix(prefijo)) + 1 if ultimo else 1
+    return formato_folio(anio, consecutivo)
 
 
 def obtener_analisis(sesion: Session, usuario: Usuario, analisis_id: int) -> Analisis:
@@ -140,15 +167,68 @@ def responder_analisis(
     if analisis.estado == EstadoAnalisis.completo:
         raise AnalisisCompleto(analisis.id)
     _validar_respuestas(base, respuestas)
-    acumuladas = dict(analisis.entrada["respuestas"])
+    anteriores = analisis.entrada["respuestas"]
+    acumuladas = dict(anteriores)
     for hecho, valor in respuestas.items():
         if valor is None:
             acumuladas.pop(hecho, None)
         else:
             acumuladas[hecho] = valor
+    corrige = any(
+        hecho in anteriores and anteriores[hecho] != valor for hecho, valor in respuestas.items()
+    )
+    if corrige:
+        acumuladas = _respuestas_vigentes(base, analisis.entrada["factura"], acumuladas)
     _ejecutar(analisis, base, {**analisis.entrada, "respuestas": acumuladas})
     sesion.commit()
     return analisis
+
+
+def concluir_analisis(sesion: Session, usuario: Usuario, analisis: Analisis) -> Analisis:
+    """Guarda la valoración como concluida. Desde ese momento ya no se modifica.
+
+    Solo quien la hizo puede concluirla, y solo si el motor ya no tiene preguntas pendientes.
+    """
+    if analisis.usuario_id != usuario.id:
+        raise NoEsElAutor(analisis.id)
+    if analisis.estado == EstadoAnalisis.completo:
+        raise AnalisisCompleto(analisis.id)
+    if analisis.resultado["estado"] != ESTADO_COMPLETO:
+        raise AnalisisSinTerminar(analisis.id)
+    analisis.estado = EstadoAnalisis.completo
+    sesion.commit()
+    return analisis
+
+
+# Se capturan con los datos de la operación (paso 1), antes de que el motor los pregunte.
+HECHOS_DEL_PASO_1 = ("tipo_cambio",)
+
+
+def _respuestas_vigentes(
+    base: BaseConocimiento, factura: dict[str, Any], respuestas: dict[str, Any]
+) -> dict[str, Any]:
+    """Repite el análisis desde cero con las respuestas dadas y conserva solo las que el motor
+    vuelve a preguntar, en el orden en que las pregunta.
+
+    Al corregir una respuesta, las que dependían de la anterior dejan de preguntarse y se
+    descartan (por ejemplo, la Capa 2 si el método 1 ya no aplica).
+    """
+    vigentes: dict[str, Any] = {}
+    while True:
+        salida = analizar(base, factura | vigentes)
+        nuevas = [
+            pregunta["hecho"]
+            for pregunta in salida["preguntas_pendientes"]
+            if pregunta["hecho"] in respuestas and pregunta["hecho"] not in vigentes
+        ]
+        if not nuevas:
+            break
+        for hecho in nuevas:
+            vigentes[hecho] = respuestas[hecho]
+    for hecho in HECHOS_DEL_PASO_1:
+        if hecho in respuestas and hecho not in vigentes:
+            vigentes[hecho] = respuestas[hecho]
+    return vigentes
 
 
 def _validar_respuestas(base: BaseConocimiento, respuestas: dict[str, Any]) -> None:
@@ -167,7 +247,9 @@ def _ejecutar(analisis: Analisis, base: BaseConocimiento, entrada: dict[str, Any
     valor = salida["valor_aduana"]
     analisis.entrada = entrada
     analisis.resultado = salida
-    analisis.estado = EstadoAnalisis(salida["estado"])
+    # Aunque el motor ya no tenga preguntas, la valoración sigue en borrador hasta que el
+    # usuario la guarda (concluir_analisis). Así puede revisar y corregir antes.
+    analisis.estado = EstadoAnalisis.borrador
     analisis.metodo_sugerido = salida["metodo_sugerido"]
     analisis.valor_aduana_mxn = Decimal(valor["mxn"]) if valor and valor["mxn"] else None
     analisis.version_base = salida["version_base"]
