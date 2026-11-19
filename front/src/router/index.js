@@ -6,6 +6,7 @@ import AnalisisView from '@/views/AnalisisView.vue'
 import HistorialView from '@/views/HistorialView.vue'
 import InicioView from '@/views/InicioView.vue'
 import LoginView from '@/views/LoginView.vue'
+import MarcoLegalView from '@/views/MarcoLegalView.vue'
 import NuevoAnalisisView from '@/views/NuevoAnalisisView.vue'
 import UsuariosView from '@/views/UsuariosView.vue'
 
@@ -17,6 +18,7 @@ export const routes = [
   { path: '/analisis/:id(\\d+)', name: 'analisis', component: AnalisisView },
   { path: '/historial', name: 'historial', component: HistorialView },
   { path: '/usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: ['admin'] } },
+  { path: '/marco-legal', name: 'marco-legal', component: MarcoLegalView },
   {
     path: '/login',
     name: 'login',

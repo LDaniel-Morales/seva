@@ -99,7 +99,14 @@ describe('App', () => {
     const { wrapper } = await montarEn('/')
     const menu = () => wrapper.findAll('.lateral__enlace').map((e) => e.text())
 
-    expect(menu()).toEqual(['Inicio', 'Nueva valoración', 'Mis valoraciones', 'Cerrar sesión'])
+    expect(menu()).toEqual([
+      'Inicio',
+      'Nueva valoración',
+      'Mis valoraciones',
+      'Marco legal',
+      'Cerrar sesión',
+    ])
+    expect(wrapper.find('.lateral__seccion').text()).toBe('Consulta')
 
     sesion.usuario = { nombre: 'Admin', rol: 'admin' }
     await flushPromises()
@@ -108,6 +115,7 @@ describe('App', () => {
       'Historial general',
       'Usuarios',
       'Nueva valoración',
+      'Marco legal',
       'Cerrar sesión',
     ])
     wrapper.unmount()
