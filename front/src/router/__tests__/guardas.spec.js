@@ -39,6 +39,14 @@ describe('guardaDeSesion', () => {
     })
   })
 
+  it('saca del login al admin hacia el historial general', () => {
+    conSesion('admin')
+
+    expect(guardaDeSesion(ruta('/login', { publica: true, soloInvitado: true }))).toEqual({
+      name: 'historial',
+    })
+  })
+
   it('deja pasar a una ruta privada con sesión', () => {
     conSesion('aduanero')
 

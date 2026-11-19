@@ -5,6 +5,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import logoClaro from '@/assets/marca/seva-logo-claro.png'
 import { useSesionStore } from '@/stores/sesion'
 import { ROLES } from '@/utils/etiquetas'
+import { menuPara } from '@/utils/navegacion'
 import BaseDialog from './BaseDialog.vue'
 import SevaIcon from './SevaIcon.vue'
 
@@ -19,18 +20,9 @@ function salir() {
   router.push({ name: 'login' })
 }
 
-// Menú principal y sección "Consulta". "soloAdmin" oculta la entrada a los agentes.
-const PRINCIPAL = [
-  { nombre: 'inicio', texto: 'Inicio', icono: 'house' },
-  { nombre: 'nuevo-analisis', texto: 'Nueva valoración', icono: 'plus-circle' },
-  { nombre: 'historial', texto: 'Historial', icono: 'clock-counter-clockwise' },
-  { nombre: 'usuarios', texto: 'Usuarios', icono: 'users', soloAdmin: true },
-]
-const CONSULTA = []
-
-const visible = (enlace) => !enlace.soloAdmin || sesion.esAdmin
-const principal = computed(() => PRINCIPAL.filter(visible))
-const consulta = computed(() => CONSULTA.filter(visible))
+const menu = computed(() => menuPara(sesion.usuario?.rol, (nombre) => router.hasRoute(nombre)))
+const principal = computed(() => menu.value.principal)
+const consulta = computed(() => menu.value.consulta)
 </script>
 
 <template>

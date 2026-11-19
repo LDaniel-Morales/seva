@@ -94,6 +94,25 @@ describe('App', () => {
     wrapper.unmount()
   })
 
+  it('arma el menú según el rol', async () => {
+    const sesion = iniciarSesion()
+    const { wrapper } = await montarEn('/')
+    const menu = () => wrapper.findAll('.lateral__enlace').map((e) => e.text())
+
+    expect(menu()).toEqual(['Inicio', 'Nueva valoración', 'Mis valoraciones', 'Cerrar sesión'])
+
+    sesion.usuario = { nombre: 'Admin', rol: 'admin' }
+    await flushPromises()
+    expect(menu()).toEqual([
+      'Inicio',
+      'Historial general',
+      'Usuarios',
+      'Nueva valoración',
+      'Cerrar sesión',
+    ])
+    wrapper.unmount()
+  })
+
   it('muestra el enlace de usuarios solo al admin', async () => {
     const sesion = iniciarSesion()
     const { wrapper } = await montarEn('/')

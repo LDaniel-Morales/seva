@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { useSesionStore } from '@/stores/sesion'
+import { inicioPara } from '@/utils/navegacion'
 import AnalisisView from '@/views/AnalisisView.vue'
 import HistorialView from '@/views/HistorialView.vue'
 import InicioView from '@/views/InicioView.vue'
@@ -28,7 +29,7 @@ export const routes = [
 export function guardaDeSesion(destino) {
   const sesion = useSesionStore()
   if (destino.meta.publica) {
-    return destino.meta.soloInvitado && sesion.autenticado ? { name: 'inicio' } : true
+    return destino.meta.soloInvitado && sesion.autenticado ? inicioPara(sesion.usuario?.rol) : true
   }
   if (!sesion.autenticado) {
     return { name: 'login', query: { redirect: destino.fullPath } }

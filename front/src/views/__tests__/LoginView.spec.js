@@ -44,6 +44,15 @@ describe('LoginView', () => {
     expect(router.currentRoute.value.name).toBe('inicio')
   })
 
+  it('lleva al admin al historial general', async () => {
+    auth.iniciarSesion.mockResolvedValue({ access_token: 'tkn', usuario: { rol: 'admin' } })
+    const { wrapper, router } = await montar()
+
+    await enviar(wrapper)
+
+    expect(router.currentRoute.value.name).toBe('historial')
+  })
+
   it('regresa a la ruta que se pidió antes del login', async () => {
     auth.iniciarSesion.mockResolvedValue({ access_token: 'tkn', usuario: { rol: 'aduanero' } })
     const { wrapper, router } = await montar('/login?redirect=/historial?pagina=2')

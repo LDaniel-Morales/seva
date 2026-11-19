@@ -6,6 +6,7 @@ import BaseButton from '@/components/BaseButton.vue'
 import BaseCard from '@/components/BaseCard.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { useSesionStore } from '@/stores/sesion'
+import { inicioPara } from '@/utils/navegacion'
 
 const sesion = useSesionStore()
 const route = useRoute()
@@ -21,7 +22,7 @@ function destinoSeguro() {
   const redirect = route.query.redirect
   return typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
     ? redirect
-    : { name: 'inicio' }
+    : inicioPara(sesion.usuario?.rol)
 }
 
 async function ingresar() {
