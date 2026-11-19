@@ -1,3 +1,5 @@
+import '@phosphor-icons/web/light'
+import '@phosphor-icons/web/bold'
 import './assets/styles/base.css'
 
 import { createApp } from 'vue'
