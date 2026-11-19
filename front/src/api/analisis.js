@@ -1,9 +1,10 @@
 import { solicitar } from './cliente'
 
-export function crearAnalisis(factura, respuestas = {}) {
+// Contrato 1.1: datos de la operación, factura y respuestas (el tipo de cambio del paso 1).
+export function crearAnalisis({ operacion, factura, respuestas = {} }) {
   return solicitar('/analisis', {
     metodo: 'POST',
-    cuerpo: { version_contrato: '1.0', factura, respuestas },
+    cuerpo: { version_contrato: '1.1', operacion, factura, respuestas },
   })
 }
 

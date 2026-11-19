@@ -1,7 +1,18 @@
 <script setup>
+import { computed, useAttrs } from 'vue'
+
 import BaseField from './BaseField.vue'
 
 defineOptions({ inheritAttrs: false })
+
+// class y style van al contenedor del campo (para acomodarlo en la rejilla); el resto
+// (autocomplete, required, inputmode…) va al control.
+const atributos = useAttrs()
+const delControl = computed(() =>
+  Object.fromEntries(
+    Object.entries(atributos).filter(([clave]) => !['class', 'style'].includes(clave)),
+  ),
+)
 
 // Monto con su moneda. El monto se maneja como texto decimal (nunca como número).
 // Con varias monedas, el selector va dentro del campo; con una sola, se muestra fija.
@@ -22,7 +33,14 @@ function limpiar(evento) {
 </script>
 
 <template>
-  <BaseField v-slot="{ id, descritaPor }" :etiqueta="etiqueta" :ayuda="ayuda" :error="error">
+  <BaseField
+    v-slot="{ id, descritaPor }"
+    :etiqueta="etiqueta"
+    :ayuda="ayuda"
+    :error="error"
+    :class="atributos.class"
+    :style="atributos.style"
+  >
     <div class="caja moneda">
       <span class="moneda__signo" aria-hidden="true">$</span>
       <input
@@ -33,7 +51,7 @@ function limpiar(evento) {
         placeholder="0.00"
         :aria-invalid="Boolean(error)"
         :aria-describedby="descritaPor || undefined"
-        v-bind="$attrs"
+        v-bind="delControl"
         @input="limpiar"
       />
       <select

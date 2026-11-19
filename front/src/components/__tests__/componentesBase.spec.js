@@ -150,3 +150,16 @@ describe('BaseCurrencyInput', () => {
     expect(wrapper.find('.moneda__codigo').text()).toBe('EUR')
   })
 })
+
+describe('Campos · atributos', () => {
+  it('la clase va al contenedor del campo y los demás atributos al control', () => {
+    const wrapper = mount(BaseInput, {
+      props: { etiqueta: 'Descripción' },
+      attrs: { class: 'ancha', autocomplete: 'off' },
+    })
+
+    expect(wrapper.classes()).toContain('ancha')
+    expect(wrapper.find('input').classes()).not.toContain('ancha')
+    expect(wrapper.find('input').attributes('autocomplete')).toBe('off')
+  })
+})
