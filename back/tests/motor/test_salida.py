@@ -17,7 +17,7 @@ def test_metodo_1_completo(base_real):
         "mxn": "127491.000000",
     }
     assert salida["preguntas_pendientes"] == []
-    assert salida["version_base"] == "0.1.1"
+    assert salida["version_base"] == "0.1.2"
 
 
 def test_desglose_de_incrementables_con_fundamento(base_real):
@@ -78,7 +78,10 @@ def test_un_borrador_no_informa_valor_y_lista_las_preguntas(base_real):
         "dominio",
         "reglas",
         "fundamento",
+        "ayuda",
     }
+    assert set(pregunta["ayuda"]) == {"simple", "ejemplo", "articulo"}
+    assert pregunta["ayuda"]["articulo"].startswith("Art.")
 
 
 def test_la_salida_se_puede_guardar_como_json(base_real):

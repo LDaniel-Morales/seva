@@ -105,6 +105,23 @@ def generar(kb):
         )
     out.append("")
 
+    out.append("### C.3.1 Ayuda de las preguntas\n")
+    out.append(
+        "Explicación que la interfaz muestra en «¿Qué significa esto?». "
+        "Borrador pendiente de revisión del experto aduanero.\n"
+    )
+    out.append("| Hecho | Explicación | Ejemplo | Artículo |")
+    out.append("|---|---|---|---|")
+    for h in kb["hechos"]:
+        if "ayuda" not in h:
+            continue
+        a = h["ayuda"]
+        out.append(
+            f"| `{h['id']}` | {esc(a['simple'])} | {esc(a.get('ejemplo') or '—')} | "
+            f"{esc(a['articulo'])} |"
+        )
+    out.append("")
+
     out.append("## C.4 Reglas\n")
     reglas = kb["reglas"]
     total = len(reglas)
@@ -133,6 +150,16 @@ def validar(kb):
     ids_hechos = {h["id"] for h in kb["hechos"]}
     ids_reglas = set()
     errores = []
+    for h in kb["hechos"]:
+        ayuda = h.get("ayuda")
+        if h["fuente"] == "usuario" and not ayuda:
+            errores.append(f"{h['id']}: un hecho de usuario requiere ayuda")
+        elif ayuda and h["fuente"] != "usuario":
+            errores.append(f"{h['id']}: solo los hechos de usuario llevan ayuda")
+        elif ayuda and not (
+            isinstance(ayuda, dict) and ayuda.get("simple") and ayuda.get("articulo")
+        ):
+            errores.append(f"{h['id']}: la ayuda requiere simple y articulo")
     for r in kb["reglas"]:
         if r["id"] in ids_reglas:
             errores.append(f"ID de regla duplicado: {r['id']}")
