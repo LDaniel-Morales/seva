@@ -30,6 +30,23 @@ export const METODOS = {
   6: 'Último recurso',
 }
 
+// Fundamento del método sugerido, como lo muestra el resultado.
+export const FUNDAMENTO_METODO = {
+  1: 'Arts. 64, 65, 66 y 56 LA',
+  2: 'Art. 72 LA',
+  3: 'Art. 73 LA',
+  4: 'Arts. 74 y 75 LA',
+  5: 'Art. 77 LA',
+  6: 'Art. 78 LA',
+}
+
+// "Art. 67 fr. I LA; Art. 1.1 a) Acuerdo OMC" → "Art. 67 fr. I LA" (la cita nacional).
+export function citaCorta(fundamento) {
+  return String(fundamento ?? '')
+    .split(';')[0]
+    .trim()
+}
+
 export const CAPAS = {
   C1: 'Capa 1 • Aplicabilidad',
   CM: 'Cascada de métodos',

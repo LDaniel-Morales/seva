@@ -34,6 +34,6 @@ describe('DistribucionMetodos', () => {
       props: { porMetodo: porMetodo([0, 0, 0, 0, 0, 0]) },
     })
 
-    expect(wrapper.text()).toBe('Aún no hay análisis completos.')
+    expect(wrapper.text()).toBe('Aún no hay valoraciones concluidas.')
   })
 })

@@ -44,7 +44,7 @@ async function ingresar() {
       <span class="login__nombre">SEVA</span>
       <span class="login__descripcion">Sistema Experto de Valoración Aduanera</span>
     </div>
-    <BaseCard eyebrow="Acceso" titulo="Inicia sesión" class="login__tarjeta">
+    <BaseCard class="login__tarjeta">
       <form class="login__formulario" @submit.prevent="ingresar">
         <BaseInput
           v-model="correo"

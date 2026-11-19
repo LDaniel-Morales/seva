@@ -44,7 +44,6 @@ describe('InicioView', () => {
     localStorage.clear()
     vi.resetAllMocks()
     setActivePinia(createPinia())
-    api.obtenerVersionBase.mockResolvedValue({ version: '0.1.1', reglas: 50, estado: 'Borrador' })
   })
 
   it('muestra las cifras, la distribución y los últimos análisis', async () => {
@@ -55,8 +54,10 @@ describe('InicioView', () => {
     expect(wrapper.findAll('.cifra').map((c) => c.text())).toEqual(['3', '2', '1'])
     expect(wrapper.find('.distribucion').text()).toContain('Valor de transacción')
     expect(wrapper.text()).toContain('Análisis #9')
-    expect(wrapper.text()).toContain('Resumen de tus análisis')
-    expect(wrapper.text()).toContain('Base de conocimiento v0.1.1 · 50 reglas')
+    expect(wrapper.text()).toContain('Método 1, Valor de transacción')
+    // Sin subtítulos ni pie de página para el agente.
+    expect(wrapper.find('.pagina__contexto').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Base de conocimiento')
   })
 
   it('el admin ve el resumen de todos', async () => {
@@ -64,7 +65,7 @@ describe('InicioView', () => {
 
     const wrapper = await montar('admin')
 
-    expect(wrapper.text()).toContain('Resumen de todos los usuarios')
+    expect(wrapper.text()).toContain('Valoraciones de todos los agentes.')
     expect(wrapper.text()).toContain('· Ana')
   })
 

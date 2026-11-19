@@ -94,14 +94,6 @@ describe('App', () => {
     wrapper.unmount()
   })
 
-  it('muestra las migas de pan de la ruta', async () => {
-    iniciarSesion()
-    const { wrapper } = await montarEn('/historial')
-
-    expect(wrapper.find('.migas').text()).toBe('Historial')
-    wrapper.unmount()
-  })
-
   it('muestra el enlace de usuarios solo al admin', async () => {
     const sesion = iniciarSesion()
     const { wrapper } = await montarEn('/')

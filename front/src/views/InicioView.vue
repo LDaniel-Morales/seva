@@ -2,9 +2,8 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import { obtenerResumen, obtenerVersionBase } from '@/api/estadisticas'
-import BaseCard from '@/components/BaseCard.vue'
-import EyebrowLabel from '@/components/EyebrowLabel.vue'
+import { obtenerResumen } from '@/api/estadisticas'
+import BaseAlert from '@/components/BaseAlert.vue'
 import DistribucionMetodos from '@/components/inicio/DistribucionMetodos.vue'
 import { useSesionStore } from '@/stores/sesion'
 import { ESTADOS, METODOS } from '@/utils/etiquetas'
@@ -12,14 +11,13 @@ import { formatearFecha } from '@/utils/fechas'
 
 const sesion = useSesionStore()
 const resumen = ref(null)
-const version = ref(null)
 const error = ref('')
 
 const cifras = computed(() =>
   resumen.value
     ? [
-        { clave: 'total', texto: 'Análisis', valor: resumen.value.total },
-        { clave: 'completos', texto: 'Completos', valor: resumen.value.completos },
+        { clave: 'total', texto: 'Valoraciones', valor: resumen.value.total },
+        { clave: 'completos', texto: 'Concluidas', valor: resumen.value.completos },
         { clave: 'borradores', texto: 'Borradores', valor: resumen.value.borradores },
       ]
     : [],
@@ -28,170 +26,163 @@ const cifras = computed(() =>
 obtenerResumen()
   .then((datos) => (resumen.value = datos))
   .catch((e) => (error.value = e.message))
-obtenerVersionBase()
-  .then((datos) => (version.value = datos))
-  .catch(() => {})
 </script>
 
 <template>
-  <section class="inicio">
-    <header class="inicio__encabezado">
-      <div>
-        <EyebrowLabel>Inicio</EyebrowLabel>
+  <section>
+    <div class="pagina__encabezado">
+      <div class="pagina__titulo">
         <h1>Hola, {{ sesion.usuario?.nombre }}</h1>
-        <p class="inicio__alcance">
-          {{ sesion.esAdmin ? 'Resumen de todos los usuarios' : 'Resumen de tus análisis' }}
-        </p>
+        <p v-if="sesion.esAdmin" class="pagina__contexto">Valoraciones de todos los agentes.</p>
       </div>
       <RouterLink :to="{ name: 'nuevo-analisis' }" class="inicio__nuevo">
-        Nuevo análisis
+        Nueva valoración
       </RouterLink>
-    </header>
+    </div>
 
-    <p v-if="error" class="inicio__error" role="alert">{{ error }}</p>
+    <BaseAlert v-if="error" tono="error" :titulo="error" />
 
     <template v-if="resumen">
-      <div class="cifras">
-        <BaseCard v-for="cifra in cifras" :key="cifra.clave" :eyebrow="cifra.texto">
-          <p class="cifra">{{ cifra.valor }}</p>
-        </BaseCard>
-      </div>
+      <dl class="cifras">
+        <div v-for="cifra in cifras" :key="cifra.clave" class="cifras__dato">
+          <dt>{{ cifra.texto }}</dt>
+          <dd class="cifra">{{ cifra.valor }}</dd>
+        </div>
+      </dl>
 
       <div class="inicio__rejilla">
-        <BaseCard eyebrow="Método sugerido" titulo="Análisis completos por método">
+        <section>
+          <h2 class="inicio__seccion">Concluidas por método</h2>
           <DistribucionMetodos :por-metodo="resumen.por_metodo" />
-        </BaseCard>
+        </section>
 
-        <BaseCard eyebrow="Actividad" titulo="Últimos análisis">
-          <p v-if="!resumen.ultimos.length" class="inicio__vacio">
-            Todavía no hay análisis. Empieza con uno nuevo.
-          </p>
+        <section>
+          <h2 class="inicio__seccion">Últimas valoraciones</h2>
+          <p v-if="!resumen.ultimos.length" class="inicio__vacio">Aún no hay valoraciones.</p>
           <ul v-else class="ultimos">
             <li v-for="analisis in resumen.ultimos" :key="analisis.id">
-              <RouterLink :to="{ name: 'analisis', params: { id: analisis.id } }">
-                Análisis #{{ analisis.id }}
+              <RouterLink
+                :to="{ name: 'analisis', params: { id: analisis.id } }"
+                class="mono ultimos__folio"
+              >
+                {{ analisis.folio ?? `Análisis #${analisis.id}` }}
               </RouterLink>
-              <span>
-                {{ ESTADOS[analisis.estado] }}
-                <template v-if="analisis.metodo_sugerido">
-                  · Método {{ analisis.metodo_sugerido }} ({{ METODOS[analisis.metodo_sugerido] }})
-                </template>
+              <span class="ultimos__metodo">
+                {{
+                  analisis.metodo_sugerido
+                    ? `Método ${analisis.metodo_sugerido}, ${METODOS[analisis.metodo_sugerido]}`
+                    : 'Pendiente'
+                }}
               </span>
-              <small>
-                {{ formatearFecha(analisis.creado_en) }}
+              <span class="ultimos__detalle">
+                {{ ESTADOS[analisis.estado] }} · {{ formatearFecha(analisis.creado_en) }}
                 <template v-if="sesion.esAdmin"> · {{ analisis.usuario_nombre }}</template>
-              </small>
+              </span>
             </li>
           </ul>
-          <RouterLink :to="{ name: 'historial' }" class="ultimos__todos">
-            Ver todo el historial
-          </RouterLink>
-        </BaseCard>
+        </section>
       </div>
     </template>
-    <p v-else-if="!error" class="inicio__vacio">Cargando resumen…</p>
-
-    <p v-if="version" class="inicio__version">
-      Base de conocimiento v{{ version.version }} · {{ version.reglas }} reglas ·
-      {{ version.estado }}
-    </p>
+    <p v-else-if="!error" class="inicio__vacio">Cargando…</p>
   </section>
 </template>
 
 <style scoped>
-.inicio {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-6);
-  max-width: 1100px;
-}
-
-.inicio__encabezado {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--espacio-4);
-  flex-wrap: wrap;
-}
-
-.inicio__alcance {
-  color: var(--color-texto-suave);
-}
-
 .inicio__nuevo {
-  padding: var(--espacio-3) var(--espacio-6);
-  border-radius: var(--radio-control);
-  background: var(--color-esmeralda);
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  background: var(--seva-forest-900);
   color: #fff;
-  font-weight: 600;
+  font: var(--weight-semibold) 14px var(--font-body);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .inicio__nuevo:hover {
-  background: var(--color-bosque);
+  background: var(--seva-forest-800);
+  color: #fff;
 }
 
 .cifras {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--espacio-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 40px;
+  border-top: 1px solid var(--border-1);
+  border-bottom: 1px solid var(--border-1);
+}
+
+.cifras__dato {
+  display: grid;
+  gap: 4px;
+  padding: 20px 24px;
+}
+
+.cifras__dato + .cifras__dato {
+  border-left: 1px solid var(--border-1);
+}
+
+.cifras dt {
+  color: var(--fg-2);
+  font-size: 14px;
 }
 
 .cifra {
-  font-family: var(--fuente-titulos);
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--color-bosque);
+  margin: 0;
+  color: var(--seva-forest-900);
+  font: var(--weight-bold) 30px/1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .inicio__rejilla {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: var(--espacio-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
   align-items: start;
 }
 
+.inicio__seccion {
+  margin-bottom: 14px;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
 .ultimos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-3);
-  margin: 0 0 var(--espacio-4);
+  margin: 0;
   padding: 0;
+  border-top: 1px solid var(--border-1);
   list-style: none;
-  font-size: 0.875rem;
 }
 
 .ultimos li {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: var(--espacio-3);
-  border-bottom: 1px solid var(--color-borde);
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 2px var(--space-4);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-1);
+  font-size: 14px;
 }
 
-.ultimos a {
-  font-weight: 600;
+.ultimos__folio {
+  grid-row: span 2;
+  color: var(--seva-forest-900);
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
 }
 
-.ultimos small,
-.inicio__vacio,
-.inicio__version {
-  color: var(--color-texto-suave);
+.ultimos__detalle,
+.inicio__vacio {
+  color: var(--fg-2);
+  font-size: 13px;
 }
 
-.ultimos__todos {
-  font-size: 0.875rem;
-}
-
-.inicio__version {
-  font-size: 0.75rem;
-}
-
-.inicio__error {
-  padding: var(--espacio-2) var(--espacio-3);
-  border-radius: var(--radio-control);
-  background: #fef2f2;
-  color: var(--color-error);
-  font-size: 0.875rem;
+@media (max-width: 1100px) {
+  .inicio__rejilla {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
 }
 </style>

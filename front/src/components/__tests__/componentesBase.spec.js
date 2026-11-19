@@ -7,29 +7,19 @@ import BaseAlert from '../BaseAlert.vue'
 import BaseCurrencyInput from '../BaseCurrencyInput.vue'
 import BaseInput from '../BaseInput.vue'
 import BasePill from '../BasePill.vue'
-import EyebrowLabel from '../EyebrowLabel.vue'
-
-describe('EyebrowLabel', () => {
-  it('muestra el contenido del slot', () => {
-    const wrapper = mount(EyebrowLabel, { slots: { default: 'Capa 1 • Aplicabilidad' } })
-
-    expect(wrapper.text()).toBe('Capa 1 • Aplicabilidad')
-  })
-})
 
 describe('BaseCard', () => {
-  it('muestra eyebrow, título y contenido', () => {
+  it('muestra título y contenido', () => {
     const wrapper = mount(BaseCard, {
-      props: { eyebrow: 'Capa 2', titulo: 'Valor en aduana' },
+      props: { titulo: 'Valor en aduana' },
       slots: { default: '<p>Desglose</p>' },
     })
 
-    expect(wrapper.find('.eyebrow').text()).toBe('Capa 2')
     expect(wrapper.find('h2').text()).toBe('Valor en aduana')
     expect(wrapper.text()).toContain('Desglose')
   })
 
-  it('omite el encabezado si no recibe eyebrow ni título', () => {
+  it('omite el encabezado si no recibe título', () => {
     const wrapper = mount(BaseCard, { slots: { default: 'Contenido' } })
 
     expect(wrapper.find('header').exists()).toBe(false)
@@ -58,39 +48,27 @@ describe('BaseButton', () => {
 })
 
 describe('BaseButton · variantes del sistema de diseño', () => {
-  it('aplica tamaño, ancho completo e íconos', () => {
+  it('aplica tamaño y ancho completo, sin íconos', () => {
     const wrapper = mount(BaseButton, {
-      props: { variante: 'fantasma', tamano: 'lg', bloque: true, iconoDerecha: 'arrow-right' },
+      props: { variante: 'fantasma', tamano: 'lg', bloque: true },
       slots: { default: 'Continuar' },
     })
 
     expect(wrapper.classes()).toEqual(
       expect.arrayContaining(['boton--fantasma', 'boton--lg', 'boton--bloque']),
     )
-    expect(wrapper.find('i.ph-arrow-right').exists()).toBe(true)
+    expect(wrapper.find('i').exists()).toBe(false)
   })
 })
 
 describe('BaseCard · variantes', () => {
-  it('la oscura muestra la etiqueta menta y el eyebrow en tono oscuro', () => {
+  it('la oscura muestra la etiqueta menta', () => {
     const wrapper = mount(BaseCard, {
-      props: { variante: 'oscura', etiqueta: 'Método sugerido · 2', eyebrow: 'Cascada' },
+      props: { variante: 'oscura', etiqueta: 'Método sugerido · 2' },
     })
 
     expect(wrapper.classes()).toContain('tarjeta--oscura')
     expect(wrapper.find('.tarjeta__etiqueta').text()).toBe('Método sugerido · 2')
-    expect(wrapper.find('.eyebrow').classes()).toContain('eyebrow--oscuro')
-  })
-})
-
-describe('EyebrowLabel · barra', () => {
-  it('dibuja la línea solo cuando se pide', () => {
-    expect(mount(EyebrowLabel).find('.eyebrow__barra').exists()).toBe(false)
-    expect(
-      mount(EyebrowLabel, { props: { barra: true } })
-        .find('.eyebrow__barra')
-        .exists(),
-    ).toBe(true)
   })
 })
 

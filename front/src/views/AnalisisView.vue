@@ -1,29 +1,30 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import { concluirAnalisis, obtenerAnalisis, responderAnalisis } from '@/api/analisis'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseCard from '@/components/BaseCard.vue'
 import BaseDialog from '@/components/BaseDialog.vue'
-import EyebrowLabel from '@/components/EyebrowLabel.vue'
+import BaseAlert from '@/components/BaseAlert.vue'
+import BasePill from '@/components/BasePill.vue'
 import AyudaIncoterm from '@/components/analisis/AyudaIncoterm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
 import PreguntasForm from '@/components/analisis/PreguntasForm.vue'
 import ResultadoAnalisis from '@/components/analisis/ResultadoAnalisis.vue'
 import { useAvisosStore } from '@/stores/avisos'
-import { useMigasStore } from '@/stores/migas'
-import { CAPAS } from '@/utils/etiquetas'
+import { useSesionStore } from '@/stores/sesion'
+import { citaCorta } from '@/utils/etiquetas'
 
-const TITULOS = {
-  C1: '¿Se puede usar el precio de la factura?',
-  CM: 'Métodos secundarios de valoración',
+// Fase de la pregunta, como la ruta del prototipo ("Método 1, Valor de transacción").
+const FASES = {
+  C1: 'Método 1, Valor de transacción',
+  CM: 'Métodos 2 a 6',
   C2: 'Cálculo del valor en aduana',
-  resultado: 'Resultado del análisis',
 }
 
 const route = useRoute()
-const migas = useMigasStore()
+const sesion = useSesionStore()
 const avisos = useAvisosStore()
 const confirmandoGuardar = ref(false)
 const guardando = ref(false)
@@ -42,18 +43,14 @@ const pasoActual = computed(() => (completo.value ? 'resultado' : capa.value))
 const descarteMetodo1 = computed(() =>
   resultado.value?.metodos_descartados.find((descarte) => descarte.metodo === 1),
 )
-const cascada = computed(() => {
-  if (descarteMetodo1.value) return true
-  if (resultado.value?.metodo_sugerido === 1) return false
-  return null
-})
+const folio = computed(() => analisis.value?.folio ?? `Análisis ${analisis.value?.id}`)
+const esPropio = computed(() => analisis.value?.usuario_id === sesion.usuario?.id)
 
 async function cargar(id) {
   cargando.value = true
   error.value = ''
   try {
     analisis.value = await obtenerAnalisis(id)
-    migas.fijar(analisis.value.folio ?? `Análisis ${analisis.value.id}`, { mono: true })
   } catch (e) {
     error.value = e.message
   } finally {
@@ -93,30 +90,41 @@ watch(() => route.params.id, cargar, { immediate: true })
 </script>
 
 <template>
-  <section class="vista">
-    <p v-if="cargando" class="vista__estado">Cargando análisis…</p>
+  <section>
+    <p v-if="cargando" class="vista__estado">Cargando…</p>
 
     <template v-else-if="analisis">
-      <header class="vista__encabezado">
-        <EyebrowLabel>
-          {{ analisis.folio ?? `Análisis #${analisis.id}` }} ·
-          {{ concluido ? 'Concluida' : 'Borrador' }}
-        </EyebrowLabel>
-        <h1>{{ TITULOS[pasoActual] }}</h1>
-        <PasosAnalisis :actual="pasoActual" :cascada="cascada" />
-      </header>
+      <template v-if="concluido">
+        <nav class="volver" aria-label="Ruta">
+          <RouterLink :to="{ name: 'historial' }">Historial</RouterLink>
+          <span aria-hidden="true">/</span>
+          <span class="mono" aria-current="page">{{ folio }}</span>
+          <BasePill variante="exito">Concluida</BasePill>
+        </nav>
+      </template>
+      <template v-else>
+        <div class="pagina__encabezado">
+          <div class="pagina__titulo">
+            <h1>Nueva valoración</h1>
+            <p class="pagina__contexto">
+              Folio <span class="mono vista__folio">{{ folio }}</span>
+            </p>
+          </div>
+        </div>
+        <PasosAnalisis :actual="pasoActual" />
+      </template>
 
-      <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
+      <BaseAlert v-if="error" tono="error" :titulo="error" class="vista__error" />
 
       <template v-if="completo">
         <ResultadoAnalisis :resultado="resultado" :entrada="analisis.entrada" />
-        <div v-if="!concluido" class="vista__acciones">
+        <div v-if="!concluido && esPropio" class="vista__acciones">
           <BaseButton @click="confirmandoGuardar = true">Guardar valoración</BaseButton>
         </div>
         <BaseDialog
           :abierto="confirmandoGuardar"
           titulo="Guardar valoración"
-          :texto="`La valoración ${analisis.folio ?? ''} se guardará como concluida y ya no podrá modificarse.`"
+          :texto="`La valoración ${folio} se guardará como concluida y ya no podrá modificarse.`"
           accion="Guardar valoración"
           :ocupado="guardando"
           @confirmar="guardar"
@@ -124,14 +132,18 @@ watch(() => route.params.id, cargar, { immediate: true })
         />
       </template>
 
-      <template v-else>
-        <p v-if="capa === 'CM' && descarteMetodo1" class="vista__aviso">
-          <strong>Se descartó el valor de transacción.</strong> {{ descarteMetodo1.motivo }} ({{
-            descarteMetodo1.fundamento
-          }}). Se evalúan los métodos secundarios en orden.
-        </p>
+      <div v-else class="preguntas-vista">
+        <p class="preguntas-vista__fase">{{ FASES[capa] }}</p>
+        <BaseAlert
+          v-if="capa === 'CM' && descarteMetodo1"
+          tono="info"
+          titulo="El valor de transacción no aplica"
+        >
+          {{ descarteMetodo1.motivo }} ({{ citaCorta(descarteMetodo1.fundamento) }}). Se evalúan los
+          métodos 2 a 6 en orden.
+        </BaseAlert>
         <AyudaIncoterm v-if="capa === 'C2'" :incoterm="analisis.entrada.factura.incoterm" />
-        <BaseCard :eyebrow="CAPAS[capa]" titulo="Responde para continuar">
+        <BaseCard>
           <PreguntasForm
             :preguntas="preguntas"
             :enviando="enviando"
@@ -139,49 +151,62 @@ watch(() => route.params.id, cargar, { immediate: true })
             @enviar="responder"
           />
         </BaseCard>
-      </template>
+      </div>
     </template>
 
-    <p v-else class="vista__error" role="alert">{{ error }}</p>
+    <BaseAlert v-else tono="error" :titulo="error" />
   </section>
 </template>
 
 <style scoped>
-.vista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-6);
-  max-width: 1040px;
+.vista__estado {
+  color: var(--fg-2);
 }
 
-.vista__encabezado {
+.vista__folio {
+  color: var(--fg-1);
+}
+
+.vista__error {
+  margin-bottom: var(--space-6);
+}
+
+.volver {
   display: flex;
-  flex-direction: column;
-  gap: var(--espacio-3);
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: 28px;
+  color: var(--fg-3);
+  font-size: 14px;
+}
+
+.volver a {
+  color: var(--fg-2);
+  text-decoration: none;
+}
+
+.volver a:hover {
+  color: var(--seva-emerald-700);
+}
+
+.volver .mono {
+  color: var(--fg-1);
 }
 
 .vista__acciones {
   display: flex;
   justify-content: flex-end;
+  margin-top: var(--space-8);
 }
 
-.vista__estado {
-  color: var(--color-texto-suave);
+.preguntas-vista {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 880px;
 }
 
-.vista__aviso {
-  padding: var(--espacio-3) var(--espacio-4);
-  border-left: 3px solid var(--color-esmeralda);
-  border-radius: var(--radio-control);
-  background: var(--color-superficie);
-  font-size: 0.875rem;
-}
-
-.vista__error {
-  padding: var(--espacio-2) var(--espacio-3);
-  border-radius: var(--radio-control);
-  background: #fef2f2;
-  color: var(--color-error);
-  font-size: 0.875rem;
+.preguntas-vista__fase {
+  color: var(--fg-2);
+  font: var(--weight-medium) 13px var(--font-body);
 }
 </style>

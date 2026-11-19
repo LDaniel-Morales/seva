@@ -68,8 +68,8 @@ describe('AnalisisView', () => {
     const wrapper = await montar()
 
     expect(api.obtenerAnalisis).toHaveBeenCalledWith('7')
-    expect(wrapper.text()).toContain('¿Se puede usar el precio de la factura?')
-    expect(wrapper.text()).toContain('Capa 1 • Aplicabilidad')
+    expect(wrapper.text()).toContain('Folio SEVA-2026-0007')
+    expect(wrapper.find('.preguntas-vista__fase').text()).toBe('Método 1, Valor de transacción')
     expect(wrapper.text()).toContain('¿hay_compraventa?')
   })
 
@@ -96,11 +96,12 @@ describe('AnalisisView', () => {
     await flushPromises()
 
     expect(api.responderAnalisis).toHaveBeenCalledWith(7, { hay_compraventa: true })
-    expect(wrapper.text()).toContain('Resultado del análisis')
+    expect(wrapper.find('[aria-current="step"]').text()).toContain('Resultado')
     expect(wrapper.text()).toContain('Método 1')
     expect(wrapper.text()).toContain('Valor de transacción')
     expect(wrapper.text()).toContain('$ 127,491.00')
-    expect(wrapper.text()).toContain('Origen preferencial')
+    // Las notas viven en su propio submenú.
+    expect(wrapper.findAll('[role="tab"]').map((t) => t.text())).toContain('Notas')
   })
 
   it('en la cascada explica por qué se descartó el método 1', async () => {
@@ -115,9 +116,9 @@ describe('AnalisisView', () => {
 
     const wrapper = await montar()
 
-    expect(wrapper.text()).toContain('Se descartó el valor de transacción.')
+    expect(wrapper.text()).toContain('El valor de transacción no aplica')
     expect(wrapper.text()).toContain('No hubo compraventa.')
-    expect(wrapper.find('.paso--omitido').text()).toContain('Capa 2')
+    expect(wrapper.find('.preguntas-vista__fase').text()).toBe('Métodos 2 a 6')
   })
 
   it('en la Capa 2 muestra la ayuda del Incoterm', async () => {
@@ -178,7 +179,8 @@ describe('AnalisisView', () => {
 
     const wrapper = await montar()
 
-    expect(wrapper.text()).toContain('SEVA-2026-0007 · Concluida')
+    expect(wrapper.find('.volver').text()).toContain('SEVA-2026-0007')
+    expect(wrapper.find('.volver').text()).toContain('Concluida')
     expect(wrapper.findAll('button').some((b) => b.text() === 'Guardar valoración')).toBe(false)
   })
 })

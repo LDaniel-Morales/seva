@@ -1,12 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
-import BaseCard from '@/components/BaseCard.vue'
-import { CAPAS, METODOS } from '@/utils/etiquetas'
+import BaseTabs from '@/components/BaseTabs.vue'
+import { FUNDAMENTO_METODO, METODOS, citaCorta } from '@/utils/etiquetas'
 import { formatearMonto } from '@/utils/montos'
 
-// Resultado del análisis tal como se generó: método, valor, desglose, descartes, notas,
-// datos de la factura y la explicación paso a paso (traza) con su fundamento.
+// Resultado tal como se generó. Arriba, el método y el valor; abajo, en submenús, la
+// explicación (reglas aplicadas en orden), el cálculo, las notas y los datos de la factura.
 const props = defineProps({
   resultado: { type: Object, required: true },
   entrada: { type: Object, default: null },
@@ -15,283 +15,373 @@ const props = defineProps({
 const metodo = computed(() => props.resultado.metodo_sugerido)
 const valor = computed(() => props.resultado.valor_aduana)
 const factura = computed(() => props.entrada?.factura)
+const notas = computed(() => [
+  ...props.resultado.metodos_descartados.map((d) => ({
+    texto: `Método ${d.metodo} descartado. ${d.motivo}`,
+    fundamento: d.fundamento,
+  })),
+  ...props.resultado.notas,
+])
 
-function siNo(valor) {
-  if (valor === undefined || valor === null) return '—'
-  return valor ? 'Sí' : 'No'
+const pestanas = computed(() =>
+  [
+    { id: 'explicacion', texto: 'Explicación' },
+    { id: 'calculo', texto: 'Cálculo' },
+    notas.value.length && { id: 'notas', texto: 'Notas' },
+    factura.value && { id: 'factura', texto: 'Datos de la factura' },
+  ].filter(Boolean),
+)
+const pestana = ref('explicacion')
+
+const filasCalculo = computed(() => {
+  if (!valor.value) return []
+  const filas = []
+  if (factura.value) {
+    filas.push({
+      signo: '',
+      concepto: 'Precio pagado',
+      cita: 'Art. 64 LA',
+      importe: `${formatearMonto(factura.value.precio_total)} ${valor.value.moneda}`,
+    })
+  }
+  for (const ajuste of props.resultado.incrementables) {
+    const cita = citaCorta(ajuste.fundamento)
+    filas.push({
+      signo: '+',
+      concepto: ajuste.descripcion,
+      cita,
+      importe: formatearMonto(ajuste.monto),
+    })
+  }
+  for (const ajuste of props.resultado.no_integrables) {
+    const cita = citaCorta(ajuste.fundamento)
+    filas.push({
+      signo: '−',
+      concepto: ajuste.descripcion,
+      cita,
+      importe: formatearMonto(ajuste.monto),
+    })
+  }
+  filas.push({
+    signo: '=',
+    concepto: 'Subtotal',
+    importe: `${formatearMonto(valor.value.moneda_factura)} ${valor.value.moneda}`,
+    fuerte: true,
+  })
+  if (valor.value.tipo_cambio) {
+    filas.push({
+      signo: '×',
+      concepto: 'Tipo de cambio',
+      cita: 'Art. 56 LA',
+      importe: formatearMonto(valor.value.tipo_cambio, 4),
+    })
+  }
+  return filas
+})
+
+function siNo(dato) {
+  if (dato === undefined || dato === null) return '—'
+  return dato ? 'Sí' : 'No'
 }
 </script>
 
 <template>
-  <div class="resumen">
-    <BaseCard eyebrow="Resultado • Método sugerido" class="resumen__metodo">
-      <p class="metodo">
-        <span class="metodo__numero">Método {{ metodo }}</span>
-        <span class="metodo__nombre">{{ METODOS[metodo] }}</span>
-      </p>
-      <p v-if="metodo !== 1" class="resumen__aviso">
-        Para los métodos 2 a 6, SEVA sugiere el método y su fundamento; el valor se determina
-        aparte.
-      </p>
-    </BaseCard>
+  <div class="resultado">
+    <header class="resultado__encabezado">
+      <div class="resultado__metodo">
+        <span class="resultado__etiqueta">Método aplicable</span>
+        <h2 class="resultado__nombre">Método {{ metodo }}, {{ METODOS[metodo] }}</h2>
+        <span class="mono resultado__base">{{ FUNDAMENTO_METODO[metodo] }}</span>
+      </div>
+      <div class="resultado__valor">
+        <span class="resultado__valor-etiqueta">Valor en aduana</span>
+        <span v-if="valor?.mxn" class="resultado__cifra">
+          $ {{ formatearMonto(valor.mxn) }} <span class="mono">MXN</span>
+        </span>
+        <span v-else class="resultado__cifra resultado__cifra--sin">Sin cálculo</span>
+      </div>
+    </header>
 
-    <BaseCard v-if="valor" eyebrow="Capa 2 • Valor en aduana">
-      <dl class="valor">
-        <div>
-          <dt>Moneda de la factura ({{ valor.moneda }})</dt>
-          <dd>{{ formatearMonto(valor.moneda_factura) }}</dd>
-        </div>
-        <div v-if="valor.tipo_cambio">
-          <dt>Tipo de cambio</dt>
-          <dd>{{ formatearMonto(valor.tipo_cambio, 4) }}</dd>
-        </div>
-        <div class="valor__mxn">
-          <dt>Valor en aduana (MXN)</dt>
-          <dd>$ {{ formatearMonto(valor.mxn) }}</dd>
-        </div>
-      </dl>
-      <table v-if="resultado.incrementables.length || resultado.no_integrables.length">
-        <caption>
-          Ajustes al precio pagado
-        </caption>
-        <tbody>
-          <tr v-for="ajuste in resultado.incrementables" :key="`+${ajuste.concepto}`">
-            <th scope="row">+ {{ ajuste.descripcion }}</th>
-            <td>{{ formatearMonto(ajuste.monto) }}</td>
-          </tr>
-          <tr v-for="ajuste in resultado.no_integrables" :key="`-${ajuste.concepto}`">
-            <th scope="row">− {{ ajuste.descripcion }}</th>
-            <td>{{ formatearMonto(ajuste.monto) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </BaseCard>
-
-    <BaseCard v-if="resultado.metodos_descartados.length" eyebrow="Métodos descartados">
-      <ul class="lista">
-        <li v-for="descarte in resultado.metodos_descartados" :key="descarte.metodo">
-          <strong>Método {{ descarte.metodo }} · {{ METODOS[descarte.metodo] }}.</strong>
-          {{ descarte.motivo }}
-          <small>{{ descarte.fundamento }}</small>
-        </li>
-      </ul>
-    </BaseCard>
-
-    <BaseCard v-if="resultado.notas.length" eyebrow="Notas">
-      <ul class="lista">
-        <li v-for="(nota, indice) in resultado.notas" :key="indice">
-          {{ nota.texto }}
-          <small>{{ nota.fundamento }}</small>
-        </li>
-      </ul>
-    </BaseCard>
-
-    <BaseCard v-if="factura" eyebrow="Datos de la factura">
-      <dl class="datos">
-        <div>
-          <dt>Total</dt>
-          <dd>{{ formatearMonto(factura.precio_total) }} {{ factura.moneda }}</dd>
-        </div>
-        <div>
-          <dt>Incoterm</dt>
-          <dd>{{ factura.incoterm }}</dd>
-        </div>
-        <div>
-          <dt>Fecha</dt>
-          <dd>{{ factura.fecha_factura ?? '—' }}</dd>
-        </div>
-        <div>
-          <dt>Embalaje facturado</dt>
-          <dd>{{ formatearMonto(factura.embalaje_en_factura) }}</dd>
-        </div>
-        <div>
-          <dt>Origen preferencial declarado</dt>
-          <dd>{{ siNo(factura.origen_preferencial_declarado) }}</dd>
-        </div>
-        <div v-if="factura.partidas?.length">
-          <dt>Partidas</dt>
-          <dd>{{ factura.partidas.length }}</dd>
-        </div>
-      </dl>
-    </BaseCard>
-
-    <BaseCard eyebrow="Explicación paso a paso">
-      <details class="traza">
-        <summary>Ver las {{ resultado.traza.length }} reglas aplicadas, en orden</summary>
-        <ol>
-          <li v-for="paso in resultado.traza" :key="paso.orden">
-            <p class="traza__titulo">
-              <span class="traza__regla">{{ paso.regla }}</span>
-              {{ paso.nombre }}
-              <span class="traza__capa">{{ CAPAS[paso.modulo] }}</span>
-            </p>
-            <p>{{ paso.explicacion }}</p>
-            <p class="traza__fundamento">Fundamento: {{ paso.fundamento }}</p>
+    <BaseTabs v-model="pestana" :pestanas="pestanas" etiqueta="Detalle del resultado">
+      <template #default="{ activa }">
+        <ol v-if="activa === 'explicacion'" class="lineas explicacion">
+          <li v-for="paso in resultado.traza" :key="paso.orden" class="explicacion__paso">
+            <span class="mono explicacion__numero">{{ paso.orden }}</span>
+            <span>
+              <span class="explicacion__nombre">{{ paso.nombre }}.</span>
+              {{ paso.explicacion }}
+            </span>
+            <span class="mono explicacion__cita" :title="paso.fundamento">
+              {{ citaCorta(paso.fundamento) }}
+            </span>
           </li>
         </ol>
-      </details>
-    </BaseCard>
 
-    <p class="resumen__version">Base de conocimiento v{{ resultado.version_base }}</p>
+        <template v-else-if="activa === 'calculo'">
+          <div v-if="valor" class="calculo" role="table" aria-label="Desglose del cálculo">
+            <div class="calculo__fila calculo__fila--encabezado" role="row">
+              <span role="columnheader" />
+              <span role="columnheader">Concepto</span>
+              <span role="columnheader">Importe</span>
+            </div>
+            <div
+              v-for="(fila, i) in filasCalculo"
+              :key="i"
+              class="calculo__fila"
+              :class="{ 'calculo__fila--fuerte': fila.fuerte }"
+              role="row"
+            >
+              <span class="mono calculo__signo" role="cell">{{ fila.signo }}</span>
+              <span role="cell">
+                {{ fila.concepto }}
+                <span v-if="fila.cita" class="mono calculo__cita">{{ fila.cita }}</span>
+              </span>
+              <span class="mono calculo__importe" role="cell">{{ fila.importe }}</span>
+            </div>
+            <div class="calculo__fila calculo__fila--total" role="row">
+              <span class="mono calculo__signo" role="cell">=</span>
+              <span role="cell">Valor en aduana</span>
+              <span class="mono calculo__importe" role="cell">
+                {{ formatearMonto(valor.mxn) }} MXN
+              </span>
+            </div>
+          </div>
+          <p v-else class="lineas sin-calculo">
+            SEVA sugiere el método aplicable. El valor se determina con la información que exige ese
+            método y no se calcula.
+          </p>
+        </template>
+
+        <ul v-else-if="activa === 'notas'" class="lineas notas">
+          <li v-for="(nota, i) in notas" :key="i" class="notas__nota">
+            <span>{{ nota.texto }}</span>
+            <span class="mono explicacion__cita" :title="nota.fundamento">
+              {{ citaCorta(nota.fundamento) }}
+            </span>
+          </li>
+        </ul>
+
+        <dl v-else-if="activa === 'factura' && factura" class="lineas datos">
+          <div>
+            <dt>Precio pagado</dt>
+            <dd class="mono">{{ formatearMonto(factura.precio_total) }} {{ factura.moneda }}</dd>
+          </div>
+          <div>
+            <dt>Incoterm</dt>
+            <dd class="mono">{{ factura.incoterm }}</dd>
+          </div>
+          <div>
+            <dt>Fecha de la factura</dt>
+            <dd class="mono">{{ factura.fecha_factura ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Embalaje facturado</dt>
+            <dd class="mono">{{ formatearMonto(factura.embalaje_en_factura) }}</dd>
+          </div>
+          <div>
+            <dt>Origen preferencial declarado</dt>
+            <dd>{{ siNo(factura.origen_preferencial_declarado) }}</dd>
+          </div>
+          <div v-if="factura.partidas?.length">
+            <dt>Partidas</dt>
+            <dd class="mono">{{ factura.partidas.length }}</dd>
+          </div>
+        </dl>
+      </template>
+    </BaseTabs>
   </div>
 </template>
 
 <style scoped>
-.resumen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-4);
-}
-
-.metodo {
-  display: flex;
-  flex-direction: column;
-}
-
-.metodo__numero {
-  font-family: var(--fuente-titulos);
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--color-bosque);
-}
-
-.metodo__nombre {
-  font-size: 1.125rem;
-  color: var(--color-esmeralda);
-}
-
-.resumen__aviso {
-  margin-top: var(--espacio-3);
-  color: var(--color-texto-suave);
-  font-size: 0.875rem;
-}
-
-.valor {
+.resultado {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--espacio-4);
-  margin: 0 0 var(--espacio-4);
+  gap: 28px;
 }
 
-.valor dt {
-  font-size: 0.8125rem;
-  color: var(--color-texto-suave);
+.resultado__encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border-1);
 }
 
-.valor dd {
-  margin: 0;
-  font-family: var(--fuente-titulos);
-  font-size: 1.25rem;
-  font-weight: 600;
+.resultado__metodo {
+  display: grid;
+  gap: 10px;
 }
 
-.valor__mxn dd {
-  color: var(--color-bosque);
-  font-size: 1.5rem;
+.resultado__etiqueta {
+  color: var(--fg-accent);
+  font: var(--weight-semibold) 12px var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
+.resultado__nombre {
+  color: var(--seva-forest-900);
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
 }
 
-caption {
-  margin-bottom: var(--espacio-2);
-  text-align: left;
-  font-weight: 600;
+.resultado__base {
+  color: var(--fg-2);
+  font-size: 13px;
 }
 
-th,
-td {
-  padding: var(--espacio-2) 0;
-  border-top: 1px solid var(--color-borde);
+.resultado__valor {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+  gap: 6px;
 }
 
-th {
-  font-weight: 400;
-  text-align: left;
+.resultado__valor-etiqueta {
+  color: var(--fg-2);
+  font-size: 14px;
 }
 
-td {
-  text-align: right;
+.resultado__cifra {
+  color: var(--seva-forest-900);
+  font: var(--weight-bold) 34px/1.1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-3);
-  margin: 0;
-  padding-left: var(--espacio-4);
+.resultado__cifra .mono {
+  font-size: 16px;
+  font-weight: var(--weight-medium);
 }
 
-.lista small {
+.resultado__cifra--sin {
+  color: var(--fg-2);
+}
+
+/* Listas separadas por líneas, sin cajas. */
+.lineas {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-1);
+  list-style: none;
+}
+
+.explicacion__paso,
+.notas__nota {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.notas__nota {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.explicacion__numero {
+  color: var(--seva-emerald-700);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+}
+
+.explicacion__nombre {
+  font-weight: var(--weight-semibold);
+}
+
+.explicacion__cita {
+  color: var(--fg-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.calculo {
+  max-width: 640px;
+  overflow: hidden;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.calculo__fila {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: 11px 20px;
+  border-top: 1px solid var(--border-1);
+  font-size: 14px;
+}
+
+.calculo__fila--encabezado {
+  border-top: 0;
+  background: var(--seva-forest-900);
+  color: #fff;
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+}
+
+.calculo__fila--fuerte {
+  font-weight: var(--weight-semibold);
+}
+
+.calculo__fila--total {
+  padding: 16px 20px;
+  border-top-color: var(--seva-mint-200);
+  background: var(--seva-mint-50);
+  color: var(--seva-forest-900);
+  font-weight: var(--weight-bold);
+}
+
+.calculo__signo {
+  color: var(--seva-emerald-700);
+  font-weight: var(--weight-semibold);
+}
+
+.calculo__cita {
   display: block;
-  color: var(--color-texto-suave);
+  margin-top: 2px;
+  color: var(--fg-2);
+  font-size: 12px;
+}
+
+.calculo__importe {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.calculo__fila--total .calculo__importe {
+  font-size: 16px;
+}
+
+.sin-calculo {
+  max-width: 640px;
+  padding-top: 14px;
+  color: var(--fg-2);
 }
 
 .datos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--espacio-4);
-  margin: 0;
+  max-width: 640px;
+}
+
+.datos div {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-1);
 }
 
 .datos dt {
-  font-size: 0.8125rem;
-  color: var(--color-texto-suave);
+  color: var(--fg-2);
 }
 
 .datos dd {
   margin: 0;
-  font-weight: 600;
-}
-
-.traza summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--color-esmeralda);
-}
-
-.traza ol {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-4);
-  margin: var(--espacio-4) 0 0;
-  padding-left: var(--espacio-6);
-  font-size: 0.875rem;
-}
-
-.traza__titulo {
-  font-weight: 600;
-}
-
-.traza__regla {
-  margin-right: var(--espacio-2);
-  padding: 0 var(--espacio-2);
-  border-radius: 6px;
-  background: var(--color-menta-suave);
-  font-family: var(--fuente-titulos);
-  font-size: 0.75rem;
-  color: var(--color-bosque);
-}
-
-.traza__capa {
-  margin-left: var(--espacio-2);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-texto-suave);
-}
-
-.traza__fundamento {
-  color: var(--color-texto-suave);
-}
-
-.resumen__version {
-  font-size: 0.75rem;
-  color: var(--color-texto-suave);
 }
 </style>

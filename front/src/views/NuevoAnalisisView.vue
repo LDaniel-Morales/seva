@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { crearAnalisis } from '@/api/analisis'
 import BaseCard from '@/components/BaseCard.vue'
-import EyebrowLabel from '@/components/EyebrowLabel.vue'
+import BaseAlert from '@/components/BaseAlert.vue'
 import FacturaForm from '@/components/analisis/FacturaForm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
 
@@ -28,13 +28,14 @@ async function crear({ factura, respuestas }) {
 
 <template>
   <section class="vista">
-    <header class="vista__encabezado">
-      <EyebrowLabel>Nuevo análisis</EyebrowLabel>
-      <h1>Datos de la factura</h1>
-      <PasosAnalisis actual="factura" />
-    </header>
-    <BaseCard eyebrow="Paso 1 • Factura" titulo="Captura los datos de la factura comercial">
-      <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
+    <div class="pagina__encabezado">
+      <div class="pagina__titulo">
+        <h1>Nueva valoración</h1>
+      </div>
+    </div>
+    <PasosAnalisis actual="factura" />
+    <BaseAlert v-if="error" tono="error" :titulo="error" />
+    <BaseCard>
       <FacturaForm :enviando="enviando" @enviar="crear" />
     </BaseCard>
   </section>

@@ -8,7 +8,6 @@ import BaseButton from '@/components/BaseButton.vue'
 import BaseCard from '@/components/BaseCard.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
-import EyebrowLabel from '@/components/EyebrowLabel.vue'
 import { useSesionStore } from '@/stores/sesion'
 import { ESTADOS, METODOS } from '@/utils/etiquetas'
 import { formatearFecha } from '@/utils/fechas'
@@ -80,12 +79,16 @@ if (sesion.esAdmin) {
 
 <template>
   <section class="vista">
-    <header>
-      <EyebrowLabel>Historial</EyebrowLabel>
-      <h1>Análisis de valoración</h1>
-    </header>
+    <div class="pagina__encabezado">
+      <div class="pagina__titulo">
+        <h1>{{ sesion.esAdmin ? 'Historial general' : 'Mis valoraciones' }}</h1>
+        <p v-if="pagina" class="pagina__contexto">
+          {{ pagina.total }} {{ pagina.total === 1 ? 'valoración' : 'valoraciones' }}
+        </p>
+      </div>
+    </div>
 
-    <BaseCard eyebrow="Filtros">
+    <BaseCard compacta>
       <form class="filtros" @submit.prevent="aplicar()">
         <BaseInput v-model="filtros.desde" etiqueta="Desde" type="date" />
         <BaseInput v-model="filtros.hasta" etiqueta="Hasta" type="date" />
@@ -118,10 +121,10 @@ if (sesion.esAdmin) {
     <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
     <p v-else-if="cargando && !pagina" class="vista__estado">Cargando historial…</p>
 
-    <BaseCard v-else-if="pagina" :eyebrow="`${pagina.total} análisis`">
+    <BaseCard v-else-if="pagina" compacta>
       <p v-if="!pagina.elementos.length" class="vista__estado">
-        No hay análisis con estos filtros.
-        <RouterLink :to="{ name: 'nuevo-analisis' }">Crear un análisis nuevo</RouterLink>
+        No hay valoraciones con estos filtros.
+        <RouterLink :to="{ name: 'nuevo-analisis' }">Crear una valoración</RouterLink>
       </p>
       <div v-else class="tabla">
         <table>

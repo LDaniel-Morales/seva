@@ -124,6 +124,6 @@ describe('HistorialView', () => {
 
     const { wrapper } = await montar()
 
-    expect(wrapper.text()).toContain('No hay análisis con estos filtros.')
+    expect(wrapper.text()).toContain('No hay valoraciones con estos filtros.')
   })
 })
