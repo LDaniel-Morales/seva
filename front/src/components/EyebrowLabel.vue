@@ -1,20 +1,42 @@
-<!-- Etiqueta en mayúsculas espaciadas que encabeza secciones: "— CAPA 1 • APLICABILIDAD" -->
+<script setup>
+// Etiqueta en mayúsculas espaciadas que encabeza secciones: "Paso 2 de 3 • Aplicabilidad".
+defineProps({
+  barra: { type: Boolean, default: false },
+  tono: { type: String, default: 'claro', validator: (v) => ['claro', 'oscuro'].includes(v) },
+  tamano: { type: String, default: 'md', validator: (v) => ['sm', 'md'].includes(v) },
+})
+</script>
+
 <template>
-  <span class="eyebrow"><slot /></span>
+  <span class="eyebrow" :class="[`eyebrow--${tono}`, `eyebrow--${tamano}`]">
+    <span v-if="barra" class="eyebrow__barra" aria-hidden="true" />
+    <span><slot /></span>
+  </span>
 </template>
 
 <style scoped>
 .eyebrow {
-  display: inline-block;
-  font-family: var(--fuente-titulos);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--weight-semibold) var(--text-eyebrow) / 1.2 var(--font-body);
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--color-esmeralda);
+  color: var(--fg-accent);
 }
 
-.eyebrow::before {
-  content: '— ';
+.eyebrow--sm {
+  font-size: 11px;
+}
+
+.eyebrow--oscuro {
+  color: var(--fg-accent-on-dark);
+}
+
+.eyebrow__barra {
+  flex-shrink: 0;
+  width: 28px;
+  height: 2px;
+  background: currentColor;
 }
 </style>
