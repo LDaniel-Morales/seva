@@ -48,12 +48,16 @@ def listar(
     tamano: Annotated[int, Query(ge=1, le=100)] = 20,
     desde: date | None = None,
     hasta: date | None = None,
-    metodo: Annotated[int | None, Query(ge=1, le=6)] = None,
+    metodo: Annotated[str | None, Query(pattern=r"^([1-6]|pendiente)$")] = None,
     estado: EstadoAnalisis | None = None,
     usuario_id: int | None = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
 ) -> PaginaAnalisis:
-    """Historial: un aduanero ve los suyos; el admin, todos o los de `usuario_id`."""
-    filtros = FiltrosHistorial(desde, hasta, metodo, estado, usuario_id)
+    """Historial: un aduanero ve los suyos; el admin, todos o los de `usuario_id`.
+
+    `q` busca en el folio, el RFC y la descripción; `metodo=pendiente`, los que no tienen método.
+    """
+    filtros = FiltrosHistorial(desde, hasta, metodo, estado, usuario_id, q)
     elementos, total = listar_analisis(sesion, usuario, filtros, pagina, tamano)
     return PaginaAnalisis(
         elementos=[AnalisisResumen.desde(analisis) for analisis in elementos],

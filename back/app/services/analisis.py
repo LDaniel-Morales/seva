@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Analisis, EstadoAnalisis, Rol, Usuario
@@ -73,14 +73,20 @@ def obtener_analisis(sesion: Session, usuario: Usuario, analisis_id: int) -> Ana
     return analisis
 
 
+METODO_PENDIENTE = "pendiente"
+
+
 @dataclass(frozen=True)
 class FiltrosHistorial:
     desde: date | None = None
     hasta: date | None = None
-    metodo: int | None = None
+    # 1 a 6, o "pendiente" para los que aún no tienen método.
+    metodo: int | str | None = None
     estado: EstadoAnalisis | None = None
     # Solo lo usa el admin; un aduanero siempre ve únicamente los suyos.
     usuario_id: int | None = None
+    # Texto libre: busca en el folio, el RFC del importador y la descripción de la mercancía.
+    q: str | None = None
 
 
 def consulta_visible(usuario: Usuario, usuario_id: int | None = None) -> Select:
@@ -103,8 +109,12 @@ def listar_analisis(
     if filtros.hasta:
         siguiente = _inicio_del_dia(filtros.hasta) + timedelta(days=1)
         consulta = consulta.where(Analisis.creado_en < siguiente)
-    if filtros.metodo is not None:
-        consulta = consulta.where(Analisis.metodo_sugerido == filtros.metodo)
+    if filtros.metodo == METODO_PENDIENTE:
+        consulta = consulta.where(Analisis.metodo_sugerido.is_(None))
+    elif filtros.metodo is not None:
+        consulta = consulta.where(Analisis.metodo_sugerido == int(filtros.metodo))
+    if filtros.q and filtros.q.strip():
+        consulta = consulta.where(_coincide_texto(filtros.q.strip()))
     if filtros.estado is not None:
         consulta = consulta.where(Analisis.estado == filtros.estado)
 
@@ -155,6 +165,17 @@ def resumir_analisis(sesion: Session, usuario: Usuario, cuantos_ultimos: int = 5
         por_metodo={metodo: por_metodo.get(metodo, 0) for metodo in range(1, 7)},
         ultimos=list(ultimos),
     )
+
+
+def _coincide_texto(texto: str):
+    patron = f"%{texto.lower()}%"
+    operacion = Analisis.entrada["operacion"]
+    campos = (
+        Analisis.folio,
+        operacion["rfc_importador"].as_string(),
+        operacion["descripcion_mercancia"].as_string(),
+    )
+    return or_(*(func.lower(campo).like(patron) for campo in campos))
 
 
 def _inicio_del_dia(dia: date) -> datetime:

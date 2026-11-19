@@ -51,6 +51,7 @@ def test_pagina_los_resultados(client, escenario):
         ("estado=completo", ["ana_completo_2", "ana_completo_1"]),
         ("metodo=1", ["ana_completo_2", "ana_completo_1"]),
         ("metodo=4", []),
+        ("metodo=pendiente", ["ana_borrador"]),
         ("hasta=2026-09-30", ["ana_borrador"]),
         ("desde=2026-09-15&hasta=2026-09-15", ["ana_borrador"]),
         ("desde=2026-10-01", ["ana_completo_2", "ana_completo_1"]),
@@ -88,3 +89,40 @@ def test_rechaza_parametros_invalidos(client, escenario, consulta):
 
 def test_requiere_sesion(client):
     assert client.get("/analisis").status_code == 401
+
+
+def test_rechaza_un_metodo_desconocido(client, escenario):
+    respuesta = client.get("/analisis?metodo=7", headers=escenario["ana"][1])
+
+    assert respuesta.status_code == 422
+
+
+def test_busca_por_folio_rfc_o_mercancia(client, con_sesion):
+    import json
+
+    from app.core.config import RAIZ_REPO
+
+    caso = json.loads((RAIZ_REPO / "data" / "casos" / "air-power-italcer.json").read_text("utf-8"))
+    _, encabezados = con_sesion()
+
+    def crear(rfc, mercancia):
+        operacion = {
+            "rfc_importador": rfc,
+            "fraccion_arancelaria": "8467.19.99",
+            "descripcion_mercancia": mercancia,
+        }
+        cuerpo = {"operacion": operacion, "factura": caso["entrada"]["factura"]}
+        return client.post("/analisis", json=cuerpo, headers=encabezados).json()
+
+    italcer = crear("IME140822KQ7", "Equipo neumático")
+    laptops = crear("IMP260115AB3", "Computadoras portátiles")
+
+    def buscar(texto):
+        respuesta = client.get("/analisis", params={"q": texto}, headers=encabezados)
+        return [e["folio"] for e in respuesta.json()["elementos"]]
+
+    assert buscar("ime140822") == [italcer["folio"]]
+    assert buscar("PORTÁTILES") == [laptops["folio"]]
+    assert buscar(laptops["folio"][-4:]) == [laptops["folio"]]
+    assert set(buscar("SEVA-")) == {italcer["folio"], laptops["folio"]}
+    assert buscar("no-existe") == []
