@@ -16,6 +16,12 @@ class UsuarioLeer(BaseModel):
     creado_en: datetime
 
 
+class UsuarioListado(UsuarioLeer):
+    """Fila de la gestión de usuarios: incluye cuántas valoraciones ha hecho."""
+
+    valoraciones: int
+
+
 class UsuarioCrear(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

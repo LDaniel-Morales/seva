@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.dependencias import SesionDB, requiere_rol
 from app.models import Rol, Usuario
-from app.schemas.usuario import UsuarioActualizar, UsuarioCrear, UsuarioLeer
+from app.schemas.usuario import UsuarioActualizar, UsuarioCrear, UsuarioLeer, UsuarioListado
 from app.services.usuarios import (
     CambioPropioNoPermitido,
     ContrasenaInvalida,
@@ -14,6 +14,7 @@ from app.services.usuarios import (
     actualizar_usuario,
     crear_usuario,
     listar_usuarios,
+    valoraciones_por_usuario,
 )
 
 # No hay ruta para borrar: un usuario se desactiva para conservar su historial de análisis.
@@ -23,8 +24,15 @@ Admin = Annotated[Usuario, Depends(requiere_rol(Rol.admin))]
 
 
 @router.get("")
-def listar(_: Admin, sesion: SesionDB) -> list[UsuarioLeer]:
-    return [UsuarioLeer.model_validate(usuario) for usuario in listar_usuarios(sesion)]
+def listar(_: Admin, sesion: SesionDB) -> list[UsuarioListado]:
+    conteos = valoraciones_por_usuario(sesion)
+    return [
+        UsuarioListado(
+            **UsuarioLeer.model_validate(usuario).model_dump(),
+            valoraciones=conteos.get(usuario.id, 0),
+        )
+        for usuario in listar_usuarios(sesion)
+    ]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

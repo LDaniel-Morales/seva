@@ -1,9 +1,9 @@
 from pydantic import EmailStr, TypeAdapter, ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.seguridad import hash_ficticio, hashear_contrasena, verificar_contrasena
-from app.models import Rol, Usuario
+from app.models import Analisis, Rol, Usuario
 
 LONGITUD_MINIMA_CONTRASENA = 8
 
@@ -76,6 +76,15 @@ class CambioPropioNoPermitido(ValueError):
 
 def listar_usuarios(sesion: Session) -> list[Usuario]:
     return list(sesion.scalars(select(Usuario).order_by(Usuario.nombre, Usuario.id)))
+
+
+def valoraciones_por_usuario(sesion: Session) -> dict[int, int]:
+    """Usuario → número de valoraciones que ha creado (borradores y concluidas)."""
+    return dict(
+        sesion.execute(
+            select(Analisis.usuario_id, func.count()).group_by(Analisis.usuario_id)
+        ).all()
+    )
 
 
 def actualizar_usuario(
