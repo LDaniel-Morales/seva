@@ -55,7 +55,7 @@ Objetivo del rediseño: **SEVA adopta el sistema de diseño institucional (encab
 
 | ID | Supuesto | Se confirma con |
 |---|---|---|
-| SD-01 | `SEVA Prototipo v2.dc.html` es la versión vigente. `SEVA Prototipo (pasos refinados).dc.html` es idéntico y `SEVA Prototipo.dc.html` es anterior | Product Owner |
+| SD-01 | ~~`SEVA Prototipo v2.dc.html` es la versión vigente~~. **Corregido en el sprint 6:** la referencia es `SEVA Prototipo.dc.html` (pregunta con "Recorrido" a la derecha, pasos con barra, resultado con explicación y desglose); del v2 se conservan las funciones que el plan ya incluía | Product Owner |
 | SD-02 | Los logotipos de `assets/` son oficiales, aunque `readme.md` dice que no existe logotipo | Product Owner (P7) |
 | SD-03 | `LAduaArticulos.pdf` es el texto vigente de la Ley Aduanera que se mostrará en Marco legal | Experto aduanero |
 | SD-04 | Los textos de ayuda del prototipo (`SIMPLE`) son un borrador; el experto los revisa antes de darlos por buenos | Experto aduanero |
@@ -267,13 +267,13 @@ A: E13-T69 · E10-T58 · E14-T70 — B: E11-T63 · E8-T46 · E14-T71 · E14-T72
 `(5 pts)` · Persona B · S6 · Must · Depende de E8-T43 · Rama `feat/sprint-6`
 
 Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas redondeadas, sombras, encabezados y textos que el prototipo no tiene.
-- [ ] Sin títulos ni eyebrows que repitan lo que ya dicen las migas o el menú (por ejemplo "Inicio" + "INICIO" + "Hola, …")
-- [ ] Íconos solo en el menú lateral y en los submenús (pestañas); ninguno en botones, avisos ni contenido
-- [ ] Sin sombras en tarjetas y tablas; borde fino de 1 px y menos cajas: contenido sobre la página separado por líneas
-- [ ] Sin pies de página: ni "Prototipo académico…" en el lateral ni la versión de la base en Inicio
-- [ ] Lateral como el prototipo: menú principal, "Consulta" en tipo oración y gris, íconos `light`
-- [ ] Resultado y reglas aplicadas en submenús (pestañas) en lugar de tarjetas apiladas
-- [ ] DoD cumplida
+- [x] Sin títulos ni eyebrows que repitan lo que ya dicen las migas o el menú (por ejemplo "Inicio" + "INICIO" + "Hola, …")
+- [x] Íconos solo en el menú lateral y en los submenús (pestañas); ninguno en botones, avisos ni contenido
+- [x] Sin sombras en tarjetas y tablas; borde fino de 1 px y menos cajas: contenido sobre la página separado por líneas
+- [x] Sin pies de página: ni "Prototipo académico…" en el lateral ni la versión de la base en Inicio
+- [x] Lateral como el prototipo: menú principal, "Consulta" en tipo oración y gris, íconos `light`
+- [x] Resultado y reglas aplicadas en submenús (pestañas) en lugar de tarjetas apiladas
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -292,19 +292,19 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E8-T44 · Ordenar el menú y la ruta inicial por rol
 `(2 pts)` · Persona B · S6 · Must · Depende de E8-T43, P2, P3 · Rama `feat/new-desing`
-- [ ] Agente: Inicio, Nueva valoración, Mis valoraciones; admin: Historial general, Usuarios (y Nueva valoración si P2 lo confirma); ambos: Marco legal, Base de reglas
-- [ ] Insignias con el número de valoraciones propias o totales
-- [ ] Al iniciar sesión: admin → Historial general; agente → Inicio
-- [ ] Guardas de ruta actualizadas con sus pruebas
-- [ ] DoD cumplida
+- [x] Agente: Inicio, Nueva valoración, Mis valoraciones; admin: Historial general, Usuarios (y Nueva valoración si P2 lo confirma); ambos: Marco legal, Base de reglas
+- [x] ~~Insignias con el número de valoraciones~~: el prototipo de referencia no las tiene; se omiten
+- [x] Al iniciar sesión: admin → Historial general; agente → Inicio
+- [x] Guardas de ruta actualizadas con sus pruebas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E8-T45 · Rediseñar el login
 `(2 pts)` · Persona B · S6 · Must · Depende de E7-T40, P4 · Rama `feat/new-desing`
-- [ ] Tarjeta centrada de 420 px con logotipo y subtítulo
-- [ ] "Mostrar/Ocultar" contraseña con `aria-label`
-- [ ] Botón "Verificando…" mientras responde la API; error "Usuario o contraseña incorrectos." sin decir cuál falló
-- [ ] Sin accesos de demostración ni restablecer datos (H1, H2)
-- [ ] DoD cumplida
+- [x] Tarjeta centrada de 420 px con logotipo y subtítulo
+- [x] "Mostrar/Ocultar" contraseña con `aria-label`
+- [x] Botón "Verificando…" mientras responde la API; error "Usuario o contraseña incorrectos." sin decir cuál falló
+- [x] Sin accesos de demostración ni restablecer datos (H1, H2)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E8-T46 · Pasar el panel de inicio al nuevo diseño
 `(2 pts)` · Persona B · S8 · **Should** · Depende de E7-T40, P3 · Rama `feat/new-desing`
@@ -333,13 +333,13 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T48 · Construir el paso 1 · Datos de la operación
 `(5 pts)` · Persona B · S6 · Must · Depende de E7-T40, E9-T47 · Rama `feat/new-desing`
-- [ ] Indicador de 3 pasos: Datos de la operación → Aplicabilidad → Resultado
-- [ ] Folio visible en el encabezado
-- [ ] Campos: RFC, fracción, descripción, precio con moneda, Incoterm, fecha de entrada, tipo de cambio (DOF), más los campos del contrato que el prototipo omite: fecha de factura, embalaje facturado y origen preferencial (H6)
-- [ ] Ayuda bajo el Incoterm según su grupo (E, F, C, D como CIF por SP-02)
-- [ ] Mensajes de error del prototipo; montos como texto decimal
-- [ ] "Guardar borrador" y "Continuar"
-- [ ] DoD cumplida
+- [x] Indicador de 3 pasos: Datos de la operación → Aplicabilidad → Resultado
+- [x] Folio visible en el encabezado desde que se guarda (la API lo asigna al crear la valoración)
+- [x] Campos: RFC, fracción, descripción, precio con moneda, Incoterm, fecha de entrada, tipo de cambio (DOF), más los campos del contrato que el prototipo omite: fecha de factura, embalaje facturado y origen preferencial (H6). Las partidas ya no se capturan a mano (siguen en el contrato para FacturIA)
+- [x] Ayuda bajo el Incoterm según su grupo (E, F, C, D como CIF por SP-02)
+- [x] Mensajes de error del prototipo; montos como texto decimal
+- [x] "Guardar borrador" y "Continuar"
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T49 · Permitir corregir respuestas de un borrador
 `(3 pts)` · Persona A · S5 · Must · Depende de E9-T47 · Rama `feat/new-desing`
@@ -351,13 +351,13 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T50 · Mostrar las preguntas una a la vez
 `(5 pts)` · Persona B · S6 · Must · Depende de E9-T48 · Rama `feat/new-desing`
-- [ ] Tarjeta con "Pregunta n de m", fase (Método 1 · Valor de transacción / Métodos 2 a 6 / Cálculo), cita en monoespaciada, ayuda y botones Sí/No
-- [ ] La pregunta sale de las preguntas pendientes de la API; el front no decide el orden (D4)
-- [ ] "Evaluando reglas…" mientras responde la API
-- [ ] Transición "El valor de transacción no aplica. Se evaluarán los métodos 2 a 6 en orden" al descartarse el método 1
-- [ ] "Pregunta anterior" y "Guardar borrador"
-- [ ] Columna "Recorrido" con los filtros y su estado, como el prototipo (se adelanta de E9-T51)
-- [ ] DoD cumplida
+- [x] Tarjeta con "Pregunta n de m", fase (Método 1 · Valor de transacción / Métodos 2 a 6 / Cálculo), cita en monoespaciada, ayuda y botones Sí/No
+- [x] La pregunta sale de las preguntas pendientes de la API; el front no decide el orden (D4)
+- [x] "Evaluando reglas…" mientras responde la API
+- [x] Transición "El valor de transacción no aplica. Se evaluarán los métodos 2 a 6 en orden" al descartarse el método 1
+- [x] "Pregunta anterior" y "Guardar borrador" (en el encabezado; cada respuesta ya queda guardada)
+- [x] Columna "Recorrido" con los filtros y su estado, como el prototipo (se adelanta de E9-T51)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T51 · Agregar la columna de respuestas y la revisión
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T49, E9-T50 · Rama `feat/new-desing`
@@ -438,19 +438,19 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E11-T59 · Buscar valoraciones por texto
 `(2 pts)` · Persona A · S6 · Must · Depende de E9-T47 · Rama `feat/new-desing`
-- [ ] Parámetro `q` en `GET /analisis` que busca en folio, RFC y descripción de la mercancía
-- [ ] El resumen incluye folio, RFC, descripción y nombre del agente
-- [ ] Filtro de método acepta "pendiente" (sin método)
-- [ ] Pruebas
-- [ ] DoD cumplida
+- [x] Parámetro `q` en `GET /analisis` que busca en folio, RFC y descripción de la mercancía
+- [x] El resumen incluye folio, RFC, descripción y nombre del agente
+- [x] Filtro de método acepta "pendiente" (sin método)
+- [x] Pruebas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E11-T60 · Registrar la bitácora de cada valoración
 `(3 pts)` · Persona A · S6 · **Should** · Depende de E10-T56 · Rama `feat/new-desing`
-- [ ] Modelo `eventos_analisis`: análisis, usuario (o "SEVA"), evento, medio y fecha del servidor (D10)
-- [ ] Eventos: creó, capturó datos, respondió, corrigió, SEVA determinó el método, SEVA calculó el valor, guardó borrador, concluyó
-- [ ] `GET /analisis/{id}/bitacora` solo para admin (403 para agentes)
-- [ ] Pruebas
-- [ ] DoD cumplida
+- [x] Modelo `eventos_analisis`: análisis, usuario (o "SEVA"), evento, medio y fecha del servidor (D10)
+- [x] Eventos: creó, capturó datos, respondió, corrigió, SEVA determinó el método, SEVA calculó el valor, guardó borrador, concluyó
+- [x] `GET /analisis/{id}/bitacora` solo para admin (403 para agentes)
+- [x] Pruebas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E11-T61 · Construir Mis valoraciones
 `(3 pts)` · Persona A · S7 · Must · Depende de E11-T59, E7-T41 · Rama `feat/new-desing`
@@ -486,10 +486,10 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E12-T64 · Ampliar la API de usuarios
 `(2 pts)` · Persona A · S6 · Must · Depende de P4 · Rama `feat/new-desing`
-- [ ] `GET /usuarios` devuelve el número de valoraciones de cada uno
-- [ ] Si P4 cambia a usuario: campo `usuario` único (minúsculas, número, punto o guion bajo, 3 caracteres mínimo) y login por él
-- [ ] Pruebas
-- [ ] DoD cumplida
+- [x] `GET /usuarios` devuelve el número de valoraciones de cada uno
+- [x] ~~Si P4 cambia a usuario~~: P4 se mantiene con correo; no aplica
+- [x] Pruebas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E12-T65 · Rediseñar la gestión de usuarios
 `(3 pts)` · Persona A · S7 · Must · Depende de E12-T64, E7-T41 · Rama `feat/new-desing`
@@ -508,11 +508,11 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E13-T66 · Construir el visor de la Ley Aduanera
 `(5 pts)` · Persona A · S6 · Must · Depende de P9 · Rama `feat/new-desing`
-- [ ] `pdfjs-dist` y el PDF en `front/public/ley/` (D8)
-- [ ] Página anterior/siguiente, número de página editable, acercar, alejar y ajustar
-- [ ] "Descargar PDF"
-- [ ] Mensajes "Cargando la Ley Aduanera…" y "No se pudo cargar el PDF."
-- [ ] DoD cumplida
+- [x] `pdfjs-dist` y el PDF en `front/public/ley/` (D8)
+- [x] Página anterior/siguiente, número de página editable, acercar, alejar y ajustar (con texto, sin íconos)
+- [x] "Descargar PDF"
+- [x] Mensajes "Cargando la Ley Aduanera…" y "No se pudo cargar el PDF."
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E13-T67 · Buscar en la ley y abrir un artículo por enlace
 `(3 pts)` · Persona A · S7 · Must · Depende de E13-T66 · Rama `feat/new-desing`
@@ -523,9 +523,9 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E13-T68 · Exponer el catálogo de preguntas para consulta
 `(2 pts)` · Persona A · S6 · Must · Depende de E9-T53 · Rama `feat/new-desing`
-- [ ] `GET /conocimiento/preguntas`: hechos de usuario por módulo con pregunta, ayuda y fundamento
-- [ ] Pruebas
-- [ ] DoD cumplida
+- [x] `GET /conocimiento/preguntas`: hechos de usuario por módulo con pregunta, ayuda y fundamento
+- [x] Pruebas
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E13-T69 · Construir la vista Base de reglas
 `(5 pts)` · Persona A · S8 · **Should** · Depende de E13-T68, E7-T41 · Rama `feat/new-desing`
@@ -595,6 +595,6 @@ Continúa la numeración del plan inicial.
 | Sprint | Estado | Puntos hechos | Notas de la retrospectiva |
 |---|---|---|---|
 | S5 | Terminado, en revisión (PR hacia `dev`) | 31 / 31 | E7-T38 a E7-T39 entraron en el PR #7; el resto va en el PR del sprint. Base de conocimiento 0.1.2. La ayuda de las preguntas espera revisión del experto. Revisado en el navegador: layout a 1440 y 1024 px, cierre de sesión y "Guardar valoración" |
-| S6 | Pendiente | — | |
+| S6 | Terminado, en revisión (PR hacia `dev`) | 33 / 33 | Revisión del PO al inicio: se agregó E7-T73 para depurar el diseño (sin eyebrows, íconos fuera de menús, sombras ni pies de página; resultado en submenús). La referencia pasa a `SEVA Prototipo.dc.html` (SD-01). La columna "Recorrido" se adelantó de E9-T51. Base de conocimiento sin cambios (0.1.2) |
 | S7 | Pendiente | — | |
 | S8 | Pendiente | — | |
