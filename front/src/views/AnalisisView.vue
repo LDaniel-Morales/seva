@@ -2,13 +2,16 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { obtenerAnalisis, responderAnalisis } from '@/api/analisis'
+import { concluirAnalisis, obtenerAnalisis, responderAnalisis } from '@/api/analisis'
+import BaseButton from '@/components/BaseButton.vue'
 import BaseCard from '@/components/BaseCard.vue'
+import BaseDialog from '@/components/BaseDialog.vue'
 import EyebrowLabel from '@/components/EyebrowLabel.vue'
 import AyudaIncoterm from '@/components/analisis/AyudaIncoterm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
 import PreguntasForm from '@/components/analisis/PreguntasForm.vue'
 import ResultadoAnalisis from '@/components/analisis/ResultadoAnalisis.vue'
+import { useAvisosStore } from '@/stores/avisos'
 import { useMigasStore } from '@/stores/migas'
 import { CAPAS } from '@/utils/etiquetas'
 
@@ -21,13 +24,18 @@ const TITULOS = {
 
 const route = useRoute()
 const migas = useMigasStore()
+const avisos = useAvisosStore()
+const confirmandoGuardar = ref(false)
+const guardando = ref(false)
 const analisis = ref(null)
 const cargando = ref(true)
 const enviando = ref(false)
 const error = ref('')
 
 const resultado = computed(() => analisis.value?.resultado)
-const completo = computed(() => analisis.value?.estado === 'completo')
+// El motor ya no tiene preguntas (hay resultado) · el usuario la guardó (es inmutable).
+const completo = computed(() => resultado.value?.estado === 'completo')
+const concluido = computed(() => analisis.value?.estado === 'completo')
 const preguntas = computed(() => resultado.value?.preguntas_pendientes ?? [])
 const capa = computed(() => preguntas.value[0]?.capa ?? 'C1')
 const pasoActual = computed(() => (completo.value ? 'resultado' : capa.value))
@@ -45,7 +53,7 @@ async function cargar(id) {
   error.value = ''
   try {
     analisis.value = await obtenerAnalisis(id)
-    migas.fijar(`Análisis ${analisis.value.id}`)
+    migas.fijar(analisis.value.folio ?? `Análisis ${analisis.value.id}`, { mono: true })
   } catch (e) {
     error.value = e.message
   } finally {
@@ -66,6 +74,21 @@ async function responder(respuestas) {
   }
 }
 
+async function guardar() {
+  error.value = ''
+  guardando.value = true
+  try {
+    analisis.value = await concluirAnalisis(analisis.value.id)
+    confirmandoGuardar.value = false
+    avisos.mostrar(`Valoración ${analisis.value.folio ?? analisis.value.id} guardada`)
+  } catch (e) {
+    confirmandoGuardar.value = false
+    error.value = e.message
+  } finally {
+    guardando.value = false
+  }
+}
+
 watch(() => route.params.id, cargar, { immediate: true })
 </script>
 
@@ -75,16 +98,31 @@ watch(() => route.params.id, cargar, { immediate: true })
 
     <template v-else-if="analisis">
       <header class="vista__encabezado">
-        <EyebrowLabel
-          >Análisis #{{ analisis.id }} · {{ completo ? 'Completo' : 'Borrador' }}</EyebrowLabel
-        >
+        <EyebrowLabel>
+          {{ analisis.folio ?? `Análisis #${analisis.id}` }} ·
+          {{ concluido ? 'Concluida' : 'Borrador' }}
+        </EyebrowLabel>
         <h1>{{ TITULOS[pasoActual] }}</h1>
         <PasosAnalisis :actual="pasoActual" :cascada="cascada" />
       </header>
 
       <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
 
-      <ResultadoAnalisis v-if="completo" :resultado="resultado" :entrada="analisis.entrada" />
+      <template v-if="completo">
+        <ResultadoAnalisis :resultado="resultado" :entrada="analisis.entrada" />
+        <div v-if="!concluido" class="vista__acciones">
+          <BaseButton @click="confirmandoGuardar = true">Guardar valoración</BaseButton>
+        </div>
+        <BaseDialog
+          :abierto="confirmandoGuardar"
+          titulo="Guardar valoración"
+          :texto="`La valoración ${analisis.folio ?? ''} se guardará como concluida y ya no podrá modificarse.`"
+          accion="Guardar valoración"
+          :ocupado="guardando"
+          @confirmar="guardar"
+          @cancelar="confirmandoGuardar = false"
+        />
+      </template>
 
       <template v-else>
         <p v-if="capa === 'CM' && descarteMetodo1" class="vista__aviso">
@@ -120,6 +158,11 @@ watch(() => route.params.id, cargar, { immediate: true })
   display: flex;
   flex-direction: column;
   gap: var(--espacio-3);
+}
+
+.vista__acciones {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .vista__estado {

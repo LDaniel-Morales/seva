@@ -70,7 +70,11 @@ def escenario(client, con_sesion):
 
     def crear(encabezados, respuestas=None):
         cuerpo = {"factura": factura, "respuestas": respuestas or {}}
-        return client.post("/analisis", json=cuerpo, headers=encabezados).json()["id"]
+        analisis_id = client.post("/analisis", json=cuerpo, headers=encabezados).json()["id"]
+        if respuestas:
+            # Con todas las respuestas, el usuario la guarda como concluida.
+            client.post(f"/analisis/{analisis_id}/concluir", headers=encabezados)
+        return analisis_id
 
     ids = {
         "ana_borrador": crear(encabezados_ana),

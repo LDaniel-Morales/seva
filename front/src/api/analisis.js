@@ -15,6 +15,11 @@ export function responderAnalisis(id, respuestas) {
   return solicitar(`/analisis/${id}`, { metodo: 'PATCH', cuerpo: { respuestas } })
 }
 
+// "Guardar valoración": la deja concluida; después ya no se puede modificar.
+export function concluirAnalisis(id) {
+  return solicitar(`/analisis/${id}/concluir`, { metodo: 'POST' })
+}
+
 // filtros: { pagina, tamano, desde, hasta, metodo, estado, usuario_id }; se omiten los vacíos.
 export function listarAnalisis(filtros = {}) {
   const parametros = new URLSearchParams(

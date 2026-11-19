@@ -1,6 +1,8 @@
 """Análisis de valoración: crear, contestar preguntas pendientes y consultar.
 
-La entrada (factura y respuestas) se guarda tal como llegó y el motor se vuelve a ejecutar
+Un análisis queda en borrador mientras se contesta, aunque el motor ya tenga resultado, y pasa a
+completo cuando el usuario lo guarda. La entrada (factura y respuestas) se guarda tal como llegó
+y el motor se vuelve a ejecutar
 completo con cada respuesta. Las respuestas se guardan en el orden en que se dieron; al
 corregir una, se descartan las que ya no aplican. Un análisis completo es inmutable: si cambian
 los datos se crea uno nuevo, para saber qué versión de las reglas produjo cada resultado.
@@ -18,6 +20,7 @@ from app.models import Analisis, EstadoAnalisis, Rol, Usuario
 from app.models.analisis import PREFIJO_FOLIO, formato_folio
 from app.models.tipos import ahora_utc
 from app.motor import BaseConocimiento, HechosInvalidos, analizar
+from app.motor.salida import ESTADO_COMPLETO
 from app.schemas.analisis import AnalisisCrear
 
 
@@ -26,6 +29,14 @@ class AnalisisNoEncontrado(LookupError):
 
 
 class AnalisisCompleto(ValueError):
+    pass
+
+
+class AnalisisSinTerminar(ValueError):
+    """El motor todavía tiene preguntas pendientes: no hay resultado que guardar."""
+
+
+class NoEsElAutor(PermissionError):
     pass
 
 
@@ -173,6 +184,22 @@ def responder_analisis(
     return analisis
 
 
+def concluir_analisis(sesion: Session, usuario: Usuario, analisis: Analisis) -> Analisis:
+    """Guarda la valoración como concluida. Desde ese momento ya no se modifica.
+
+    Solo quien la hizo puede concluirla, y solo si el motor ya no tiene preguntas pendientes.
+    """
+    if analisis.usuario_id != usuario.id:
+        raise NoEsElAutor(analisis.id)
+    if analisis.estado == EstadoAnalisis.completo:
+        raise AnalisisCompleto(analisis.id)
+    if analisis.resultado["estado"] != ESTADO_COMPLETO:
+        raise AnalisisSinTerminar(analisis.id)
+    analisis.estado = EstadoAnalisis.completo
+    sesion.commit()
+    return analisis
+
+
 # Se capturan con los datos de la operación (paso 1), antes de que el motor los pregunte.
 HECHOS_DEL_PASO_1 = ("tipo_cambio",)
 
@@ -220,7 +247,9 @@ def _ejecutar(analisis: Analisis, base: BaseConocimiento, entrada: dict[str, Any
     valor = salida["valor_aduana"]
     analisis.entrada = entrada
     analisis.resultado = salida
-    analisis.estado = EstadoAnalisis(salida["estado"])
+    # Aunque el motor ya no tenga preguntas, la valoración sigue en borrador hasta que el
+    # usuario la guarda (concluir_analisis). Así puede revisar y corregir antes.
+    analisis.estado = EstadoAnalisis.borrador
     analisis.metodo_sugerido = salida["metodo_sugerido"]
     analisis.valor_aduana_mxn = Decimal(valor["mxn"]) if valor and valor["mxn"] else None
     analisis.version_base = salida["version_base"]

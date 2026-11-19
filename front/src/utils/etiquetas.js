@@ -63,7 +63,7 @@ export function opcionesDe(hecho, dominio) {
 
 export const ESTADOS = {
   borrador: 'Borrador',
-  completo: 'Completo',
+  completo: 'Concluida',
 }
 
 export const ROLES = {

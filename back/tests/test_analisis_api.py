@@ -54,11 +54,13 @@ def test_crea_un_borrador_con_las_preguntas_de_la_capa_1(client, ana):
     assert pendientes(respuesta)[0] == "hay_compraventa"
 
 
-def test_con_todas_las_respuestas_queda_completo(client, ana):
+def test_con_todas_las_respuestas_tiene_resultado_pero_sigue_en_borrador(client, ana):
     respuesta = crear(client, ana[1], respuestas=RESPUESTAS)
 
     cuerpo = respuesta.json()
-    assert cuerpo["estado"] == "completo"
+    assert cuerpo["estado"] == "borrador"
+    assert cuerpo["resultado"]["estado"] == "completo"
+    assert cuerpo["resultado"]["preguntas_pendientes"] == []
     assert cuerpo["metodo_sugerido"] == 1
     assert cuerpo["valor_aduana_mxn"] == "127491.000000"
     assert cuerpo["resultado"]["valor_aduana"]["moneda_factura"] == "6071.00"
@@ -78,7 +80,7 @@ def test_contesta_un_borrador_paso_a_paso(client, ana):
     assert capa_1.status_code == 200
     assert capa_1.json()["metodo_sugerido"] == 1
     assert "tipo_cambio" in pendientes(capa_1)
-    assert capa_2.json()["estado"] == "completo"
+    assert capa_2.json()["resultado"]["estado"] == "completo"
     assert capa_2.json()["entrada"]["respuestas"]["hay_compraventa"] is True
 
 
@@ -99,6 +101,7 @@ def test_una_respuesta_null_borra_la_anterior(client, ana):
 def test_un_analisis_completo_no_se_modifica(client, ana):
     encabezados = ana[1]
     analisis_id = crear(client, encabezados, respuestas=RESPUESTAS).json()["id"]
+    client.post(f"/analisis/{analisis_id}/concluir", headers=encabezados)
 
     respuesta = client.patch(
         f"/analisis/{analisis_id}", json={"respuestas": {"seguro": "1"}}, headers=encabezados
@@ -275,4 +278,45 @@ def test_volver_a_dar_la_misma_respuesta_no_descarta_nada(client, ana):
     ).json()
 
     assert cuerpo["entrada"]["respuestas"] == RESPUESTAS | {"seguro": "25.00"}
-    assert cuerpo["estado"] == "completo"
+    assert cuerpo["resultado"]["estado"] == "completo"
+
+
+def test_guardar_la_valoracion_la_concluye(client, ana):
+    analisis_id = crear(client, ana[1], respuestas=RESPUESTAS).json()["id"]
+
+    respuesta = client.post(f"/analisis/{analisis_id}/concluir", headers=ana[1])
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["estado"] == "completo"
+    assert respuesta.json()["valor_aduana_mxn"] == "127491.000000"
+
+
+def test_no_se_concluye_con_preguntas_pendientes(client, ana):
+    analisis_id = crear(client, ana[1], respuestas=CAPA_1).json()["id"]
+
+    respuesta = client.post(f"/analisis/{analisis_id}/concluir", headers=ana[1])
+
+    assert respuesta.status_code == 409
+    assert "Faltan preguntas" in respuesta.json()["detail"]
+    assert client.get(f"/analisis/{analisis_id}", headers=ana[1]).json()["estado"] == "borrador"
+
+
+def test_no_se_concluye_dos_veces(client, ana):
+    analisis_id = crear(client, ana[1], respuestas=RESPUESTAS).json()["id"]
+    client.post(f"/analisis/{analisis_id}/concluir", headers=ana[1])
+
+    respuesta = client.post(f"/analisis/{analisis_id}/concluir", headers=ana[1])
+
+    assert respuesta.status_code == 409
+
+
+def test_solo_el_autor_concluye_su_valoracion(client, ana, con_sesion):
+    analisis_id = crear(client, ana[1], respuestas=RESPUESTAS).json()["id"]
+    _, encabezados_luis = con_sesion("luis@seva.mx")
+    _, encabezados_admin = con_sesion("admin@seva.mx", Rol.admin)
+
+    de_luis = client.post(f"/analisis/{analisis_id}/concluir", headers=encabezados_luis)
+    del_admin = client.post(f"/analisis/{analisis_id}/concluir", headers=encabezados_admin)
+
+    assert de_luis.status_code == 404
+    assert del_admin.status_code == 403
