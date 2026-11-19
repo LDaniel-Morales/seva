@@ -6,7 +6,6 @@ import BaseButton from '@/components/BaseButton.vue'
 import BaseCard from '@/components/BaseCard.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
-import EyebrowLabel from '@/components/EyebrowLabel.vue'
 import { useSesionStore } from '@/stores/sesion'
 import { ROLES } from '@/utils/etiquetas'
 
@@ -76,15 +75,19 @@ cargar()
 
 <template>
   <section class="vista">
-    <header>
-      <EyebrowLabel>Administración</EyebrowLabel>
-      <h1>Usuarios</h1>
-    </header>
+    <div class="pagina__encabezado">
+      <div class="pagina__titulo">
+        <h1>Usuarios</h1>
+        <p class="pagina__contexto">
+          {{ usuarios.length }} usuarios, {{ usuarios.filter((u) => u.activo).length }} activos
+        </p>
+      </div>
+    </div>
 
     <p v-if="mensaje" class="vista__mensaje" role="status">{{ mensaje }}</p>
     <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
 
-    <BaseCard eyebrow="Alta" titulo="Registrar un usuario">
+    <BaseCard titulo="Nuevo usuario">
       <form class="alta" novalidate @submit.prevent="crear">
         <BaseInput v-model="nuevo.nombre" etiqueta="Nombre" :error="errores.nombre" />
         <BaseInput
@@ -111,10 +114,7 @@ cargar()
       </form>
     </BaseCard>
 
-    <BaseCard :eyebrow="`${usuarios.length} usuarios`" titulo="Usuarios registrados">
-      <p class="vista__nota">
-        Los usuarios no se borran: se desactivan para conservar su historial de análisis.
-      </p>
+    <BaseCard compacta>
       <div class="tabla">
         <table>
           <thead>

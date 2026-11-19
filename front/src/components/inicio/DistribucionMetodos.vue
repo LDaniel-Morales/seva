@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { METODOS } from '@/utils/etiquetas'
 
-// Barras horizontales de una sola serie (análisis completos por método sugerido).
+// Barras horizontales de una sola serie (valoraciones concluidas por método sugerido).
 // Es una tabla con barras: cada fila trae su número y porcentaje escritos, sin depender del color.
 const props = defineProps({
   porMetodo: { type: Array, required: true },
@@ -23,10 +23,10 @@ const filas = computed(() =>
 </script>
 
 <template>
-  <p v-if="!total" class="vacio">Aún no hay análisis completos.</p>
+  <p v-if="!total" class="vacio">Aún no hay valoraciones concluidas.</p>
   <table v-else class="distribucion">
     <caption class="oculto">
-      Análisis completos por método sugerido
+      Valoraciones concluidas por método sugerido
     </caption>
     <thead class="oculto">
       <tr>
@@ -59,13 +59,15 @@ const filas = computed(() =>
 <style scoped>
 .distribucion {
   width: 100%;
+  border-top: 1px solid var(--border-1);
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 14px;
 }
 
 .distribucion th,
 .distribucion td {
-  padding: var(--espacio-2) 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-1);
 }
 
 .distribucion th {
@@ -79,9 +81,10 @@ const filas = computed(() =>
 .distribucion__numero {
   display: inline-block;
   width: 1.25rem;
-  font-family: var(--fuente-titulos);
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 600;
-  color: var(--color-texto-suave);
+  color: var(--fg-2);
 }
 
 /* Pista recesiva; la barra arranca en la línea base y redondea solo su extremo de dato. */

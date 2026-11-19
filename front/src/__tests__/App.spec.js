@@ -94,11 +94,30 @@ describe('App', () => {
     wrapper.unmount()
   })
 
-  it('muestra las migas de pan de la ruta', async () => {
-    iniciarSesion()
-    const { wrapper } = await montarEn('/historial')
+  it('arma el menú según el rol', async () => {
+    const sesion = iniciarSesion()
+    const { wrapper } = await montarEn('/')
+    const menu = () => wrapper.findAll('.lateral__enlace').map((e) => e.text())
 
-    expect(wrapper.find('.migas').text()).toBe('Historial')
+    expect(menu()).toEqual([
+      'Inicio',
+      'Nueva valoración',
+      'Mis valoraciones',
+      'Marco legal',
+      'Cerrar sesión',
+    ])
+    expect(wrapper.find('.lateral__seccion').text()).toBe('Consulta')
+
+    sesion.usuario = { nombre: 'Admin', rol: 'admin' }
+    await flushPromises()
+    expect(menu()).toEqual([
+      'Inicio',
+      'Historial general',
+      'Usuarios',
+      'Nueva valoración',
+      'Marco legal',
+      'Cerrar sesión',
+    ])
     wrapper.unmount()
   })
 

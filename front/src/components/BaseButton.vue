@@ -1,7 +1,6 @@
 <script setup>
-import SevaIcon from './SevaIcon.vue'
-
-// Botón del sistema de diseño: primario (verde bosque), secundario (contorno esmeralda) o fantasma.
+// Botón del prototipo: primario (verde bosque), secundario (contorno esmeralda), fantasma o
+// peligro. Sin íconos: el sistema solo los usa en el menú lateral y en los submenús.
 defineProps({
   variante: {
     type: String,
@@ -9,8 +8,6 @@ defineProps({
     validator: (valor) => ['primario', 'secundario', 'fantasma', 'peligro'].includes(valor),
   },
   tamano: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
-  icono: { type: String, default: '' },
-  iconoDerecha: { type: String, default: '' },
   bloque: { type: Boolean, default: false },
   type: { type: String, default: 'button' },
   disabled: { type: Boolean, default: false },
@@ -24,9 +21,7 @@ defineProps({
     class="boton"
     :class="[`boton--${variante}`, `boton--${tamano}`, { 'boton--bloque': bloque }]"
   >
-    <SevaIcon v-if="icono" :nombre="icono" peso="bold" :tamano="16" />
     <slot />
-    <SevaIcon v-if="iconoDerecha" :nombre="iconoDerecha" peso="bold" :tamano="16" />
   </button>
 </template>
 
@@ -37,10 +32,10 @@ defineProps({
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  height: 42px;
-  padding: 0 18px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-md);
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   font: var(--weight-semibold) 15px/1 var(--font-body);
   white-space: nowrap;
   cursor: pointer;
@@ -55,9 +50,8 @@ defineProps({
 }
 
 .boton--sm {
-  height: 34px;
+  height: 36px;
   padding: 0 14px;
-  border-radius: 10px;
   font-size: 14px;
 }
 

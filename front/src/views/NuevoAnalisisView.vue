@@ -3,21 +3,28 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { crearAnalisis } from '@/api/analisis'
-import BaseCard from '@/components/BaseCard.vue'
-import EyebrowLabel from '@/components/EyebrowLabel.vue'
-import FacturaForm from '@/components/analisis/FacturaForm.vue'
+import BaseAlert from '@/components/BaseAlert.vue'
+import DatosOperacionForm from '@/components/analisis/DatosOperacionForm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
+import { useAvisosStore } from '@/stores/avisos'
 
+// Paso 1. El folio lo asigna la API al guardar; desde ahí se muestra en el encabezado.
 const router = useRouter()
+const avisos = useAvisosStore()
 const enviando = ref(false)
 const error = ref('')
 
-async function crear({ factura, respuestas }) {
+async function crear({ borrador, ...datos }) {
   error.value = ''
   enviando.value = true
   try {
-    const analisis = await crearAnalisis(factura, respuestas)
-    await router.push({ name: 'analisis', params: { id: analisis.id } })
+    const analisis = await crearAnalisis(datos)
+    if (borrador) {
+      avisos.mostrar(`Borrador ${analisis.folio} guardado`)
+      await router.push({ name: 'historial' })
+    } else {
+      await router.push({ name: 'analisis', params: { id: analisis.id } })
+    }
   } catch (e) {
     error.value = e.message
   } finally {
@@ -27,39 +34,35 @@ async function crear({ factura, respuestas }) {
 </script>
 
 <template>
-  <section class="vista">
-    <header class="vista__encabezado">
-      <EyebrowLabel>Nuevo análisis</EyebrowLabel>
-      <h1>Datos de la factura</h1>
-      <PasosAnalisis actual="factura" />
-    </header>
-    <BaseCard eyebrow="Paso 1 • Factura" titulo="Captura los datos de la factura comercial">
-      <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
-      <FacturaForm :enviando="enviando" @enviar="crear" />
-    </BaseCard>
+  <section>
+    <div class="pagina__encabezado">
+      <div class="pagina__titulo">
+        <h1>Nueva valoración</h1>
+      </div>
+    </div>
+    <PasosAnalisis actual="factura" />
+    <div class="paso">
+      <div class="paso__titulo">
+        <h2>Datos de la operación</h2>
+        <p class="pagina__contexto">
+          Capture los datos de la factura comercial. SEVA los usará para el cálculo del valor en
+          aduana.
+        </p>
+      </div>
+      <BaseAlert v-if="error" tono="error" :titulo="error" />
+      <DatosOperacionForm :enviando="enviando" @enviar="crear" />
+    </div>
   </section>
 </template>
 
 <style scoped>
-.vista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-6);
-  max-width: 1040px;
+.paso {
+  display: grid;
+  gap: 28px;
 }
 
-.vista__encabezado {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-3);
-}
-
-.vista__error {
-  margin-bottom: var(--espacio-4);
-  padding: var(--espacio-2) var(--espacio-3);
-  border-radius: var(--radio-control);
-  background: #fef2f2;
-  color: var(--color-error);
-  font-size: 0.875rem;
+.paso__titulo {
+  display: grid;
+  gap: 4px;
 }
 </style>

@@ -69,6 +69,11 @@ const descritaPor = computed(() => {
   font: var(--weight-regular) 15px var(--font-body);
 }
 
+.campo :deep(.control--mono) {
+  font: var(--weight-medium) 15px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .campo :deep(.control:focus),
 .campo :deep(.caja:focus-within) {
   border-color: var(--seva-emerald-600);

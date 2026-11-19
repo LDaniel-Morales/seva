@@ -75,7 +75,6 @@ function teclear(evento, fila) {
   border: 1px solid var(--border-1);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
 }
 
 table {
@@ -85,18 +84,15 @@ table {
 }
 
 th {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border-1);
-  background: var(--seva-gray-50);
-  color: var(--fg-2);
-  font: var(--weight-semibold) 12px/1.3 var(--font-body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 12px 20px;
+  background: var(--seva-forest-900);
+  color: #fff;
+  font: var(--weight-semibold) 13px/1.3 var(--font-body);
   white-space: nowrap;
 }
 
 td {
-  padding: 14px 16px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--border-1);
   color: var(--fg-1);
   vertical-align: middle;

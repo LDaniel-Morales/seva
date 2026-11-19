@@ -110,3 +110,10 @@ def test_un_aduanero_recibe_403(client, con_sesion):
     assert client.get("/usuarios", headers=aduanero).status_code == 403
     assert client.post("/usuarios", json=NUEVO, headers=aduanero).status_code == 403
     assert client.patch("/usuarios/1", json={"activo": False}, headers=aduanero).status_code == 403
+
+
+def test_la_lista_incluye_cuantas_valoraciones_tiene_cada_usuario(client, escenario):
+    usuarios = client.get("/usuarios", headers=escenario["admin"]).json()
+
+    conteos = {u["correo"]: u["valoraciones"] for u in usuarios}
+    assert conteos == {"admin@seva.mx": 0, "ana@seva.mx": 3, "luis@seva.mx": 1}

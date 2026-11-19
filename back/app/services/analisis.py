@@ -13,10 +13,10 @@ from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Analisis, EstadoAnalisis, Rol, Usuario
+from app.models import Analisis, EstadoAnalisis, EventoAnalisis, Rol, Usuario
 from app.models.analisis import PREFIJO_FOLIO, formato_folio
 from app.models.tipos import ahora_utc
 from app.motor import BaseConocimiento, HechosInvalidos, analizar
@@ -50,6 +50,13 @@ def crear_analisis(
         usuario=usuario, creado_en=creado_en, folio=_siguiente_folio(sesion, creado_en.year)
     )
     _ejecutar(analisis, base, entrada)
+    _registrar(analisis, usuario, "Creó la valoración", MEDIO_ASISTENTE)
+    _registrar(
+        analisis, usuario, "Capturó los datos de la operación", "Paso 1, Datos de la operación"
+    )
+    if entrada["respuestas"]:
+        _registrar_respuestas(analisis, usuario, entrada["respuestas"])
+    _registrar_motor(analisis, metodo_anterior=None, valor_anterior=None)
     sesion.add(analisis)
     sesion.commit()
     return analisis
@@ -73,14 +80,20 @@ def obtener_analisis(sesion: Session, usuario: Usuario, analisis_id: int) -> Ana
     return analisis
 
 
+METODO_PENDIENTE = "pendiente"
+
+
 @dataclass(frozen=True)
 class FiltrosHistorial:
     desde: date | None = None
     hasta: date | None = None
-    metodo: int | None = None
+    # 1 a 6, o "pendiente" para los que aún no tienen método.
+    metodo: int | str | None = None
     estado: EstadoAnalisis | None = None
     # Solo lo usa el admin; un aduanero siempre ve únicamente los suyos.
     usuario_id: int | None = None
+    # Texto libre: busca en el folio, el RFC del importador y la descripción de la mercancía.
+    q: str | None = None
 
 
 def consulta_visible(usuario: Usuario, usuario_id: int | None = None) -> Select:
@@ -103,8 +116,12 @@ def listar_analisis(
     if filtros.hasta:
         siguiente = _inicio_del_dia(filtros.hasta) + timedelta(days=1)
         consulta = consulta.where(Analisis.creado_en < siguiente)
-    if filtros.metodo is not None:
-        consulta = consulta.where(Analisis.metodo_sugerido == filtros.metodo)
+    if filtros.metodo == METODO_PENDIENTE:
+        consulta = consulta.where(Analisis.metodo_sugerido.is_(None))
+    elif filtros.metodo is not None:
+        consulta = consulta.where(Analisis.metodo_sugerido == int(filtros.metodo))
+    if filtros.q and filtros.q.strip():
+        consulta = consulta.where(_coincide_texto(filtros.q.strip()))
     if filtros.estado is not None:
         consulta = consulta.where(Analisis.estado == filtros.estado)
 
@@ -157,12 +174,27 @@ def resumir_analisis(sesion: Session, usuario: Usuario, cuantos_ultimos: int = 5
     )
 
 
+def _coincide_texto(texto: str):
+    patron = f"%{texto.lower()}%"
+    operacion = Analisis.entrada["operacion"]
+    campos = (
+        Analisis.folio,
+        operacion["rfc_importador"].as_string(),
+        operacion["descripcion_mercancia"].as_string(),
+    )
+    return or_(*(func.lower(campo).like(patron) for campo in campos))
+
+
 def _inicio_del_dia(dia: date) -> datetime:
     return datetime.combine(dia, time.min, tzinfo=UTC)
 
 
 def responder_analisis(
-    sesion: Session, base: BaseConocimiento, analisis: Analisis, respuestas: dict[str, Any]
+    sesion: Session,
+    base: BaseConocimiento,
+    analisis: Analisis,
+    respuestas: dict[str, Any],
+    usuario: Usuario | None = None,
 ) -> Analisis:
     if analisis.estado == EstadoAnalisis.completo:
         raise AnalisisCompleto(analisis.id)
@@ -179,7 +211,16 @@ def responder_analisis(
     )
     if corrige:
         acumuladas = _respuestas_vigentes(base, analisis.entrada["factura"], acumuladas)
+    metodo_anterior, valor_anterior = analisis.metodo_sugerido, analisis.valor_aduana_mxn
     _ejecutar(analisis, base, {**analisis.entrada, "respuestas": acumuladas})
+    autor = usuario or analisis.usuario
+    corregidas = [h for h, v in respuestas.items() if h in anteriores and anteriores[h] != v]
+    if corregidas:
+        _registrar(analisis, autor, f"Corrigió {_preguntas(len(corregidas))}", MEDIO_PASO_2)
+    nuevas = {h: v for h, v in respuestas.items() if h not in anteriores and v is not None}
+    if nuevas:
+        _registrar_respuestas(analisis, autor, nuevas)
+    _registrar_motor(analisis, metodo_anterior, valor_anterior)
     sesion.commit()
     return analisis
 
@@ -196,8 +237,43 @@ def concluir_analisis(sesion: Session, usuario: Usuario, analisis: Analisis) -> 
     if analisis.resultado["estado"] != ESTADO_COMPLETO:
         raise AnalisisSinTerminar(analisis.id)
     analisis.estado = EstadoAnalisis.completo
+    _registrar(analisis, usuario, "Guardó la valoración como concluida", MEDIO_ASISTENTE)
     sesion.commit()
     return analisis
+
+
+MEDIO_ASISTENTE = "Asistente web"
+MEDIO_PASO_2 = "Paso 2, Aplicabilidad"
+MEDIO_MOTOR = "Motor de reglas"
+
+
+def _registrar(analisis: Analisis, usuario: Usuario | None, que: str, como: str) -> None:
+    analisis.eventos.append(EventoAnalisis(usuario=usuario, que=que, como=como))
+
+
+def _preguntas(cuantas: int) -> str:
+    return "1 respuesta" if cuantas == 1 else f"{cuantas} respuestas"
+
+
+def _registrar_respuestas(analisis: Analisis, usuario: Usuario, respuestas: dict) -> None:
+    cuantas = len(respuestas)
+    texto = "Respondió 1 pregunta" if cuantas == 1 else f"Respondió {cuantas} preguntas"
+    _registrar(analisis, usuario, texto, MEDIO_PASO_2)
+
+
+def _registrar_motor(
+    analisis: Analisis, metodo_anterior: int | None, valor_anterior: Decimal | None
+) -> None:
+    """Lo que concluye SEVA, solo cuando cambia: el método sugerido y el valor en aduana."""
+    if analisis.metodo_sugerido and analisis.metodo_sugerido != metodo_anterior:
+        _registrar(analisis, None, f"Determinó el método {analisis.metodo_sugerido}", MEDIO_MOTOR)
+    valor = analisis.valor_aduana_mxn
+    if valor is not None and valor != valor_anterior:
+        _registrar(analisis, None, f"Calculó el valor en aduana: {valor:,.2f} MXN", MEDIO_MOTOR)
+
+
+def bitacora(analisis: Analisis) -> list[EventoAnalisis]:
+    return list(analisis.eventos)
 
 
 # Se capturan con los datos de la operación (paso 1), antes de que el motor los pregunte.

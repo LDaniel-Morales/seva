@@ -8,35 +8,27 @@ function estados(wrapper) {
 }
 
 describe('PasosAnalisis', () => {
-  it('marca los pasos hechos, el actual y los pendientes', () => {
-    const wrapper = mount(PasosAnalisis, { props: { actual: 'C1' } })
+  it('muestra los tres pasos del prototipo', () => {
+    const wrapper = mount(PasosAnalisis, { props: { actual: 'factura' } })
 
-    expect(estados(wrapper)).toEqual([
-      'paso--hecho',
-      'paso--actual',
-      'paso--pendiente',
-      'paso--pendiente',
-      'paso--pendiente',
+    expect(wrapper.findAll('.paso__texto').map((t) => t.text())).toEqual([
+      'Datos de la operación',
+      'Aplicabilidad',
+      'Resultado',
     ])
-    expect(wrapper.find('[aria-current="step"]').text()).toContain('Capa 1')
+    expect(estados(wrapper)).toEqual(['paso--actual', 'paso--pendiente', 'paso--pendiente'])
   })
 
-  it('omite la cascada cuando aplica el método 1', () => {
-    const wrapper = mount(PasosAnalisis, { props: { actual: 'C2', cascada: false } })
+  it.each(['C1', 'CM', 'C2'])('la capa %s es el paso de aplicabilidad', (capa) => {
+    const wrapper = mount(PasosAnalisis, { props: { actual: capa } })
 
-    expect(estados(wrapper)[2]).toBe('paso--omitido')
-    expect(estados(wrapper)[3]).toBe('paso--actual')
+    expect(estados(wrapper)).toEqual(['paso--hecho', 'paso--actual', 'paso--pendiente'])
+    expect(wrapper.find('[aria-current="step"]').text()).toContain('Aplicabilidad')
   })
 
-  it('omite la Capa 2 cuando se descarta el método 1', () => {
-    const wrapper = mount(PasosAnalisis, { props: { actual: 'resultado', cascada: true } })
+  it('en el resultado marca los dos primeros como hechos', () => {
+    const wrapper = mount(PasosAnalisis, { props: { actual: 'resultado' } })
 
-    expect(estados(wrapper)).toEqual([
-      'paso--hecho',
-      'paso--hecho',
-      'paso--hecho',
-      'paso--omitido',
-      'paso--actual',
-    ])
+    expect(estados(wrapper)).toEqual(['paso--hecho', 'paso--hecho', 'paso--actual'])
   })
 })

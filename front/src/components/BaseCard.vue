@@ -1,16 +1,13 @@
 <script setup>
-import EyebrowLabel from './EyebrowLabel.vue'
-
-// Tarjeta del sistema de diseño.
-// normal: blanca con borde fino · destacada: tinte menta · oscura: verde bosque con etiqueta menta
-// cita: barra esmeralda a la izquierda (preguntas y citas legales).
-const props = defineProps({
+// Tarjeta del prototipo: blanca, borde fino y radio de 12 px, sin sombra.
+// destacada: tinte menta · oscura: verde bosque con etiqueta menta · cita: barra esmeralda.
+// Se usa poco: la mayoría del contenido va sobre la página, separado con líneas.
+defineProps({
   variante: {
     type: String,
     default: 'normal',
     validator: (v) => ['normal', 'destacada', 'oscura', 'cita'].includes(v),
   },
-  eyebrow: { type: String, default: '' },
   titulo: { type: String, default: '' },
   etiqueta: { type: String, default: '' },
   compacta: { type: Boolean, default: false },
@@ -19,11 +16,8 @@ const props = defineProps({
 
 <template>
   <article class="tarjeta" :class="[`tarjeta--${variante}`, { 'tarjeta--compacta': compacta }]">
-    <header v-if="eyebrow || titulo || etiqueta" class="tarjeta__encabezado">
+    <header v-if="titulo || etiqueta" class="tarjeta__encabezado">
       <span v-if="etiqueta" class="tarjeta__etiqueta">{{ etiqueta }}</span>
-      <EyebrowLabel v-if="eyebrow" :tono="props.variante === 'oscura' ? 'oscuro' : 'claro'">
-        {{ eyebrow }}
-      </EyebrowLabel>
       <h2 v-if="titulo" class="tarjeta__titulo">{{ titulo }}</h2>
     </header>
     <slot />
@@ -33,21 +27,19 @@ const props = defineProps({
 <style scoped>
 .tarjeta {
   min-width: 0;
-  padding: 28px;
+  padding: var(--space-8);
   background: var(--bg-surface);
   border: 1px solid var(--border-1);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .tarjeta--compacta {
-  padding: var(--space-6);
+  padding: var(--space-5) var(--space-6);
 }
 
 .tarjeta--destacada {
   background: var(--bg-tint);
   border-color: var(--border-tint);
-  box-shadow: none;
 }
 
 .tarjeta--destacada .tarjeta__titulo {
@@ -57,7 +49,6 @@ const props = defineProps({
 .tarjeta--oscura {
   background: var(--seva-forest-900);
   border-color: transparent;
-  box-shadow: none;
   color: #d3e9df;
 }
 
@@ -78,8 +69,9 @@ const props = defineProps({
 }
 
 .tarjeta__titulo {
-  font-size: var(--text-h3);
-  line-height: var(--lh-h3);
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .tarjeta__etiqueta {
