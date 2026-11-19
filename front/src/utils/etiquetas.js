@@ -68,5 +68,5 @@ export const ESTADOS = {
 
 export const ROLES = {
   admin: 'Administrador',
-  aduanero: 'Aduanero',
+  aduanero: 'Agente de aduana',
 }

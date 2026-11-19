@@ -10,12 +10,33 @@ import UsuariosView from '@/views/UsuariosView.vue'
 
 // meta.publica: no requiere sesión · meta.soloInvitado: redirige a inicio si ya hay sesión
 // meta.sinLayout: sin barra lateral · meta.roles: roles que pueden entrar
+// meta.titulo y meta.padre: migas de pan · meta.ancho 'amplio': contenido a 1160 px
 export const routes = [
-  { path: '/', name: 'inicio', component: InicioView },
-  { path: '/analisis/nuevo', name: 'nuevo-analisis', component: NuevoAnalisisView },
-  { path: '/analisis/:id(\\d+)', name: 'analisis', component: AnalisisView },
-  { path: '/historial', name: 'historial', component: HistorialView },
-  { path: '/usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: ['admin'] } },
+  { path: '/', name: 'inicio', component: InicioView, meta: { titulo: 'Inicio' } },
+  {
+    path: '/analisis/nuevo',
+    name: 'nuevo-analisis',
+    component: NuevoAnalisisView,
+    meta: { titulo: 'Nueva valoración' },
+  },
+  {
+    path: '/analisis/:id(\\d+)',
+    name: 'analisis',
+    component: AnalisisView,
+    meta: { padre: 'historial', ancho: 'amplio' },
+  },
+  {
+    path: '/historial',
+    name: 'historial',
+    component: HistorialView,
+    meta: { titulo: 'Historial', ancho: 'amplio' },
+  },
+  {
+    path: '/usuarios',
+    name: 'usuarios',
+    component: UsuariosView,
+    meta: { roles: ['admin'], titulo: 'Usuarios', ancho: 'amplio' },
+  },
   {
     path: '/login',
     name: 'login',

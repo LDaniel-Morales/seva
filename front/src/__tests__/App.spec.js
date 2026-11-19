@@ -15,7 +15,10 @@ async function montarEn(ruta) {
   router.beforeEach(guardaDeSesion)
   router.push(ruta)
   await router.isReady()
-  return { wrapper: mount(App, { global: { plugins: [router] } }), router }
+  return {
+    wrapper: mount(App, { attachTo: document.body, global: { plugins: [router] } }),
+    router,
+  }
 }
 
 function iniciarSesion() {
@@ -44,28 +47,59 @@ describe('App', () => {
 
     const { wrapper } = await montarEn('/')
 
-    expect(wrapper.find('.sidebar').exists()).toBe(true)
+    expect(wrapper.find('.lateral').exists()).toBe(true)
+    expect(wrapper.find('.encabezado').text()).toContain('Sistema Experto de Valoración Aduanera')
     expect(wrapper.find('.cuenta').text()).toContain('Ana Pérez')
+    expect(wrapper.find('.cuenta__rol').text()).toBe('Agente de aduana')
     expect(wrapper.text()).toContain('Hola, Ana Pérez')
+    wrapper.unmount()
   })
 
   it('muestra el login sin layout cuando no hay sesión', async () => {
     const { wrapper, router } = await montarEn('/')
 
     expect(router.currentRoute.value.name).toBe('login')
-    expect(wrapper.find('.sidebar').exists()).toBe(false)
+    expect(wrapper.find('.lateral').exists()).toBe(false)
     expect(wrapper.find('form').exists()).toBe(true)
+    wrapper.unmount()
   })
 
-  it('cierra la sesión desde la barra lateral', async () => {
+  it('cierra la sesión desde la barra lateral después de confirmar', async () => {
     const sesion = iniciarSesion()
     const { wrapper, router } = await montarEn('/')
 
-    await wrapper.find('.cuenta__salir').trigger('click')
+    await wrapper.find('.lateral__salir').trigger('click')
+    const dialogo = document.body.querySelector('[role="alertdialog"]')
+    expect(dialogo.textContent).toContain('¿Desea cerrar sesión?')
+    expect(sesion.autenticado).toBe(true)
+
+    dialogo.querySelector('.boton--primario').click()
     await flushPromises()
 
     expect(sesion.autenticado).toBe(false)
     expect(router.currentRoute.value.name).toBe('login')
+    wrapper.unmount()
+  })
+
+  it('no cierra la sesión si se cancela la confirmación', async () => {
+    const sesion = iniciarSesion()
+    const { wrapper } = await montarEn('/')
+
+    await wrapper.find('.lateral__salir').trigger('click')
+    document.body.querySelector('[role="alertdialog"] .boton--fantasma').click()
+    await flushPromises()
+
+    expect(sesion.autenticado).toBe(true)
+    expect(document.body.querySelector('[role="alertdialog"]')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('muestra las migas de pan de la ruta', async () => {
+    iniciarSesion()
+    const { wrapper } = await montarEn('/historial')
+
+    expect(wrapper.find('.migas').text()).toBe('Historial')
+    wrapper.unmount()
   })
 
   it('muestra el enlace de usuarios solo al admin', async () => {
@@ -76,5 +110,6 @@ describe('App', () => {
     sesion.usuario = { nombre: 'Admin', rol: 'admin' }
     await flushPromises()
     expect(wrapper.find('nav').text()).toContain('Usuarios')
+    wrapper.unmount()
   })
 })

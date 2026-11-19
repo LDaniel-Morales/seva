@@ -9,6 +9,7 @@ import AyudaIncoterm from '@/components/analisis/AyudaIncoterm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
 import PreguntasForm from '@/components/analisis/PreguntasForm.vue'
 import ResultadoAnalisis from '@/components/analisis/ResultadoAnalisis.vue'
+import { useMigasStore } from '@/stores/migas'
 import { CAPAS } from '@/utils/etiquetas'
 
 const TITULOS = {
@@ -19,6 +20,7 @@ const TITULOS = {
 }
 
 const route = useRoute()
+const migas = useMigasStore()
 const analisis = ref(null)
 const cargando = ref(true)
 const enviando = ref(false)
@@ -43,6 +45,7 @@ async function cargar(id) {
   error.value = ''
   try {
     analisis.value = await obtenerAnalisis(id)
+    migas.fijar(`Análisis ${analisis.value.id}`)
   } catch (e) {
     error.value = e.message
   } finally {
