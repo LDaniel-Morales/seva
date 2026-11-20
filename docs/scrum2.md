@@ -465,19 +465,19 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E11-T61 · Construir Mis valoraciones
 `(3 pts)` · Persona A · S7 · Must · Depende de E11-T59, E7-T41 · Rama `feat/new-desing`
-- [ ] Tabla: folio, fecha, importador (RFC según P5), mercancía, método ("Pendiente" si no hay), valor en aduana, estado
-- [ ] Búsqueda por folio, RFC o mercancía; subtítulo "n valoraciones registradas"
-- [ ] Estado vacío "No hay valoraciones que coincidan con la búsqueda"
-- [ ] Botón "Nueva valoración"; clic en la fila abre el detalle
-- [ ] DoD cumplida
+- [x] Tabla: folio, fecha, importador (RFC según P5), mercancía, método ("Pendiente" si no hay), valor en aduana, estado
+- [x] Búsqueda por folio, RFC o mercancía (en la URL); subtítulo "n valoraciones registradas"
+- [x] Estado vacío "No hay valoraciones que coincidan con la búsqueda"
+- [x] Botón "Nueva valoración"; clic en la fila abre el detalle
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E11-T62 · Construir el Historial general
 `(3 pts)` · Persona A · S7 · Must · Depende de E11-T59, E7-T41 · Rama `feat/new-desing`
-- [ ] Filtros: buscar, agente, método (1–6 y Pendiente), estado (Concluida, Borrador), desde y hasta, "Limpiar"
-- [ ] Columna "Agente" y texto "Mostrando n de m valoraciones"
-- [ ] Estado vacío con "Limpiar filtros"
-- [ ] Filtros en la URL y paginación, como hoy
-- [ ] DoD cumplida
+- [x] Filtros: buscar, agente, método (1–6 y Pendiente), estado (Concluida, Borrador), desde y hasta, "Limpiar"
+- [x] Columna "Agente" y texto "Mostrando n de m valoraciones"
+- [x] Estado vacío con "Limpiar filtros"
+- [x] Filtros en la URL y paginación, como hoy; se aplican al cambiar, sin botón "Filtrar". Comparte tabla y lógica con Mis valoraciones (un solo commit para E11-T61 y E11-T62)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E11-T63 · Rediseñar el detalle de la valoración
 `(5 pts)` · Persona B · S8 · Must · Depende de E10-T57, E11-T60 · Rama `feat/new-desing`

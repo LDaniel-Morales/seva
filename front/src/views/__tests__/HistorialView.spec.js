@@ -55,75 +55,127 @@ describe('HistorialView', () => {
     apiUsuarios.listarUsuarios.mockResolvedValue([{ id: 3, nombre: 'Luis' }])
   })
 
-  it('lista los análisis con su estado, factura y valor', async () => {
-    apiAnalisis.listarAnalisis.mockResolvedValue(pagina([fila(2, 'completo'), fila(1, 'borrador')]))
+  const boton = (wrapper, texto) => wrapper.findAll('button').find((b) => b.text() === texto)
 
-    const { wrapper } = await montar()
+  describe('Mis valoraciones (agente)', () => {
+    it('lista folio, fecha, importador, mercancía, método, valor y estado', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(
+        pagina([
+          fila(2, 'completo', {
+            folio: 'SEVA-2026-0002',
+            rfc_importador: 'IME140822KQ7',
+            descripcion_mercancia: 'Equipo neumático',
+          }),
+          fila(1, 'borrador'),
+        ]),
+      )
+      const { wrapper, router } = await montar()
 
-    const filas = wrapper.findAll('tbody tr')
-    expect(filas).toHaveLength(2)
-    expect(filas[0].text()).toContain('Concluida')
-    expect(filas[0].text()).toContain('4,821.00 EUR · EXW')
-    expect(filas[0].text()).toContain('127,491.00')
-    expect(filas[0].find('a').text()).toBe('Ver')
-    expect(filas[1].find('a').text()).toBe('Continuar')
-    expect(filas[1].find('a').attributes('href')).toBe('/analisis/1')
-    expect(wrapper.text()).not.toContain('Usuario')
+      expect(wrapper.find('h1').text()).toBe('Mis valoraciones')
+      expect(wrapper.text()).toContain('2 valoraciones registradas')
+      const filas = wrapper.findAll('tbody tr')
+      expect(filas[0].text()).toContain('SEVA-2026-0002')
+      expect(filas[0].text()).toContain('29/10/2026')
+      expect(filas[0].text()).toContain('IME140822KQ7')
+      expect(filas[0].text()).toContain('Equipo neumático')
+      expect(filas[0].text()).toContain('Método 1')
+      expect(filas[0].text()).toContain('127,491.00')
+      expect(filas[0].text()).toContain('Concluida')
+      expect(filas[1].text()).toContain('Pendiente')
+      expect(filas[1].text()).toContain('Borrador')
+      expect(wrapper.find('thead').text()).not.toContain('Agente')
+
+      await filas[1].trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/analisis/1')
+    })
+
+    it('busca por folio, RFC o mercancía y lo guarda en la URL', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
+      const { wrapper, router } = await montar()
+
+      const buscar = wrapper.find('input[type="search"]')
+      await buscar.setValue('IME14')
+      await buscar.trigger('change')
+      await flushPromises()
+
+      expect(router.currentRoute.value.query).toEqual({ q: 'IME14' })
+      expect(apiAnalisis.listarAnalisis).toHaveBeenLastCalledWith(
+        expect.objectContaining({ q: 'IME14', pagina: 1, tamano: 20 }),
+      )
+      expect(wrapper.text()).toContain('No hay valoraciones que coincidan con la búsqueda')
+    })
+
+    it('ofrece crear una valoración', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
+      const { wrapper } = await montar()
+      const nueva = wrapper.findAll('a').find((a) => a.text() === 'Nueva valoración')
+      expect(nueva.attributes('href')).toBe('/analisis/nuevo')
+    })
+
+    it('pagina el resultado', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(pagina([fila(1, 'completo')], { total: 45 }))
+      const { wrapper, router } = await montar()
+
+      expect(wrapper.text()).toContain('Página 1 de 3')
+      await boton(wrapper, 'Siguiente').trigger('click')
+      await flushPromises()
+
+      expect(router.currentRoute.value.query.pagina).toBe('2')
+    })
   })
 
-  it('aplica los filtros de la URL al consultar', async () => {
-    apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
+  describe('Historial general (admin)', () => {
+    it('muestra la columna del agente y cuántas valoraciones hay', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(pagina([fila(1, 'completo')], { total: 30 }))
+      const { wrapper } = await montar('/historial', 'admin')
 
-    await montar('/historial?estado=borrador&metodo=4&pagina=2')
+      expect(wrapper.find('h1').text()).toBe('Historial general')
+      expect(wrapper.find('thead').text()).toContain('Agente')
+      expect(wrapper.find('tbody tr').text()).toContain('Ana')
+      expect(wrapper.text()).toContain('Mostrando 1 de 30 valoraciones')
+      expect(campo(wrapper, 'Agente').text()).toContain('Luis')
+    })
 
-    expect(apiAnalisis.listarAnalisis).toHaveBeenCalledWith(
-      expect.objectContaining({ estado: 'borrador', metodo: '4', pagina: '2', tamano: 20 }),
-    )
-  })
+    it('aplica los filtros de la URL al consultar', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
 
-  it('al filtrar actualiza la URL y vuelve a consultar', async () => {
-    apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
-    const { wrapper, router } = await montar()
+      await montar('/historial?estado=borrador&metodo=pendiente&usuario_id=3&pagina=2', 'admin')
 
-    await campo(wrapper, 'Estado').setValue('completo')
-    await wrapper.find('form').trigger('submit')
-    await flushPromises()
+      expect(apiAnalisis.listarAnalisis).toHaveBeenCalledWith(
+        expect.objectContaining({
+          estado: 'borrador',
+          metodo: 'pendiente',
+          usuario_id: '3',
+          pagina: '2',
+          tamano: 20,
+        }),
+      )
+    })
 
-    expect(router.currentRoute.value.query).toEqual({ estado: 'completo' })
-    expect(apiAnalisis.listarAnalisis).toHaveBeenLastCalledWith(
-      expect.objectContaining({ estado: 'completo' }),
-    )
-  })
+    it('al cambiar un filtro actualiza la URL y vuelve a consultar', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
+      const { wrapper, router } = await montar('/historial', 'admin')
 
-  it('pagina el resultado', async () => {
-    apiAnalisis.listarAnalisis.mockResolvedValue(pagina([fila(1, 'completo')], { total: 45 }))
-    const { wrapper, router } = await montar()
+      const estado = campo(wrapper, 'Estado')
+      await estado.setValue('completo')
+      await estado.trigger('change')
+      await flushPromises()
 
-    expect(wrapper.text()).toContain('Página 1 de 3')
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'Siguiente')
-      .trigger('click')
-    await flushPromises()
+      expect(router.currentRoute.value.query).toEqual({ estado: 'completo' })
+      expect(apiAnalisis.listarAnalisis).toHaveBeenLastCalledWith(
+        expect.objectContaining({ estado: 'completo' }),
+      )
+    })
 
-    expect(router.currentRoute.value.query.pagina).toBe('2')
-  })
+    it('sin resultados ofrece limpiar los filtros', async () => {
+      apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
+      const { wrapper, router } = await montar('/historial?metodo=6', 'admin')
 
-  it('el admin ve la columna y el filtro de usuario', async () => {
-    apiAnalisis.listarAnalisis.mockResolvedValue(pagina([fila(1, 'completo')]))
-
-    const { wrapper } = await montar('/historial', 'admin')
-
-    expect(apiUsuarios.listarUsuarios).toHaveBeenCalled()
-    expect(campo(wrapper, 'Usuario').text()).toContain('Luis')
-    expect(wrapper.find('thead').text()).toContain('Usuario')
-  })
-
-  it('avisa cuando no hay resultados', async () => {
-    apiAnalisis.listarAnalisis.mockResolvedValue(pagina([]))
-
-    const { wrapper } = await montar()
-
-    expect(wrapper.text()).toContain('No hay valoraciones con estos filtros.')
+      expect(wrapper.text()).toContain('No hay valoraciones con estos filtros')
+      await boton(wrapper, 'Limpiar filtros').trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.query).toEqual({})
+    })
   })
 })
