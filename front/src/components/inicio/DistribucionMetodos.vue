@@ -119,5 +119,4 @@ tr:hover .distribucion__barra {
 .vacio {
   color: var(--fg-2);
 }
-
 </style>

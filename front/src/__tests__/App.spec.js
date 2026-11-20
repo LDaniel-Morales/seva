@@ -108,6 +108,8 @@ describe('App', () => {
       'Cerrar sesión',
     ])
     expect(wrapper.find('.lateral__seccion').text()).toBe('Consulta')
+    expect(wrapper.find('a.saltar').attributes('href')).toBe('#contenido')
+    expect(wrapper.find('main#contenido').exists()).toBe(true)
 
     sesion.usuario = { nombre: 'Admin', rol: 'admin' }
     await flushPromises()

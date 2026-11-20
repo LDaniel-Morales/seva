@@ -564,9 +564,9 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E14-T71 · Revisar accesibilidad y contraste
 `(2 pts)` · Persona B · S8 · Must · Rama `feat/new-desing`
-- [ ] Contraste AA en texto, píldoras y alertas (`#047857` para texto pequeño)
-- [ ] Todo el asistente se usa con teclado; diálogos y paneles atrapan y devuelven el foco
-- [ ] DoD cumplida
+- [x] Contraste AA en texto, píldoras y alertas (`#047857` para texto pequeño). Medido: texto secundario 7.2:1, `--fg-3` 4.5:1 o más, esmeralda 700 5.2:1 o más, píldoras y avisos 7:1 o más; `#059669` solo en bordes (3.8:1) y `#94a3b8` solo en controles desactivados
+- [x] Todo el asistente se usa con teclado; diálogos y paneles atrapan y devuelven el foco. Ajustes: el foco pasa a la pregunta nueva al contestar, el folio de las tablas es un enlace (la fila deja de ser una parada de tabulación sin nombre), anillo de foco en el número de página del visor y enlace "Saltar al contenido"
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E14-T72 · Actualizar la documentación del proyecto
 `(2 pts)` · Persona B · S8 · Must · Rama `feat/new-desing`

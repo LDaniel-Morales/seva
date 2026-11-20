@@ -519,6 +519,7 @@ onBeforeUnmount(() => {
 
 .barra__numero:focus {
   border-color: var(--seva-emerald-600);
+  box-shadow: var(--focus-ring);
 }
 
 .barra__articulo {

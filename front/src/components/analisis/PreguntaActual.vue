@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
@@ -22,6 +22,17 @@ const props = defineProps({
 const emit = defineEmits(['responder', 'anterior'])
 
 const seleccion = ref([])
+const titulo = ref(null)
+
+// Al contestar, el botón usado desaparece: el foco pasa a la pregunta nueva para que el
+// teclado y los lectores de pantalla sigan en el asistente (no en la primera vez que se muestra).
+watch(
+  () => props.pregunta.hecho,
+  async () => {
+    await nextTick()
+    titulo.value?.focus()
+  },
+)
 const explicando = ref(false)
 const cita = computed(() => props.pregunta.ayuda?.articulo ?? citaCorta(props.pregunta.fundamento))
 const texto = ref('')
@@ -44,7 +55,7 @@ function responderTexto() {
 <template>
   <div class="pregunta">
     <p v-if="ruta" class="pregunta__ruta">{{ ruta }}</p>
-    <h2 class="pregunta__texto">{{ pregunta.texto }}</h2>
+    <h2 ref="titulo" class="pregunta__texto" tabindex="-1">{{ pregunta.texto }}</h2>
     <div class="pregunta__apoyo">
       <span class="mono pregunta__cita">{{ cita }}</span>
       <p v-if="pregunta.ayuda" class="pregunta__ayuda">{{ pregunta.ayuda.simple }}</p>
@@ -156,6 +167,10 @@ function responderTexto() {
 .pregunta__ruta {
   color: var(--fg-2);
   font: var(--weight-medium) 13px var(--font-body);
+}
+
+.pregunta__texto:focus {
+  box-shadow: none;
 }
 
 .pregunta__texto {

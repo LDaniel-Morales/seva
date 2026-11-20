@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import BasePill from '@/components/BasePill.vue'
 import { ESTADOS } from '@/utils/etiquetas'
@@ -18,13 +19,6 @@ const emit = defineEmits(['abrir', 'pagina'])
 const totalPaginas = computed(() =>
   Math.max(1, Math.ceil(props.pagina.total / props.pagina.tamano)),
 )
-
-function teclear(evento, fila) {
-  if (evento.key === 'Enter' || evento.key === ' ') {
-    evento.preventDefault()
-    emit('abrir', fila)
-  }
-}
 </script>
 
 <template>
@@ -44,14 +38,13 @@ function teclear(evento, fila) {
           </tr>
         </thead>
         <tbody v-if="pagina.elementos.length">
-          <tr
-            v-for="fila in pagina.elementos"
-            :key="fila.id"
-            tabindex="0"
-            @click="emit('abrir', fila)"
-            @keydown="teclear($event, fila)"
-          >
-            <td class="mono folio">{{ fila.folio ?? `#${fila.id}` }}</td>
+          <tr v-for="fila in pagina.elementos" :key="fila.id" @click="emit('abrir', fila)">
+            <td class="mono folio">
+              <!-- Con teclado se entra por el folio; con el ratón, por toda la fila. -->
+              <RouterLink :to="{ name: 'analisis', params: { id: fila.id } }" @click.stop>
+                {{ fila.folio ?? `#${fila.id}` }}
+              </RouterLink>
+            </td>
             <td class="mono suave">{{ formatearFechaCorta(fila.creado_en) }}</td>
             <td v-if="conAgente">{{ fila.usuario_nombre }}</td>
             <td class="mono">{{ fila.rfc_importador ?? '—' }}</td>
@@ -144,9 +137,13 @@ tbody tr:hover {
   background: var(--bg-tint);
 }
 
-tbody tr:focus-visible {
-  outline: 2px solid var(--seva-emerald-600);
-  outline-offset: -2px;
+.folio a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.folio a:hover {
+  text-decoration: underline;
 }
 
 .folio {

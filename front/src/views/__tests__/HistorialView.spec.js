@@ -85,6 +85,10 @@ describe('HistorialView', () => {
       expect(filas[1].text()).toContain('Borrador')
       expect(wrapper.find('thead').text()).not.toContain('Agente')
 
+      // Con teclado se entra por el folio, que es un enlace al detalle.
+      expect(filas[0].find('a').attributes('href')).toBe('/analisis/2')
+      expect(filas[0].attributes('tabindex')).toBeUndefined()
+
       await filas[1].trigger('click')
       await flushPromises()
       expect(router.currentRoute.value.path).toBe('/analisis/1')

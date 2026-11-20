@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
@@ -71,5 +72,14 @@ describe('PreguntaActual', () => {
   it('sin ayuda no muestra el botón', async () => {
     await montar({ pregunta: { ...pregunta, ayuda: undefined } })
     expect(boton('¿Qué significa esto?')).toBeUndefined()
+  })
+
+  it('al cambiar de pregunta lleva el foco a la nueva', async () => {
+    await montar()
+    await wrapper.setProps({
+      pregunta: { ...pregunta, hecho: 'condicion_existe', texto: '¿Hay condiciones?' },
+    })
+    await nextTick()
+    expect(document.activeElement).toBe(wrapper.find('.pregunta__texto').element)
   })
 })
