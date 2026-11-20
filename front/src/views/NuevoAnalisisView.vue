@@ -23,7 +23,7 @@ async function crear({ borrador, ...datos }) {
       avisos.mostrar(`Borrador ${analisis.folio} guardado`)
       await router.push({ name: 'historial' })
     } else {
-      await router.push({ name: 'analisis', params: { id: analisis.id } })
+      await router.push({ name: 'continuar-analisis', params: { id: analisis.id } })
     }
   } catch (e) {
     error.value = e.message

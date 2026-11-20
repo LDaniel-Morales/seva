@@ -1,13 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { concluirAnalisis, obtenerAnalisis, responderAnalisis } from '@/api/analisis'
 import { obtenerPreguntas } from '@/api/conocimiento'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseDialog from '@/components/BaseDialog.vue'
 import BaseAlert from '@/components/BaseAlert.vue'
-import BasePill from '@/components/BasePill.vue'
 import CalculoForm from '@/components/analisis/CalculoForm.vue'
 import AyudaIncoterm from '@/components/analisis/AyudaIncoterm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
@@ -32,9 +31,8 @@ const enviando = ref(false)
 const error = ref('')
 
 const resultado = computed(() => analisis.value?.resultado)
-// El motor ya no tiene preguntas (hay resultado) · el usuario la guardó (es inmutable).
+// El motor ya no tiene preguntas: hay resultado (la valoración puede seguir en borrador).
 const completo = computed(() => resultado.value?.estado === 'completo')
-const concluido = computed(() => analisis.value?.estado === 'completo')
 const preguntas = computed(() => resultado.value?.preguntas_pendientes ?? [])
 const capa = computed(() => preguntas.value[0]?.capa ?? 'C1')
 const descarteMetodo1 = computed(() =>
@@ -85,7 +83,6 @@ const filasRevision = computed(() =>
 )
 const enRevision = computed(
   () =>
-    !concluido.value &&
     !editando.value &&
     !revisado.value &&
     (enCalculo.value || completo.value) &&
@@ -105,7 +102,13 @@ async function cargar(id) {
   editando.value = null
   error.value = ''
   try {
-    analisis.value = await obtenerAnalisis(id)
+    const leido = await obtenerAnalisis(id)
+    // Una valoración concluida ya no se contesta: se ve en su detalle.
+    if (leido.estado === 'completo') {
+      await router.replace({ name: 'analisis', params: { id } })
+      return
+    }
+    analisis.value = leido
   } catch (e) {
     error.value = e.message
   } finally {
@@ -155,9 +158,10 @@ async function guardar() {
   error.value = ''
   guardando.value = true
   try {
-    analisis.value = await concluirAnalisis(analisis.value.id)
+    const guardado = await concluirAnalisis(analisis.value.id)
     confirmandoGuardar.value = false
-    avisos.mostrar(`Valoración ${analisis.value.folio ?? analisis.value.id} guardada`)
+    avisos.mostrar(`Valoración ${guardado.folio ?? guardado.id} guardada`)
+    await router.push({ name: 'analisis', params: { id: guardado.id } })
   } catch (e) {
     confirmandoGuardar.value = false
     error.value = e.message
@@ -174,34 +178,24 @@ watch(() => route.params.id, cargar, { immediate: true })
     <p v-if="cargando" class="vista__estado">Cargando…</p>
 
     <template v-else-if="analisis">
-      <template v-if="concluido">
-        <nav class="volver" aria-label="Ruta">
-          <RouterLink :to="{ name: 'historial' }">Historial</RouterLink>
-          <span aria-hidden="true">/</span>
-          <span class="mono" aria-current="page">{{ folio }}</span>
-          <BasePill variante="exito">Concluida</BasePill>
-        </nav>
-      </template>
-      <template v-else>
-        <div class="pagina__encabezado">
-          <div class="pagina__titulo">
-            <h1>Nueva valoración</h1>
-            <p class="pagina__contexto">
-              Folio <span class="mono vista__folio">{{ folio }}</span>
-            </p>
-          </div>
-          <BaseButton v-if="!completo" variante="fantasma" tamano="sm" @click="guardarBorrador">
-            Guardar borrador
-          </BaseButton>
+      <div class="pagina__encabezado">
+        <div class="pagina__titulo">
+          <h1>Nueva valoración</h1>
+          <p class="pagina__contexto">
+            Folio <span class="mono vista__folio">{{ folio }}</span>
+          </p>
         </div>
-        <PasosAnalisis :actual="pasoActual" />
-      </template>
+        <BaseButton v-if="!completo" variante="fantasma" tamano="sm" @click="guardarBorrador">
+          Guardar borrador
+        </BaseButton>
+      </div>
+      <PasosAnalisis :actual="pasoActual" />
 
       <BaseAlert v-if="error" tono="error" :titulo="error" class="vista__error" />
 
       <template v-if="completo && !enRevision">
         <ResultadoAnalisis :resultado="resultado" :entrada="analisis.entrada" />
-        <div v-if="!concluido" class="vista__acciones">
+        <div class="vista__acciones">
           <BaseButton v-if="filasRevision.length" variante="secundario" @click="revisado = false">
             Revisar respuestas
           </BaseButton>
@@ -280,28 +274,6 @@ watch(() => route.params.id, cargar, { immediate: true })
 
 .vista__error {
   margin-bottom: var(--space-6);
-}
-
-.volver {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  margin-bottom: 28px;
-  color: var(--fg-3);
-  font-size: 14px;
-}
-
-.volver a {
-  color: var(--fg-2);
-  text-decoration: none;
-}
-
-.volver a:hover {
-  color: var(--seva-emerald-700);
-}
-
-.volver .mono {
-  color: var(--fg-1);
 }
 
 .vista__acciones {

@@ -481,13 +481,14 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E11-T63 · Rediseñar el detalle de la valoración
 `(5 pts)` · Persona B · S8 · Must · Depende de E10-T57, E11-T60 · Rama `feat/new-desing`
-- [ ] Encabezado: folio, píldora de estado, "Solo lectura" cuando no es el dueño, método, mercancía y valor
-- [ ] "Continuar valoración" en borradores propios
-- [ ] Pestaña Resumen: datos de la operación, explicación y notas del caso
-- [ ] Pestaña Respuestas: filtro, pregunta, respuesta y artículo, con la que descarta en rojo
-- [ ] Pestaña Cálculo: tabla de conceptos o "Sin cálculo" con su motivo
-- [ ] Pestaña Bitácora (solo admin): cuándo, quién, qué y cómo
-- [ ] DoD cumplida
+- [x] Encabezado: folio, píldora de estado, "Solo lectura" cuando no es el dueño, método, mercancía y valor
+- [x] "Continuar valoración" en borradores propios
+- [x] Pestaña Resumen: datos de la operación, explicación y notas del caso
+- [x] Pestaña Respuestas: filtro, pregunta, respuesta y artículo, con la que descarta en rojo
+- [x] Pestaña Cálculo: tabla de conceptos o "Sin cálculo" con su motivo
+- [x] Pestaña Bitácora (solo admin): cuándo, quién, qué y cómo
+- [x] El detalle vive en `/analisis/{id}` y el asistente pasa a `/analisis/{id}/continuar`; una valoración concluida que se abra en el asistente regresa a su detalle, y al guardarla se abre el detalle. El desglose del cálculo y la lista de respuestas se comparten con el asistente
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 

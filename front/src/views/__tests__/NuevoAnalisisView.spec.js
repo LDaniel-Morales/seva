@@ -62,7 +62,7 @@ describe('NuevoAnalisisView', () => {
       },
       respuestas: {},
     })
-    expect(router.currentRoute.value.fullPath).toBe('/analisis/12')
+    expect(router.currentRoute.value.fullPath).toBe('/analisis/12/continuar')
   })
 
   it('guarda un borrador y regresa a las valoraciones con un aviso', async () => {

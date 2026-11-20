@@ -48,7 +48,7 @@ function analisis({ estado = 'borrador', preguntas = [], respuestas = {}, ...res
 
 async function montar() {
   const router = createRouter({ history: createMemoryHistory(), routes })
-  router.push('/analisis/7')
+  router.push('/analisis/7/continuar')
   await router.isReady()
   const wrapper = mount(AnalisisView, { attachTo: document.body, global: { plugins: [router] } })
   await flushPromises()
@@ -242,18 +242,17 @@ describe('AnalisisView', () => {
     await flushPromises()
 
     expect(api.concluirAnalisis).toHaveBeenCalledWith(7)
-    expect(wrapper.text()).toContain('Concluida')
-    expect(wrapper.findAll('button').some((b) => b.text() === 'Guardar valoración')).toBe(false)
+    // Ya concluida, se abre su detalle.
+    expect(wrapper.vm.$router.currentRoute.value.path).toBe('/analisis/7')
     wrapper.unmount()
   })
 
-  it('una valoración concluida no ofrece guardarla de nuevo', async () => {
+  it('una valoración concluida no se contesta: abre su detalle', async () => {
     api.obtenerAnalisis.mockResolvedValue(analisis({ estado: 'completo', metodo_sugerido: 1 }))
 
     const wrapper = await montar()
 
-    expect(wrapper.find('.volver').text()).toContain('SEVA-2026-0007')
-    expect(wrapper.find('.volver').text()).toContain('Concluida')
+    expect(wrapper.vm.$router.currentRoute.value.path).toBe('/analisis/7')
     expect(wrapper.findAll('button').some((b) => b.text() === 'Guardar valoración')).toBe(false)
   })
 

@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useSesionStore } from '@/stores/sesion'
 import { inicioPara } from '@/utils/navegacion'
 import AnalisisView from '@/views/AnalisisView.vue'
+import DetalleAnalisisView from '@/views/DetalleAnalisisView.vue'
 import HistorialView from '@/views/HistorialView.vue'
 import InicioView from '@/views/InicioView.vue'
 import LoginView from '@/views/LoginView.vue'
@@ -15,7 +16,13 @@ import UsuariosView from '@/views/UsuariosView.vue'
 export const routes = [
   { path: '/', name: 'inicio', component: InicioView },
   { path: '/analisis/nuevo', name: 'nuevo-analisis', component: NuevoAnalisisView },
-  { path: '/analisis/:id(\\d+)', name: 'analisis', component: AnalisisView },
+  { path: '/analisis/:id(\\d+)', name: 'analisis', component: DetalleAnalisisView },
+  // Asistente de un borrador: continúa donde se quedó. Una concluida regresa al detalle.
+  {
+    path: '/analisis/:id(\\d+)/continuar',
+    name: 'continuar-analisis',
+    component: AnalisisView,
+  },
   { path: '/historial', name: 'historial', component: HistorialView },
   { path: '/usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: ['admin'] } },
   {
