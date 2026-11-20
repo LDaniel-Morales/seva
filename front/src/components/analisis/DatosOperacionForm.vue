@@ -9,11 +9,15 @@ import BaseSelect from '@/components/BaseSelect.vue'
 import { INCOTERMS } from '@/utils/etiquetas'
 import { resumenIncoterm } from '@/utils/incoterms'
 import { esPositivo, normalizarMonto } from '@/utils/montos'
+import { aFila, prepararPartidas } from '@/utils/partidas'
+import PartidasForm from './PartidasForm.vue'
 
 // Paso 1 del asistente (contrato 1.1): datos de la operación, hechos de la factura y el tipo
 // de cambio, que captura el usuario (SP-04) y viaja como respuesta.
-defineProps({
+const props = defineProps({
   enviando: { type: Boolean, default: false },
+  // Datos que ya traía la valoración (p. ej. de FacturIA): { operacion, factura }.
+  inicial: { type: Object, default: null },
 })
 const emit = defineEmits(['enviar'])
 
@@ -25,20 +29,24 @@ const SI_NO = [
   { valor: false, texto: 'No' },
 ]
 
+const operacionInicial = props.inicial?.operacion ?? {}
+const facturaInicial = props.inicial?.factura ?? {}
 const datos = reactive({
-  rfc: '',
-  fraccion: '',
-  mercancia: '',
-  precio: '',
-  moneda: 'USD',
-  incoterm: '',
-  fecha_entrada: '',
+  rfc: operacionInicial.rfc_importador ?? '',
+  fraccion: operacionInicial.fraccion_arancelaria ?? '',
+  mercancia: operacionInicial.descripcion_mercancia ?? '',
+  precio: facturaInicial.precio_total ?? '',
+  moneda: facturaInicial.moneda ?? 'USD',
+  incoterm: facturaInicial.incoterm ?? '',
+  fecha_entrada: operacionInicial.fecha_entrada ?? '',
   tipo_cambio: '',
-  fecha_factura: '',
-  embalaje: '0',
-  origen_preferencial: null,
+  fecha_factura: facturaInicial.fecha_factura ?? '',
+  embalaje: facturaInicial.embalaje_en_factura ?? '0',
+  origen_preferencial: facturaInicial.origen_preferencial_declarado ?? null,
 })
+const filasPartidas = ref((facturaInicial.partidas ?? []).map(aFila))
 const errores = ref({})
+const erroresPartidas = ref({})
 
 const requiereTipoCambio = computed(() => datos.moneda !== 'MXN')
 const ayudaIncoterm = computed(() => resumenIncoterm(datos.incoterm))
@@ -64,7 +72,9 @@ function validar() {
     e.origen_preferencial = 'Indique si la factura declara origen preferencial.'
   }
   errores.value = e
-  return Object.keys(e).length === 0
+  const { errores: deLasPartidas } = prepararPartidas(filasPartidas.value)
+  erroresPartidas.value = deLasPartidas
+  return Object.keys(e).length === 0 && Object.keys(deLasPartidas).length === 0
 }
 
 function enviar(borrador) {
@@ -83,6 +93,8 @@ function enviar(borrador) {
     origen_preferencial_declarado: datos.origen_preferencial,
   }
   if (datos.fecha_factura) factura.fecha_factura = datos.fecha_factura
+  const { partidas } = prepararPartidas(filasPartidas.value)
+  if (partidas.length) factura.partidas = partidas
   const respuestas = requiereTipoCambio.value
     ? { tipo_cambio: normalizarMonto(datos.tipo_cambio) }
     : {}
@@ -155,6 +167,13 @@ function enviar(borrador) {
         :opciones="SI_NO"
         en-linea
         :error="errores.origen_preferencial"
+      />
+      <PartidasForm
+        v-model="filasPartidas"
+        class="operacion__ancha"
+        :moneda="datos.moneda"
+        :precio-total="normalizarMonto(datos.precio)"
+        :errores="erroresPartidas"
       />
     </div>
     <div class="operacion__acciones">

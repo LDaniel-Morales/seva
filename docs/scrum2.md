@@ -398,11 +398,11 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 #### E9-T74 · Capturar las partidas a mano
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T48 · Rama `feat/sprint-7`
 Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de FacturIA, que puede no terminarse o extraer mal los datos.
-- [ ] Tabla de partidas en el paso 1 con los campos del contrato: descripción, cantidad, precio unitario, importe y origen; agregar, editar y quitar
-- [ ] Importe sugerido (cantidad × precio unitario) y suma calculados con texto decimal; aviso si la suma no coincide con el precio pagado (no bloquea)
-- [ ] Las partidas que lleguen en la entrada (FacturIA) se muestran en la misma tabla y se pueden corregir
-- [ ] Se envían en `factura.partidas` del contrato 1.1, sin cambiar el esquema
-- [ ] DoD cumplida
+- [x] Tabla de partidas en el paso 1 con los campos del contrato: descripción, cantidad, precio unitario, importe y origen; agregar, editar y quitar
+- [x] Importe sugerido (cantidad × precio unitario) y suma calculados con texto decimal; aviso si la suma no coincide con el precio pagado (no bloquea)
+- [x] Las partidas que lleguen en la entrada (FacturIA) se muestran en la misma tabla y se pueden corregir
+- [x] Se envían en `factura.partidas` del contrato 1.1, sin cambiar el esquema
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 

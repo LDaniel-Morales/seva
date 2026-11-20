@@ -546,10 +546,10 @@ onBeforeUnmount(() => {
 
 .ley__error {
   padding: 12px 16px;
-  border: 1px solid #ebc5c5;
+  border: 1px solid var(--seva-error-border);
   border-radius: var(--radius-sm);
-  background: #fbf1f1;
-  color: #8a2323;
+  background: var(--seva-error-bg);
+  color: var(--seva-error-fg);
   font-size: 14px;
 }
 
