@@ -9,3 +9,20 @@ export async function cargarPdf(url) {
   pdfjs.GlobalWorkerOptions.workerSrc = urlTrabajador
   return pdfjs.getDocument(url).promise
 }
+
+// Texto de cada página, sin acentos, para indexar artículos y buscar.
+export async function extraerTextos(documento) {
+  const textos = []
+  for (let i = 1; i <= documento.numPages; i++) {
+    const hoja = await documento.getPage(i)
+    const contenido = await hoja.getTextContent()
+    textos.push(
+      contenido.items
+        .map((item) => item.str)
+        .join(' ')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, ''),
+    )
+  }
+  return textos
+}

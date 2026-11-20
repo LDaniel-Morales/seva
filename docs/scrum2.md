@@ -525,10 +525,10 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E13-T67 · Buscar en la ley y abrir un artículo por enlace
 `(3 pts)` · Persona A · S7 · Must · Depende de E13-T66 · Rama `feat/new-desing`
-- [ ] Vista igual a "Marco legal" de `SEVA Prototipo v2.dc.html` (`v2:610-664`), por decisión del PO en el sprint 7: columna izquierda con "Buscar en la ley" y "Artículos clave", controles con íconos (anterior, siguiente, −, +, ajustar al ancho), "Descargar PDF" con ícono y etiqueta del artículo en curso. Es la única vista con íconos fuera de los menús
-- [ ] Índice de artículos detectado en el texto del PDF; lista de artículos clave 64, 65, 66, 67, 68, 71, 72, 73, 74, 77 y 78 con su página
-- [ ] Búsqueda sin acentos; "64" o "art. 64" salta al artículo; resultados con fragmento y página
-- [ ] Ruta `/marco-legal?art=64` usada por la explicación del resultado y por la ayuda
+- [x] Vista igual a "Marco legal" de `SEVA Prototipo v2.dc.html` (`v2:610-664`), por decisión del PO en el sprint 7: columna izquierda con "Buscar en la ley" y "Artículos clave", controles con íconos (anterior, siguiente, −, +, ajustar al ancho), "Descargar PDF" con ícono y etiqueta del artículo en curso. Es la única vista con íconos fuera de los menús
+- [x] Índice de artículos detectado en el texto del PDF; lista de artículos clave 64, 65, 66, 67, 68, 71, 72, 73, 74, 77 y 78 con su página
+- [x] Búsqueda sin acentos; "64" o "art. 64" salta al artículo; resultados con fragmento y página
+- [x] Ruta `/marco-legal?art=64`; si en la página empiezan varios artículos, se marca el que se pidió (la explicación y la ayuda la usan en E10-T57 y E9-T54)
 - [ ] DoD cumplida
 
 #### E13-T68 · Exponer el catálogo de preguntas para consulta
