@@ -1,0 +1,150 @@
+/*
+ * Tokens del sistema de diseño de SEVA.
+ * Los nombres siguen a "Sistema de diseño SEVA/tokens/" para poder comparar uno a uno.
+ */
+:root {
+  /* ── Marca: verdes ── */
+  --seva-forest-950: #022c22;
+  --seva-forest-900: #064e3b; /* verde bosque: marca */
+  --seva-forest-800: #065f46;
+  --seva-emerald-700: #047857; /* esmeralda para texto pequeño y píldoras sólidas (AA 5.5:1) */
+  --seva-emerald-600: #059669; /* esmeralda: íconos, rellenos, estados activos */
+  --seva-mint-400: #34d399; /* menta: acento solo sobre fondo oscuro */
+  --seva-mint-200: #a7f3d0; /* borde menta */
+  --seva-mint-100: #d1fae5;
+  --seva-mint-50: #ecfdf5; /* tinte menta */
+
+  /* ── Neutros ── */
+  --seva-navy-900: #0f172a; /* texto principal */
+  --seva-slate-600: #475569; /* texto secundario */
+  --seva-slate-500: #64748b; /* solo íconos y marcadores, no cuerpo */
+  --seva-slate-400: #94a3b8;
+  --seva-slate-300: #cbd5e1;
+  --seva-slate-200: #e2e8f0; /* bordes */
+  --seva-slate-100: #f1f5f9; /* píldora suave */
+  --seva-gray-50: #f8fafb; /* fondo general */
+  --seva-white: #ffffff;
+
+  /* ── Semánticos: fondo, borde, texto e ícono ── */
+  --seva-success-bg: #ecfdf5;
+  --seva-success-border: #a7f3d0;
+  --seva-success-fg: #065f46;
+  --seva-success-icon: #059669;
+  --seva-warning-bg: #fffbeb;
+  --seva-warning-border: #f3d98b;
+  --seva-warning-fg: #7c4a03;
+  --seva-warning-icon: #b7791f;
+  --seva-error-bg: #fbf1f1;
+  --seva-error-border: #ebc5c5;
+  --seva-error-fg: #8a2323;
+  --seva-error-icon: #b04141;
+  --seva-info-bg: #f0f4f8;
+  --seva-info-border: #c9d6e3;
+  --seva-info-fg: #1f3a57;
+  --seva-info-icon: #3f6185;
+
+  /* ── Alias semánticos (modo claro) ── */
+  --bg-page: var(--seva-gray-50);
+  --bg-surface: var(--seva-white);
+  --bg-tint: var(--seva-mint-50);
+  --bg-brand: var(--seva-forest-900);
+  --bg-pill-soft: var(--seva-slate-100);
+  --fg-1: var(--seva-navy-900);
+  --fg-2: var(--seva-slate-600);
+  --fg-3: var(--seva-slate-500);
+  --fg-on-brand: #ffffff;
+  --fg-on-brand-2: #b7d9cb;
+  --fg-brand: var(--seva-forest-900);
+  --fg-accent: var(--seva-emerald-700);
+  --fg-accent-on-dark: var(--seva-mint-400);
+  --icon-accent: var(--seva-emerald-600);
+  --border-1: var(--seva-slate-200);
+  --border-2: var(--seva-slate-300);
+  --border-tint: var(--seva-mint-200);
+  --border-on-dark: rgb(167 243 208 / 0.22);
+  --focus-ring: 0 0 0 3px rgb(5 150 105 / 0.35);
+  --link: var(--seva-emerald-700);
+  --link-hover: var(--seva-forest-900);
+
+  /* ── Tipografía ── */
+  --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --tracking-tight: -0.02em;
+  --tracking-display: -0.03em;
+  --tracking-eyebrow: 0.16em;
+
+  --text-display: 64px;
+  --lh-display: 1.02;
+  --text-h1: 40px;
+  --lh-h1: 1.1;
+  --text-h2: 28px;
+  --lh-h2: 1.2;
+  --text-h3: 20px;
+  --lh-h3: 1.3;
+  --text-body: 16px;
+  --lh-body: 1.6;
+  --text-small: 14px;
+  --lh-small: 1.5;
+  --text-xs: 12px;
+  --text-eyebrow: 12px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ── Espaciado, forma y movimiento ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --radius-sm: 8px; /* campos y botones */
+  --radius-md: 10px; /* botones Sí/No del asistente */
+  --radius-lg: 12px; /* tarjetas y tablas */
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Sin sombras en tarjetas ni tablas: el borde fino basta. Solo los diálogos se elevan. */
+  --shadow-raised: 0 8px 24px rgb(15 23 42 / 0.18);
+
+  --bar-quote: 5px; /* barra vertical de cita o pregunta */
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+
+  /* ── Layout de la aplicación ── */
+  --header-height: 64px;
+  --sidebar-width: 248px;
+  --content-width: 1200px;
+}
+
+/* Modo oscuro: base verde bosque. Sin selector todavía (backlog C07). */
+[data-theme='dark'] {
+  --bg-page: var(--seva-forest-950);
+  --bg-surface: var(--seva-forest-900);
+  --bg-tint: rgb(52 211 153 / 0.1);
+  --bg-brand: var(--seva-forest-950);
+  --bg-pill-soft: rgb(255 255 255 / 0.08);
+  --fg-1: #f0fdf7;
+  --fg-2: #b7d9cb;
+  --fg-3: #8db8a6;
+  --fg-brand: var(--seva-mint-400);
+  --fg-accent: var(--seva-mint-400);
+  --icon-accent: var(--seva-mint-400);
+  --border-1: rgb(167 243 208 / 0.16);
+  --border-2: rgb(167 243 208 / 0.28);
+  --border-tint: rgb(52 211 153 / 0.35);
+  --link: var(--seva-mint-400);
+  --link-hover: #ffffff;
+}

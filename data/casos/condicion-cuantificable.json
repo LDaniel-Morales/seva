@@ -1,0 +1,48 @@
+{
+  "id": "condicion-cuantificable",
+  "descripcion": "Condición cuantificable: su valor se suma al precio pagado",
+  "fuente": "simulado",
+  "entrada": {
+    "factura": {
+      "precio_total": "10000.00",
+      "moneda": "USD",
+      "incoterm": "CIF",
+      "embalaje_en_factura": "0",
+      "origen_preferencial_declarado": false
+    },
+    "respuestas": {
+      "hay_compraventa": true,
+      "restriccion_existe": false,
+      "condicion_existe": true,
+      "reversion_existe": false,
+      "vinculacion_supuestos": [],
+      "pagos_indirectos": "0",
+      "comisiones_venta": "0",
+      "comisiones_compra": "0",
+      "envases_no_incluidos": "0",
+      "embalaje_no_incluido": "0",
+      "assists": "0",
+      "regalias": "0",
+      "no_integrables_post_importacion": "0",
+      "flete_seguro_en_mexico": "0",
+      "contribuciones_mx": "0",
+      "intereses_desglosados": "0",
+      "tipo_cambio": "18.5000",
+      "condicion_cuantificable": true,
+      "condicion_monto": "500.00"
+    }
+  },
+  "esperado": {
+    "estado": "completo",
+    "metodo_sugerido": 1,
+    "valor_aduana_moneda_factura": "10500.00",
+    "valor_aduana_mxn": "194250.00",
+    "reglas_disparadas_incluyen": [
+      "C1-F2-02",
+      "C2-PRE-02"
+    ],
+    "reglas_no_disparadas": [
+      "C2-PRE-01"
+    ]
+  }
+}

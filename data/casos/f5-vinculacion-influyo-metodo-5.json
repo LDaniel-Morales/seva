@@ -1,0 +1,45 @@
+{
+  "id": "f5-vinculacion-influyo-metodo-5",
+  "descripcion": "Vinculación que influyó en el precio (F5); solo hay costos del productor: método 5",
+  "fuente": "simulado",
+  "entrada": {
+    "factura": {
+      "precio_total": "10000.00",
+      "moneda": "USD",
+      "incoterm": "CIF",
+      "embalaje_en_factura": "0",
+      "origen_preferencial_declarado": false
+    },
+    "respuestas": {
+      "hay_compraventa": true,
+      "restriccion_existe": false,
+      "condicion_existe": false,
+      "reversion_existe": false,
+      "vinculacion_supuestos": [
+        5
+      ],
+      "vinculacion_influyo": true,
+      "hay_identicas_aceptadas": false,
+      "hay_similares_aceptadas": false,
+      "invertir_4_5": false,
+      "hay_reventa_mx_90d": false,
+      "costos_productor_disponibles": true
+    }
+  },
+  "esperado": {
+    "estado": "completo",
+    "metodo_sugerido": 5,
+    "metodos_descartados": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "reglas_disparadas_incluyen": [
+      "C1-F4-01",
+      "C1-F5-01",
+      "CM-M4-03",
+      "CM-M5-01"
+    ]
+  }
+}

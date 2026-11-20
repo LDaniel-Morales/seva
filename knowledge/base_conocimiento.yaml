@@ -5,8 +5,8 @@
 
 meta:
   sistema: SEVA
-  version: "0.1.0"
-  fecha: "2026-10-29"
+  version: "0.1.3"
+  fecha: "2026-11-20"
   estado: "Borrador — pendiente de validación con el experto aduanero"
   fundamento:
     - "Ley Aduanera (LA), arts. 56, 64 a 78"
@@ -37,6 +37,8 @@ supuestos:
 # ---------------------------------------------------------------------
 # Catálogo de hechos (contrato de datos de entrada y hechos derivados)
 #   fuente: factura | usuario | derivado
+#   ayuda (hechos de usuario): explicación sencilla, ejemplo opcional y artículo.
+#   Es la que muestra "¿Qué significa esto?"; borrador pendiente de revisión del experto.
 # ---------------------------------------------------------------------
 hechos:
   # --- Capa 1: aplicabilidad del método 1 ---
@@ -45,58 +47,97 @@ hechos:
     fuente: usuario
     capa: C1
     pregunta: "¿La mercancía fue comprada por el importador, con un precio pagado o por pagar?"
+    ayuda:
+      simple: "El método 1 parte del precio de una venta. Si la mercancía no se compró, por ejemplo porque es una muestra gratuita, un envío en consignación o un préstamo, no existe un precio que usar y se pasa al siguiente método."
+      ejemplo: "Una factura comercial normal entre comprador y vendedor sí es compraventa; un envío entre sucursales de la misma empresa no lo es."
+      articulo: "Art. 64 LA"
   - id: restriccion_existe
     tipo: bool
     fuente: usuario
     capa: C1
     pregunta: "¿El vendedor limita el uso o la reventa de la mercancía?"
+    ayuda:
+      simple: "Si el vendedor le impone condiciones sobre lo que puede hacer con la mercancía, el precio refleja esas condiciones y no el valor real. Después se pregunta de qué tipo es, porque algunas restricciones sí se permiten."
+      ejemplo: "Que el vendedor prohíba revender la mercancía a cualquier persona es una restricción."
+      articulo: "Art. 67 fr. I LA"
   - id: restriccion_tipo
     tipo: enum
     dominio: [ley, zona, no_sustancial, otra]
     fuente: usuario
     capa: C1
     pregunta: "¿De qué tipo es la restricción? (impuesta por ley/autoridad, solo limita la zona de reventa, no afecta sustancialmente el valor, u otra)"
+    ayuda:
+      simple: "Hay tres restricciones que no impiden usar el método 1: las que impone la ley o la autoridad mexicana, las que solo limitan la zona geográfica de reventa y las que no afectan sustancialmente el valor. Cualquier otra lo descarta."
+      ejemplo: "Una NOM que limita el uso de un producto es una restricción impuesta por la ley y no cuenta."
+      articulo: "Art. 67 fr. I LA"
   - id: condicion_existe
     tipo: bool
     fuente: usuario
     capa: C1
     pregunta: "¿El precio está sujeto a alguna condición o contraprestación adicional?"
+    ayuda:
+      simple: "Algunas ventas se cierran con una condición: «se lo vendo a este precio si también me compra otra cosa». Si existe una condición así, después se pregunta si se puede traducir a dinero."
+      ejemplo: "El vendedor fija un precio bajo a condición de que el comprador adquiera otras mercancías en cantidades determinadas."
+      articulo: "Art. 67 fr. II LA"
   - id: condicion_cuantificable
     tipo: bool
     fuente: usuario
     capa: C1
     pregunta: "¿Se puede determinar en dinero el valor de esa condición?"
+    ayuda:
+      simple: "Si el valor de la condición se puede expresar en dinero, se toma en cuenta y el método 1 sigue siendo válido. Si no se puede, no se sabe cuánto vale realmente la mercancía y el método 1 se descarta."
+      articulo: "Art. 67 fr. II LA"
   - id: condicion_monto
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "¿Cuál es el valor en dinero de la condición? (moneda de la factura)"
+    ayuda:
+      simple: "Es el valor en dinero de la condición, en la moneda de la factura. Forma parte del precio pagado."
+      articulo: "Art. 64 LA"
   - id: reversion_existe
     tipo: bool
     fuente: usuario
     capa: C1
     pregunta: "¿Parte de lo que se obtenga por la reventa o el uso de la mercancía regresa al vendedor?"
+    ayuda:
+      simple: "Si parte de lo que usted obtenga al revender o usar la mercancía en México regresa al vendedor, ese monto también es parte del precio."
+      ejemplo: "«Cuando revenda esto en México, me entrega el 10 % de lo que gane.»"
+      articulo: "Art. 67 fr. III LA"
   - id: reversion_cuantificable
     tipo: bool
     fuente: usuario
     capa: C1
     pregunta: "¿Se conoce o se puede calcular el monto que regresa al vendedor?"
+    ayuda:
+      simple: "Si se conoce o se puede calcular el monto que regresa al vendedor, se suma como incrementable y el método 1 sigue siendo válido. Si no se puede calcular, el método 1 se descarta."
+      articulo: "Art. 67 fr. III LA"
   - id: reversion_monto
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "¿Cuál es el monto de la reversión? (moneda de la factura)"
+    ayuda:
+      simple: "Monto que regresa al vendedor por la reventa o el uso de la mercancía, en la moneda de la factura. Se suma al precio como incrementable."
+      articulo: "Art. 65 fr. IV LA"
   - id: vinculacion_supuestos
     tipo: lista
     dominio: [1, 2, 3, 4, 5, 6, 7, 8]
     fuente: usuario
     capa: C1
-    pregunta: "¿Se cumple alguno de los supuestos de vinculación del art. 68 entre comprador y vendedor? (selección múltiple; vacío si ninguno)"
+    pregunta: "¿Comprador y vendedor están vinculados? Marque los supuestos del art. 68 que se cumplan, o Ninguno."
+    ayuda:
+      simple: "Dos personas están vinculadas cuando existe entre ellas una relación de control, de propiedad, laboral o familiar. La ley enumera ocho supuestos; basta con que se cumpla uno. Estar vinculados no descarta el método 1 por sí mismo: después se pregunta si la relación influyó en el precio."
+      ejemplo: "Una empresa mexicana que compra a su casa matriz en otro país."
+      articulo: "Art. 68 LA"
   - id: vinculacion_influyo
     tipo: bool
     fuente: usuario
     capa: C1
     pregunta: "¿La vinculación influyó en el precio? (responda 'no' solo si puede demostrar que el precio equivale al pactado con un comprador no vinculado)"
+    ayuda:
+      simple: "Estar vinculados no descalifica el precio; solo importa si la relación lo alteró. Se puede demostrar que no influyó cuando el precio se fijó igual que con clientes no vinculados, o cuando se parece a valores aceptados antes para mercancías idénticas o similares."
+      articulo: "Art. 67 fr. IV LA"
 
   # --- Cascada de métodos ---
   - id: hay_identicas_aceptadas
@@ -104,26 +145,44 @@ hechos:
     fuente: usuario
     capa: CM
     pregunta: "¿Existen importaciones de mercancías idénticas, del mismo país de producción, en fechas cercanas y con valor aceptado por la aduana?"
+    ayuda:
+      simple: "Si alguien más importó exactamente la misma mercancía hace poco y la aduana aceptó su valor, se puede usar ese valor. Deben ser iguales en todo, producidas en el mismo país y exportadas a México en fechas cercanas."
+      ejemplo: "Otro importador trajo el mismo modelo de computadora, del mismo fabricante, el mes pasado."
+      articulo: "Art. 72 LA"
   - id: hay_similares_aceptadas
     tipo: bool
     fuente: usuario
     capa: CM
     pregunta: "¿Existen importaciones de mercancías similares (mismas funciones, comercialmente intercambiables) con valor aceptado?"
+    ayuda:
+      simple: "Si no hay mercancías idénticas, se buscan similares: no son iguales, pero cumplen las mismas funciones y son comercialmente intercambiables. Se consideran la calidad, el prestigio comercial y la marca."
+      ejemplo: "Un modelo equivalente de otra marca, con la misma función y especificaciones parecidas."
+      articulo: "Art. 73 LA"
   - id: invertir_4_5
     tipo: bool
     fuente: usuario
     capa: CM
     pregunta: "¿El importador solicita aplicar el método reconstruido antes que el deductivo?"
+    ayuda:
+      simple: "La ley permite que el importador pida aplicar el método reconstruido (5) antes que el deductivo (4). Si no lo pidió, se sigue el orden normal."
+      articulo: "Art. 71 LA"
   - id: hay_reventa_mx_90d
     tipo: bool
     fuente: usuario
     capa: CM
     pregunta: "¿La mercancía (o una idéntica o similar) se revende en México a compradores no vinculados, en el mismo estado, dentro de 90 días, y se conoce el precio?"
+    ayuda:
+      simple: "El método deductivo parte del precio al que se revende la mercancía en México y le resta, hacia atrás, las utilidades, los gastos, los fletes internos y los impuestos, hasta llegar al valor en la frontera."
+      ejemplo: "La mercancía se vende a distribuidores no vinculados en México dentro de los 90 días siguientes a la importación."
+      articulo: "Art. 74 LA"
   - id: costos_productor_disponibles
     tipo: bool
     fuente: usuario
     capa: CM
     pregunta: "¿El productor extranjero puede proporcionar información verificable de sus costos de producción?"
+    ayuda:
+      simple: "El método reconstruido arma el valor como una receta: materiales y fabricación, más gastos generales y la utilidad normal del productor, más transporte. Exige que el productor extranjero comparta sus costos de forma verificable, lo cual es poco común."
+      articulo: "Art. 77 LA"
 
   # --- Capa 2: datos de la factura ---
   - id: precio_total
@@ -170,94 +229,169 @@ hechos:
     fuente: usuario
     capa: C2
     pregunta: "Pagos al vendedor fuera de la factura como condición de la venta (0 si no hay)"
+    ayuda:
+      simple: "Son pagos que el comprador hace al vendedor, o a un tercero en beneficio del vendedor, fuera de la factura y como condición de la venta. Forman parte del precio pagado. Escriba 0 si no hay."
+      ejemplo: "El importador liquida una deuda del vendedor como parte del trato."
+      articulo: "Art. 64 LA"
   - id: comisiones_venta
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Comisiones y corretajes pagados por el importador, excepto comisiones de compra"
+    ayuda:
+      simple: "Las comisiones y corretajes que paga el importador se suman al precio, salvo las comisiones de compra (las que paga a su propio agente por representarlo). Escriba 0 si no hay."
+      ejemplo: "Una comisión que el importador paga al agente del vendedor."
+      articulo: "Art. 65 fr. I a) LA"
   - id: comisiones_compra
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Comisiones de compra pagadas al agente propio del importador"
+    ayuda:
+      simple: "Es lo que el importador paga a su propio agente por representarlo en la compra. No se suma al precio; se pide para distinguirla de las demás comisiones. Escriba 0 si no hay."
+      articulo: "Art. 65 fr. I a) LA"
   - id: envases_no_incluidos
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Costo de envases que forman un todo con la mercancía, no incluido en el precio"
+    ayuda:
+      simple: "Costo de los envases que, para efectos aduaneros, forman un todo con la mercancía, si no viene incluido en el precio. Se suma como incrementable. Escriba 0 si no hay."
+      articulo: "Art. 65 fr. I b) LA"
   - id: embalaje_no_incluido
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Gastos de embalaje (materiales y mano de obra) no incluidos en el precio"
+    ayuda:
+      simple: "Gastos de embalaje (materiales y mano de obra) que el importador pagó aparte. Si el embalaje ya viene facturado en el precio, no se vuelve a sumar. Escriba 0 si no hay."
+      articulo: "Art. 65 fr. I c) LA"
   - id: carga_origen
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Gastos de carga en las instalaciones del vendedor"
+    ayuda:
+      simple: "Gastos de carga de la mercancía en las instalaciones del vendedor que no estén incluidos en el precio. Se suman hasta el lugar de entrada a México. Escriba 0 si el Incoterm ya los incluye."
+      articulo: "Art. 65 fr. I d) LA"
   - id: flete_origen
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Flete interno en el país de origen hasta el punto de embarque"
+    ayuda:
+      simple: "Flete dentro del país de origen hasta el punto de embarque, si no está incluido en el precio. Escriba 0 si el Incoterm ya lo incluye."
+      articulo: "Art. 65 fr. I d) LA"
   - id: flete_internacional
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Flete internacional hasta territorio nacional"
+    ayuda:
+      simple: "Flete desde el punto de embarque hasta la entrada a territorio nacional, si no está incluido en el precio. Escriba 0 si el Incoterm ya lo incluye (grupos C y D)."
+      articulo: "Art. 65 fr. I d) LA"
   - id: seguro
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Seguro de transporte hasta territorio nacional"
+    ayuda:
+      simple: "Seguro de la mercancía hasta la entrada a territorio nacional, si no está incluido en el precio. Escriba 0 si el Incoterm ya lo incluye (CIF, CIP y grupo D)."
+      articulo: "Art. 65 fr. I d) LA"
   - id: gastos_conexos
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Gastos conexos al transporte (manejo, carga y descarga) hasta territorio nacional"
+    ayuda:
+      simple: "Gastos de manejo, carga y descarga ligados al transporte hasta la entrada a territorio nacional, si no están incluidos en el precio. Escriba 0 si no hay."
+      articulo: "Art. 65 fr. I d) LA"
   - id: assists
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Valor de bienes o servicios aportados por el importador gratis o a precio reducido (moldes, herramientas, diseño fuera de México)"
+    ayuda:
+      simple: "Bienes o servicios que el importador entregó al productor gratis o a precio reducido para fabricar la mercancía, como moldes, matrices, herramientas o diseños hechos fuera de México. Su valor se suma al precio. Escriba 0 si no hay."
+      ejemplo: "El importador envía al fabricante extranjero los moldes para producir las piezas."
+      articulo: "Art. 65 fr. II LA"
   - id: regalias
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Regalías o derechos de licencia pagados como condición de la venta"
+    ayuda:
+      simple: "Regalías o derechos de licencia relacionados con la mercancía que el importador paga como condición de la venta, por ejemplo por patentes, marcas o derechos de autor. Se suman al precio. Escriba 0 si no hay."
+      articulo: "Art. 65 fr. III LA"
   - id: no_integrables_post_importacion
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Gastos incluidos y desglosados en la factura por construcción, instalación, armado, montaje, mantenimiento o asistencia técnica posteriores a la importación"
+    ayuda:
+      simple: "Gastos de construcción, instalación, armado, montaje, mantenimiento o asistencia técnica realizados después de la importación. Se restan solo si vienen incluidos y desglosados en la factura. Escriba 0 si no hay."
+      ejemplo: "La factura distingue el precio de una máquina y el servicio de montaje en la planta del importador."
+      articulo: "Art. 66 fr. I a) LA"
   - id: flete_seguro_en_mexico
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Transporte, seguro y gastos conexos dentro de México, incluidos y desglosados en la factura"
+    ayuda:
+      simple: "Transporte, seguro y gastos conexos dentro de México, después de la entrada al país. Se restan solo si vienen incluidos y desglosados en la factura. Escriba 0 si no hay."
+      articulo: "Art. 66 fr. I b) LA"
   - id: contribuciones_mx
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Contribuciones o cuotas compensatorias mexicanas incluidas y desglosadas en la factura"
+    ayuda:
+      simple: "Contribuciones y cuotas compensatorias que se pagan en México por la importación. Se restan solo si vienen incluidas y desglosadas en la factura. Escriba 0 si no hay."
+      articulo: "Art. 66 fr. I c) LA"
   - id: intereses_desglosados
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Intereses por financiamiento incluidos y desglosados en la factura"
+    ayuda:
+      simple: "Intereses por financiar la compra. Se restan solo si vienen desglosados en la factura y el financiamiento está pactado por escrito (supuesto SP-03). Escriba 0 si no hay."
+      articulo: "Art. 66 LA"
   - id: intereses_pactados_por_escrito
     tipo: bool
     fuente: usuario
     capa: C2
     pregunta: "¿El financiamiento está pactado por escrito?"
+    ayuda:
+      simple: "Los intereses solo se restan si el financiamiento está pactado por escrito. Si no, se quedan en el valor (supuesto SP-03)."
+      articulo: "Art. 66 LA"
   - id: tipo_cambio
     tipo: decimal
     fuente: usuario
     capa: C2
     pregunta: "Tipo de cambio aplicable a pesos mexicanos"
+    ayuda:
+      simple: "Tipo de cambio para convertir el valor a pesos. Use el que publica el Banco de México en el Diario Oficial de la Federación el día hábil anterior al que corresponde. SEVA no lo consulta: usted lo captura (supuesto SP-04)."
+      ejemplo: "21.0000 pesos por euro."
+      articulo: "Art. 56 LA; Art. 20 CFF"
 
   # --- Hechos derivados (los produce el motor) ---
   - id: vinculados
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: f1_superado
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: f2_superado
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: f3_superado
+    tipo: bool
+    fuente: derivado
+    capa: C1
+  - id: f5_superado
     tipo: bool
     fuente: derivado
     capa: C1
@@ -318,11 +452,24 @@ reglas:
     fundamento: "Art. 64 LA; Art. 1.1 Acuerdo OMC"
     explicacion: "No hubo una compraventa para exportación a México, por lo que no existe un precio que sirva de base para el valor de transacción."
 
+  - id: C1-F1-00
+    modulo: C1
+    nombre: "Sin restricciones"
+    prioridad: 95
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: restriccion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f1_superado, valor: true}
+    fundamento: "Art. 67 fr. I LA; Art. 1.1 a) Acuerdo OMC"
+    explicacion: "El vendedor no impone restricciones al uso o la reventa de la mercancía."
+
   - id: C1-F1-01
     modulo: C1
     nombre: "Restricción no permitida"
     prioridad: 95
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: restriccion_existe, op: eq, valor: true}
       - {hecho: restriccion_tipo, op: eq, valor: otra}
     entonces:
@@ -335,18 +482,33 @@ reglas:
     nombre: "Restricción permitida"
     prioridad: 95
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: restriccion_existe, op: eq, valor: true}
       - {hecho: restriccion_tipo, op: in, valor: [ley, zona, no_sustancial]}
     entonces:
+      - {accion: asignar, hecho: f1_superado, valor: true}
       - {accion: nota, texto: "La restricción declarada es de las permitidas y no impide aplicar el valor de transacción."}
     fundamento: "Art. 67 fr. I incisos a) a c) LA; Art. 1.1 a) i) a iii) Acuerdo OMC"
     explicacion: "La restricción existe, pero es de las que la ley permite (impuesta por la autoridad, limitada a una zona de reventa o sin efecto sustancial en el valor)."
+
+  - id: C1-F2-00
+    modulo: C1
+    nombre: "Sin condiciones"
+    prioridad: 90
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: condicion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f2_superado, valor: true}
+    fundamento: "Art. 67 fr. II LA; Art. 1.1 b) Acuerdo OMC"
+    explicacion: "El precio no está sujeto a condiciones o contraprestaciones adicionales."
 
   - id: C1-F2-01
     modulo: C1
     nombre: "Condición no cuantificable"
     prioridad: 90
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: condicion_existe, op: eq, valor: true}
       - {hecho: condicion_cuantificable, op: eq, valor: false}
     entonces:
@@ -359,18 +521,33 @@ reglas:
     nombre: "Condición cuantificable"
     prioridad: 90
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: condicion_existe, op: eq, valor: true}
       - {hecho: condicion_cuantificable, op: eq, valor: true}
     entonces:
+      - {accion: asignar, hecho: f2_superado, valor: true}
       - {accion: nota, texto: "El valor de la condición forma parte del precio pagado y se integra en la Capa 2."}
     fundamento: "Art. 64 LA; Nota interpretativa al Art. 1.1 b) Acuerdo OMC"
     explicacion: "La condición se puede valorar en dinero, por lo que el método 1 sigue siendo aplicable y su valor se suma al precio."
+
+  - id: C1-F3-00
+    modulo: C1
+    nombre: "Sin reversión"
+    prioridad: 85
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: reversion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f3_superado, valor: true}
+    fundamento: "Art. 67 fr. III LA; Art. 1.1 c) Acuerdo OMC"
+    explicacion: "Ninguna parte del producto de la reventa o del uso de la mercancía regresa al vendedor."
 
   - id: C1-F3-01
     modulo: C1
     nombre: "Reversión no cuantificable"
     prioridad: 85
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: reversion_existe, op: eq, valor: true}
       - {hecho: reversion_cuantificable, op: eq, valor: false}
     entonces:
@@ -383,9 +560,11 @@ reglas:
     nombre: "Reversión cuantificable"
     prioridad: 85
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: reversion_existe, op: eq, valor: true}
       - {hecho: reversion_cuantificable, op: eq, valor: true}
     entonces:
+      - {accion: asignar, hecho: f3_superado, valor: true}
       - {accion: nota, texto: "La reversión es cuantificable; se sumará como incrementable en la Capa 2."}
     fundamento: "Art. 67 fr. III y Art. 65 fr. IV LA; Art. 8.1 d) Acuerdo OMC"
     explicacion: "Existe reversión al vendedor, pero su monto se conoce, por lo que se ajusta el precio en lugar de descartar el método."
@@ -395,6 +574,7 @@ reglas:
     nombre: "Existe vinculación"
     prioridad: 80
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculacion_supuestos, op: no_vacio}
     entonces:
       - {accion: asignar, hecho: vinculados, valor: true}
@@ -406,17 +586,31 @@ reglas:
     nombre: "No existe vinculación"
     prioridad: 80
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculacion_supuestos, op: vacio}
     entonces:
       - {accion: asignar, hecho: vinculados, valor: false}
     fundamento: "Art. 68 LA; Art. 15.4 Acuerdo OMC"
     explicacion: "No se cumple ningún supuesto de vinculación entre comprador y vendedor."
 
+  - id: C1-F5-00
+    modulo: C1
+    nombre: "Sin vinculación que evaluar"
+    prioridad: 75
+    si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
+      - {hecho: vinculados, op: eq, valor: false}
+    entonces:
+      - {accion: asignar, hecho: f5_superado, valor: true}
+    fundamento: "Art. 67 fr. IV LA; Art. 1.1 d) Acuerdo OMC"
+    explicacion: "Comprador y vendedor no están vinculados, por lo que el precio no pudo verse influido por una vinculación."
+
   - id: C1-F5-01
     modulo: C1
     nombre: "Vinculación que influyó en el precio"
     prioridad: 75
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculados, op: eq, valor: true}
       - {hecho: vinculacion_influyo, op: eq, valor: true}
     entonces:
@@ -429,9 +623,11 @@ reglas:
     nombre: "Vinculación sin influencia en el precio"
     prioridad: 75
     si:
+      - {hecho: metodos_descartados, op: no_contiene, valor: 1}
       - {hecho: vinculados, op: eq, valor: true}
       - {hecho: vinculacion_influyo, op: eq, valor: false}
     entonces:
+      - {accion: asignar, hecho: f5_superado, valor: true}
       - {accion: nota, texto: "Se acepta el precio con base en la declaración del usuario de que la vinculación no influyó (SP-01)."}
     fundamento: "Art. 67 fr. IV LA; Art. 1.2 Acuerdo OMC; Supuesto SP-01"
     explicacion: "Aunque existe vinculación, se declaró que no influyó en el precio, por lo que el método 1 sigue siendo aplicable."
@@ -442,10 +638,10 @@ reglas:
     prioridad: 70
     si:
       - {hecho: hay_compraventa, op: eq, valor: true}
-      - {hecho: restriccion_existe, op: conocido}
-      - {hecho: condicion_existe, op: conocido}
-      - {hecho: reversion_existe, op: conocido}
-      - {hecho: vinculados, op: conocido}
+      - {hecho: f1_superado, op: eq, valor: true}
+      - {hecho: f2_superado, op: eq, valor: true}
+      - {hecho: f3_superado, op: eq, valor: true}
+      - {hecho: f5_superado, op: eq, valor: true}
       - {hecho: metodos_descartados, op: no_contiene, valor: 1}
     entonces:
       - {accion: asignar, hecho: metodo_1_aplica, valor: true}
@@ -487,6 +683,7 @@ reglas:
     prioridad: 60
     si:
       - {hecho: cascada_activa, op: eq, valor: true}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: hay_identicas_aceptadas, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 2}
@@ -512,6 +709,7 @@ reglas:
     prioridad: 55
     si:
       - {hecho: metodos_descartados, op: contiene, valor: 2}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: hay_similares_aceptadas, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 3}
@@ -553,6 +751,7 @@ reglas:
     prioridad: 50
     si:
       - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: hay_reventa_mx_90d, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 4}
@@ -593,6 +792,7 @@ reglas:
     prioridad: 50
     si:
       - {hecho: metodos_descartados, op: contiene, valor: 3}
+      - {hecho: metodo_sugerido, op: desconocido}
       - {hecho: costos_productor_disponibles, op: eq, valor: false}
     entonces:
       - {accion: descartar_metodo, metodo: 5}
@@ -621,10 +821,24 @@ reglas:
     prioridad: 30
     si:
       - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: condicion_existe, op: eq, valor: false}
+    entonces:
+      - {accion: calcular, hecho: valor_aduana_moneda_factura, expr: "precio_total + pagos_indirectos"}
+    fundamento: "Art. 64 LA; Art. 1 y Nota interpretativa al Art. 1 Acuerdo OMC"
+    explicacion: "La base es el total pagado o por pagar al vendedor, incluidos los pagos indirectos."
+
+  - id: C2-PRE-02
+    modulo: C2
+    nombre: "Precio pagado con condición cuantificable"
+    prioridad: 30
+    si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: condicion_existe, op: eq, valor: true}
+      - {hecho: condicion_cuantificable, op: eq, valor: true}
     entonces:
       - {accion: calcular, hecho: valor_aduana_moneda_factura, expr: "precio_total + pagos_indirectos + condicion_monto"}
-    fundamento: "Art. 64 LA; Art. 1 y Nota interpretativa al Art. 1 Acuerdo OMC"
-    explicacion: "La base es el total pagado o por pagar al vendedor, incluidos pagos indirectos y el valor de condiciones cuantificables."
+    fundamento: "Art. 64 LA; Art. 1 y Nota interpretativa al Art. 1 b) Acuerdo OMC"
+    explicacion: "La base es el total pagado o por pagar al vendedor, incluidos los pagos indirectos y el valor de la condición cuantificable."
 
   - id: C2-INC-01
     modulo: C2
@@ -764,6 +978,7 @@ reglas:
     prioridad: 25
     si:
       - {hecho: metodo_1_aplica, op: eq, valor: true}
+      - {hecho: reversion_existe, op: eq, valor: true}
       - {hecho: reversion_cuantificable, op: eq, valor: true}
       - {hecho: reversion_monto, op: gt, valor: 0}
     entonces:
@@ -860,6 +1075,7 @@ reglas:
     nombre: "Comisiones de compra"
     prioridad: 5
     si:
+      - {hecho: metodo_1_aplica, op: eq, valor: true}
       - {hecho: comisiones_compra, op: gt, valor: 0}
     entonces:
       - {accion: nota, texto: "Las comisiones de compra no se suman al valor en aduana."}

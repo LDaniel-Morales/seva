@@ -1,1 +1,41 @@
 CLAUDE.md
+.claude/
+
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node y Vite
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+*.timestamp-*-*.mjs
+.eslintcache
+
+# Logs
+*.log
+
+# Editores y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sw?
+.DS_Store
