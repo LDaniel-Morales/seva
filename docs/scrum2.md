@@ -185,7 +185,7 @@ La del plan inicial, más: la pantalla de la tarjeta está en el prototipo o en 
 |---|---|---|---|---|---|
 | S5 | 19/11 · bloque 1 | 5 | 30 | 15 | 16 |
 | S6 | 19/11 · bloque 2 | 5 | 30 | 14 | 19 |
-| S7 | 20/11 · bloque 3 | 5 | 30 | 12 | 18 |
+| S7 | 20/11 · bloque 3 | 5 | 30 | 12 ✓ | 18 ✓ |
 | S8 | 19/11 · bloque 4 | 5 | 30 | 11 + estabilización | 11 + estabilización |
 | | | | **120** | **52** | **59** |
 
@@ -608,5 +608,5 @@ Continúa la numeración del plan inicial.
 |---|---|---|---|
 | S5 | Terminado, en revisión (PR hacia `dev`) | 31 / 31 | E7-T38 a E7-T39 entraron en el PR #7; el resto va en el PR del sprint. Base de conocimiento 0.1.2. La ayuda de las preguntas espera revisión del experto. Revisado en el navegador: layout a 1440 y 1024 px, cierre de sesión y "Guardar valoración" |
 | S6 | Terminado, en revisión (PR hacia `dev`) | 33 / 33 | Revisión del PO al inicio: se agregó E7-T73 para depurar el diseño (sin eyebrows, íconos fuera de menús, sombras ni pies de página; resultado en submenús). La referencia pasa a `SEVA Prototipo.dc.html` (SD-01). La columna "Recorrido" se adelantó de E9-T51. Base de conocimiento sin cambios (0.1.2) |
-| S7 | En curso | — | Revisión del PO al inicio: Marco legal se copia tal cual de la v2 (con íconos en sus controles) y se agrega E9-T74 para capturar las partidas a mano, por si FacturIA no llega o extrae mal la factura |
+| S7 | Terminado, en revisión (PR hacia `dev`) | 30 / 30 | Revisión del PO al inicio: Marco legal se copia tal cual de la v2 (íconos en sus controles) y se agrega E9-T74 para capturar las partidas a mano. E11-T61 y E11-T62 van en un solo commit porque comparten la tabla. "Descargar PDF" pasa de E10-T57 a E10-T58. La pregunta de F4 pierde su nota técnica: la base sube a 0.1.3 y se regenera el Anexo C. Revisado en el navegador: Marco legal (búsqueda y `?art=`), partidas, F4, "¿Qué significa esto?", revisión, Capa 2 y resultado del caso Air Power (127,491.00 MXN), Mis valoraciones, Historial general y Usuarios |
 | S8 | Pendiente | — | |
