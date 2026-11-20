@@ -17,13 +17,13 @@ Objetivo del rediseño: **SEVA adopta el sistema de diseño institucional (encab
 |---|---|---|
 | E7 | Fundación del nuevo diseño | 19 |
 | E8 | Estructura, acceso y menú por rol | 9 |
-| E9 | Asistente de valoración | 31 |
+| E9 | Asistente de valoración | 34 |
 | E10 | Resultado y conclusión | 11 |
 | E11 | Consulta de valoraciones | 16 |
 | E12 | Administración de usuarios | 5 |
 | E13 | Marco legal y base de reglas | 15 |
 | E14 | Cierre del rediseño | 7 |
-| | **Total** | **113** |
+| | **Total** | **116** |
 
 ---
 
@@ -185,9 +185,9 @@ La del plan inicial, más: la pantalla de la tarjeta está en el prototipo o en 
 |---|---|---|---|---|---|
 | S5 | 19/11 · bloque 1 | 5 | 30 | 15 | 16 |
 | S6 | 19/11 · bloque 2 | 5 | 30 | 14 | 19 |
-| S7 | 19/11 · bloque 3 | 5 | 30 | 12 | 15 |
+| S7 | 20/11 · bloque 3 | 5 | 30 | 12 | 18 |
 | S8 | 19/11 · bloque 4 | 5 | 30 | 11 + estabilización | 11 + estabilización |
-| | | | **120** | **52** | **56** |
+| | | | **120** | **52** | **59** |
 
 ### Sprint 5 · Fundación visual y contrato
 **Objetivo:** el front usa los tokens y componentes del nuevo diseño dentro del layout nuevo; la API ya acepta los datos de la operación, el folio, las correcciones y la conclusión explícita.
@@ -201,8 +201,8 @@ A: E11-T59 · E11-T60 · E12-T64 · E13-T68 · E13-T66 — B: E7-T73 · E8-T44 �
 
 ### Sprint 7 · Asistente completo y resultado
 **Objetivo:** el asistente cubre vinculación, ayuda, Capa 2 y resultado; agente y admin consultan sus listas.
-A: E13-T67 · E11-T61 · E11-T62 · E12-T65 — B: E9-T51 · E9-T52 · E9-T54 · E9-T55 · E10-T57
-**Demo por rol:** agente: caso Air Power de punta a punta, corrige una respuesta desde la columna, abre "¿Qué significa esto?", salta al art. 64 y guarda la valoración. Admin: filtra el historial general y crea un usuario desde el panel lateral.
+A: E13-T67 · E11-T61 · E11-T62 · E12-T65 — B: E9-T74 · E9-T51 · E9-T52 · E9-T54 · E9-T55 · E10-T57
+**Demo por rol:** agente: caso Air Power de punta a punta con sus partidas capturadas a mano, corrige una respuesta desde la columna, abre "¿Qué significa esto?", salta al art. 64 y guarda la valoración. Admin: filtra el historial general y crea un usuario desde el panel lateral.
 
 ### Sprint 8 · Consulta, PDF y cierre
 **Objetivo:** detalle con pestañas y bitácora, dictamen en PDF, base de reglas y panel de inicio; el recorrido completo pasa en pruebas.
@@ -314,7 +314,7 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 ---
 
-### E9 · Asistente de valoración (31 pts)
+### E9 · Asistente de valoración (34 pts)
 
 **H9.1** Como agente, quiero capturar los datos de la operación con folio, para identificar cada valoración.
 **H9.2** Como agente, quiero responder una pregunta a la vez y corregir cualquier respuesta, para llegar al método sin perderme.
@@ -335,7 +335,7 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 `(5 pts)` · Persona B · S6 · Must · Depende de E7-T40, E9-T47 · Rama `feat/new-desing`
 - [x] Indicador de 3 pasos: Datos de la operación → Aplicabilidad → Resultado
 - [x] Folio visible en el encabezado desde que se guarda (la API lo asigna al crear la valoración)
-- [x] Campos: RFC, fracción, descripción, precio con moneda, Incoterm, fecha de entrada, tipo de cambio (DOF), más los campos del contrato que el prototipo omite: fecha de factura, embalaje facturado y origen preferencial (H6). Las partidas ya no se capturan a mano (siguen en el contrato para FacturIA)
+- [x] Campos: RFC, fracción, descripción, precio con moneda, Incoterm, fecha de entrada, tipo de cambio (DOF), más los campos del contrato que el prototipo omite: fecha de factura, embalaje facturado y origen preferencial (H6). Las partidas se agregan en E9-T74
 - [x] Ayuda bajo el Incoterm según su grupo (E, F, C, D como CIF por SP-02)
 - [x] Mensajes de error del prototipo; montos como texto decimal
 - [x] "Guardar borrador" y "Continuar"
@@ -393,6 +393,15 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 - [ ] Preguntas de montos (incrementables y no integrables) en la fase "Cálculo" del paso 2 (H4)
 - [ ] `CurrencyInput` en la moneda de la factura; 0 si no aplica
 - [ ] Ayuda por Incoterm de qué gastos de transporte ya incluye el precio
+- [ ] DoD cumplida
+
+#### E9-T74 · Capturar las partidas a mano
+`(3 pts)` · Persona B · S7 · Must · Depende de E9-T48 · Rama `feat/sprint-7`
+Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de FacturIA, que puede no terminarse o extraer mal los datos.
+- [ ] Tabla de partidas en el paso 1 con los campos del contrato: descripción, cantidad, precio unitario, importe y origen; agregar, editar y quitar
+- [ ] Importe sugerido (cantidad × precio unitario) y suma calculados con texto decimal; aviso si la suma no coincide con el precio pagado (no bloquea)
+- [ ] Las partidas que lleguen en la entrada (FacturIA) se muestran en la misma tabla y se pueden corregir
+- [ ] Se envían en `factura.partidas` del contrato 1.1, sin cambiar el esquema
 - [ ] DoD cumplida
 
 ---
@@ -509,13 +518,14 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 #### E13-T66 · Construir el visor de la Ley Aduanera
 `(5 pts)` · Persona A · S6 · Must · Depende de P9 · Rama `feat/new-desing`
 - [x] `pdfjs-dist` y el PDF en `front/public/ley/` (D8)
-- [x] Página anterior/siguiente, número de página editable, acercar, alejar y ajustar (con texto, sin íconos)
+- [x] Página anterior/siguiente, número de página editable, acercar, alejar y ajustar (en E13-T67 pasan a íconos, como la v2)
 - [x] "Descargar PDF"
 - [x] Mensajes "Cargando la Ley Aduanera…" y "No se pudo cargar el PDF."
 - [ ] DoD cumplida (al fusionar el PR)
 
 #### E13-T67 · Buscar en la ley y abrir un artículo por enlace
 `(3 pts)` · Persona A · S7 · Must · Depende de E13-T66 · Rama `feat/new-desing`
+- [ ] Vista igual a "Marco legal" de `SEVA Prototipo v2.dc.html` (`v2:610-664`), por decisión del PO en el sprint 7: columna izquierda con "Buscar en la ley" y "Artículos clave", controles con íconos (anterior, siguiente, −, +, ajustar al ancho), "Descargar PDF" con ícono y etiqueta del artículo en curso. Es la única vista con íconos fuera de los menús
 - [ ] Índice de artículos detectado en el texto del PDF; lista de artículos clave 64, 65, 66, 67, 68, 71, 72, 73, 74, 77 y 78 con su página
 - [ ] Búsqueda sin acentos; "64" o "art. 64" salta al artículo; resultados con fragmento y página
 - [ ] Ruta `/marco-legal?art=64` usada por la explicación del resultado y por la ayuda
@@ -596,5 +606,5 @@ Continúa la numeración del plan inicial.
 |---|---|---|---|
 | S5 | Terminado, en revisión (PR hacia `dev`) | 31 / 31 | E7-T38 a E7-T39 entraron en el PR #7; el resto va en el PR del sprint. Base de conocimiento 0.1.2. La ayuda de las preguntas espera revisión del experto. Revisado en el navegador: layout a 1440 y 1024 px, cierre de sesión y "Guardar valoración" |
 | S6 | Terminado, en revisión (PR hacia `dev`) | 33 / 33 | Revisión del PO al inicio: se agregó E7-T73 para depurar el diseño (sin eyebrows, íconos fuera de menús, sombras ni pies de página; resultado en submenús). La referencia pasa a `SEVA Prototipo.dc.html` (SD-01). La columna "Recorrido" se adelantó de E9-T51. Base de conocimiento sin cambios (0.1.2) |
-| S7 | Pendiente | — | |
+| S7 | En curso | — | Revisión del PO al inicio: Marco legal se copia tal cual de la v2 (con íconos en sus controles) y se agrega E9-T74 para capturar las partidas a mano, por si FacturIA no llega o extrae mal la factura |
 | S8 | Pendiente | — | |
