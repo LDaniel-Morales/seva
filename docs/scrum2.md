@@ -308,9 +308,9 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E8-T46 · Pasar el panel de inicio al nuevo diseño
 `(2 pts)` · Persona B · S8 · **Should** · Depende de E7-T40, P3 · Rama `feat/new-desing`
-- [ ] Cifras, distribución por método y últimos análisis con los componentes nuevos
-- [ ] Últimos análisis muestran folio y abren el detalle
-- [ ] DoD cumplida
+- [x] Cifras, distribución por método y últimos análisis con los componentes nuevos; se retiran los alias de tokens anteriores al rediseño (`--color-*`, `--espacio-*`, `--radio-*`), que ya nadie usa
+- [x] Últimos análisis muestran folio y abren el detalle (E11-T63)
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
