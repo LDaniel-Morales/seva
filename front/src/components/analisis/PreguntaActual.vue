@@ -6,6 +6,7 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseOptions from '@/components/BaseOptions.vue'
 import { citaCorta, opcionesDe } from '@/utils/etiquetas'
 import { normalizarMonto } from '@/utils/montos'
+import SupuestosVinculacion from './SupuestosVinculacion.vue'
 
 // Una pregunta a la vez, como el prototipo: ruta, pregunta, artículo, ayuda y respuesta.
 // "valor" es la respuesta que ya tenía (al corregir), para marcarla.
@@ -80,6 +81,14 @@ function responderTexto() {
         {{ opcion.texto }}
       </button>
     </div>
+
+    <SupuestosVinculacion
+      v-else-if="pregunta.hecho === 'vinculacion_supuestos'"
+      :pregunta="pregunta"
+      :valor="Array.isArray(valor) ? valor : null"
+      :ocupado="ocupado"
+      @responder="emit('responder', $event)"
+    />
 
     <form
       v-else-if="pregunta.tipo === 'lista'"

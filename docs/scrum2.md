@@ -368,10 +368,11 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T52 · Capturar los supuestos de vinculación
 `(2 pts)` · Persona B · S7 · Must · Depende de E9-T50 · Rama `feat/new-desing`
-- [ ] Lista de los 8 supuestos del art. 68 (I a VIII) + "Ninguno", que excluye a los demás
-- [ ] Mensaje bajo la lista: cuántos supuestos se marcaron y qué sigue
-- [ ] Envía `vinculacion_supuestos` con los valores del catálogo
-- [ ] DoD cumplida
+- [x] Lista de los 8 supuestos del art. 68 (I a VIII) + "Ninguno", que excluye a los demás
+- [x] Mensaje bajo la lista: cuántos supuestos se marcaron y qué sigue
+- [x] Envía `vinculacion_supuestos` con los valores del catálogo (Ninguno = lista vacía)
+- [x] Pregunta de F4 sin la nota técnica "(selección múltiple; vacío si ninguno)"; la base sube a 0.1.3 y se regenera el Anexo C
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T53 · Agregar la ayuda de cada pregunta a la base de conocimiento
 `(3 pts)` · Persona A · S5 · Must · Rama `feat/new-desing`

@@ -5,8 +5,8 @@
 
 meta:
   sistema: SEVA
-  version: "0.1.2"
-  fecha: "2026-11-19"
+  version: "0.1.3"
+  fecha: "2026-11-20"
   estado: "Borrador — pendiente de validación con el experto aduanero"
   fundamento:
     - "Ley Aduanera (LA), arts. 56, 64 a 78"
@@ -125,7 +125,7 @@ hechos:
     dominio: [1, 2, 3, 4, 5, 6, 7, 8]
     fuente: usuario
     capa: C1
-    pregunta: "¿Se cumple alguno de los supuestos de vinculación del art. 68 entre comprador y vendedor? (selección múltiple; vacío si ninguno)"
+    pregunta: "¿Comprador y vendedor están vinculados? Marque los supuestos del art. 68 que se cumplan, o Ninguno."
     ayuda:
       simple: "Dos personas están vinculadas cuando existe entre ellas una relación de control, de propiedad, laboral o familiar. La ley enumera ocho supuestos; basta con que se cumpla uno. Estar vinculados no descarta el método 1 por sí mismo: después se pregunta si la relación influyó en el precio."
       ejemplo: "Una empresa mexicana que compra a su casa matriz en otro país."

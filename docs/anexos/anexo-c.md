@@ -1,6 +1,6 @@
 # Anexo C. Base de conocimiento del Sistema Experto de Valoración Aduanera (SEVA)
 
-**Versión:** 0.1.2 · **Fecha:** 2026-11-19 · **Estado:** Borrador — pendiente de validación con el experto aduanero
+**Versión:** 0.1.3 · **Fecha:** 2026-11-20 · **Estado:** Borrador — pendiente de validación con el experto aduanero
 
 Este anexo se genera automáticamente a partir del archivo `base_conocimiento.yaml`, el mismo que carga el motor de inferencia de SEVA. Por lo tanto, el contenido del anexo corresponde exactamente a la base de conocimiento implementada.
 
@@ -42,7 +42,7 @@ Los identificadores siguen el formato `módulo-grupo-número`:
 | `reversion_existe` | bool | — | Usuario | C1 | ¿Parte de lo que se obtenga por la reventa o el uso de la mercancía regresa al vendedor? |
 | `reversion_cuantificable` | bool | — | Usuario | C1 | ¿Se conoce o se puede calcular el monto que regresa al vendedor? |
 | `reversion_monto` | decimal | — | Usuario | C2 | ¿Cuál es el monto de la reversión? (moneda de la factura) |
-| `vinculacion_supuestos` | lista | {1, 2, 3, 4, 5, 6, 7, 8} | Usuario | C1 | ¿Se cumple alguno de los supuestos de vinculación del art. 68 entre comprador y vendedor? (selección múltiple; vacío si ninguno) |
+| `vinculacion_supuestos` | lista | {1, 2, 3, 4, 5, 6, 7, 8} | Usuario | C1 | ¿Comprador y vendedor están vinculados? Marque los supuestos del art. 68 que se cumplan, o Ninguno. |
 | `vinculacion_influyo` | bool | — | Usuario | C1 | ¿La vinculación influyó en el precio? (responda 'no' solo si puede demostrar que el precio equivale al pactado con un comprador no vinculado) |
 | `hay_identicas_aceptadas` | bool | — | Usuario | CM | ¿Existen importaciones de mercancías idénticas, del mismo país de producción, en fechas cercanas y con valor aceptado por la aduana? |
 | `hay_similares_aceptadas` | bool | — | Usuario | CM | ¿Existen importaciones de mercancías similares (mismas funciones, comercialmente intercambiables) con valor aceptado? |

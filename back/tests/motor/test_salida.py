@@ -17,7 +17,7 @@ def test_metodo_1_completo(base_real):
         "mxn": "127491.000000",
     }
     assert salida["preguntas_pendientes"] == []
-    assert salida["version_base"] == "0.1.2"
+    assert salida["version_base"] == "0.1.3"
 
 
 def test_desglose_de_incrementables_con_fundamento(base_real):

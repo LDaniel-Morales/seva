@@ -39,7 +39,11 @@ describe('PreguntasForm', () => {
     const wrapper = mount(PreguntasForm, { props: { preguntas: PREGUNTAS } })
     await elegir(wrapper, '¿Hay compraventa?', 'No')
     await elegir(wrapper, '¿De qué tipo es la restricción?', 'Otra')
-    await elegir(wrapper, '¿Hay vinculación?', 'Ambas son controladas por un tercero')
+    await elegir(
+      wrapper,
+      '¿Hay vinculación?',
+      'Ambas son controladas directa o indirectamente por una tercera persona.',
+    )
     await campo(wrapper, 'Seguro de transporte').setValue('1,250.50')
 
     await wrapper.find('form').trigger('submit')
