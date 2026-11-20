@@ -4,6 +4,7 @@ import { useSesionStore } from '@/stores/sesion'
 import { inicioPara } from '@/utils/navegacion'
 import AnalisisView from '@/views/AnalisisView.vue'
 import DetalleAnalisisView from '@/views/DetalleAnalisisView.vue'
+import DictamenView from '@/views/DictamenView.vue'
 import HistorialView from '@/views/HistorialView.vue'
 import InicioView from '@/views/InicioView.vue'
 import LoginView from '@/views/LoginView.vue'
@@ -22,6 +23,13 @@ export const routes = [
     path: '/analisis/:id(\\d+)/continuar',
     name: 'continuar-analisis',
     component: AnalisisView,
+  },
+  // Dictamen imprimible (sin menú): "Descargar PDF" lo abre con ?imprimir=1.
+  {
+    path: '/analisis/:id(\\d+)/dictamen',
+    name: 'dictamen',
+    component: DictamenView,
+    meta: { sinLayout: true },
   },
   { path: '/historial', name: 'historial', component: HistorialView },
   { path: '/usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: ['admin'] } },

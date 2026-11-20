@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { concluirAnalisis, obtenerAnalisis, responderAnalisis } from '@/api/analisis'
 import { obtenerPreguntas } from '@/api/conocimiento'
@@ -199,6 +199,13 @@ watch(() => route.params.id, cargar, { immediate: true })
           <BaseButton v-if="filasRevision.length" variante="secundario" @click="revisado = false">
             Revisar respuestas
           </BaseButton>
+          <RouterLink
+            :to="{ name: 'dictamen', params: { id: analisis.id }, query: { imprimir: 1 } }"
+            target="_blank"
+            class="vista__pdf"
+          >
+            Descargar PDF
+          </RouterLink>
           <BaseButton v-if="esPropio" @click="confirmandoGuardar = true">
             Guardar valoración
           </BaseButton>
@@ -274,6 +281,14 @@ watch(() => route.params.id, cargar, { immediate: true })
 
 .vista__error {
   margin-bottom: var(--space-6);
+}
+
+.vista__pdf {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  color: var(--seva-emerald-700);
+  font: var(--weight-semibold) 14px var(--font-body);
 }
 
 .vista__acciones {

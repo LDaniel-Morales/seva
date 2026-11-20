@@ -6,6 +6,7 @@ import CitaLey from '@/components/CitaLey.vue'
 import DesgloseCalculo from './DesgloseCalculo.vue'
 import { FUNDAMENTO_METODO, METODOS, citaCorta } from '@/utils/etiquetas'
 import { formatearMonto } from '@/utils/montos'
+import { notasDelCaso } from '@/utils/valoracion'
 
 // Resultado tal como se generó. Arriba, el método y el valor; abajo, en submenús, la
 // explicación (reglas aplicadas en orden), el cálculo, las notas y los datos de la factura.
@@ -17,13 +18,7 @@ const props = defineProps({
 const metodo = computed(() => props.resultado.metodo_sugerido)
 const valor = computed(() => props.resultado.valor_aduana)
 const factura = computed(() => props.entrada?.factura)
-const notas = computed(() => [
-  ...props.resultado.metodos_descartados.map((d) => ({
-    texto: `Método ${d.metodo} descartado. ${d.motivo}`,
-    fundamento: d.fundamento,
-  })),
-  ...props.resultado.notas,
-])
+const notas = computed(() => notasDelCaso(props.resultado))
 
 const pestanas = computed(() =>
   [

@@ -10,6 +10,8 @@ import { formatearMonto, sumarMontos } from '@/utils/montos'
 const props = defineProps({
   resultado: { type: Object, required: true },
   factura: { type: Object, default: null },
+  // Para imprimir: incrementables siempre desglosados y sin botón para plegarlos.
+  fijo: { type: Boolean, default: false },
 })
 
 const metodo = computed(() => props.resultado.metodo_sugerido)
@@ -20,7 +22,7 @@ const motivoSinCalculo = computed(() =>
     : 'La valoración es un borrador. El cálculo se realiza cuando SEVA determina el método 1.',
 )
 // Los incrementables se muestran como una sola fila con su suma; se despliegan al pedirlo.
-const verIncrementables = ref(false)
+const verIncrementables = ref(props.fijo)
 const notaSinCalculo = computed(() =>
   metodo.value === 6 ? props.resultado.notas.find((n) => n.regla?.startsWith('CM-M6')) : null,
 )
@@ -104,7 +106,7 @@ const filasCalculo = computed(() => {
       <span class="mono calculo__signo" role="cell">{{ fila.signo }}</span>
       <span role="cell">
         <button
-          v-if="fila.plegable"
+          v-if="fila.plegable && !fijo"
           type="button"
           class="calculo__plegar"
           :aria-expanded="verIncrementables"

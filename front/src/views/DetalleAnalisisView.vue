@@ -15,6 +15,7 @@ import { ESTADOS, METODOS, citaCorta } from '@/utils/etiquetas'
 import { formatearFecha, formatearFechaCorta } from '@/utils/fechas'
 import { formatearMonto } from '@/utils/montos'
 import { filasDeRevision } from '@/utils/recorrido'
+import { datosDeOperacion, notasDelCaso } from '@/utils/valoracion'
 
 // Detalle de una valoración tal como se generó (prototipo): encabezado con método y valor, y
 // pestañas Resumen, Respuestas, Cálculo y, para el admin, Bitácora.
@@ -47,53 +48,8 @@ const pestanas = computed(() =>
   ].filter(Boolean),
 )
 
-const datos = computed(() => {
-  const f = factura.value
-  const o = operacion.value
-  const tipoCambio = entrada.value.respuestas?.tipo_cambio
-  return [
-    { clave: 'RFC del importador', valor: o.rfc_importador, mono: true },
-    { clave: 'Fracción arancelaria', valor: o.fraccion_arancelaria, mono: true },
-    { clave: 'Mercancía', valor: o.descripcion_mercancia },
-    {
-      clave: 'Precio pagado',
-      valor: f.precio_total && `${formatearMonto(f.precio_total)} ${f.moneda}`,
-      mono: true,
-    },
-    { clave: 'Incoterm', valor: f.incoterm, mono: true },
-    { clave: 'Fecha de entrada', valor: o.fecha_entrada && fechaIso(o.fecha_entrada), mono: true },
-    { clave: 'Tipo de cambio', valor: tipoCambio && formatearMonto(tipoCambio, 4), mono: true },
-    {
-      clave: 'Fecha de la factura',
-      valor: f.fecha_factura && fechaIso(f.fecha_factura),
-      mono: true,
-    },
-    {
-      clave: 'Embalaje facturado',
-      valor: f.embalaje_en_factura && formatearMonto(f.embalaje_en_factura),
-      mono: true,
-    },
-    {
-      clave: 'Origen preferencial',
-      valor:
-        f.origen_preferencial_declarado == null
-          ? null
-          : f.origen_preferencial_declarado
-            ? 'Sí'
-            : 'No',
-    },
-    { clave: 'Partidas', valor: f.partidas?.length ? String(f.partidas.length) : null, mono: true },
-    { clave: 'Versión de la base', valor: analisis.value?.version_base, mono: true },
-  ].map((d) => ({ ...d, valor: d.valor || '—' }))
-})
-
-const notas = computed(() => [
-  ...(resultado.value?.metodos_descartados ?? []).map((d) => ({
-    texto: `Método ${d.metodo} descartado. ${d.motivo}`,
-    fundamento: d.fundamento,
-  })),
-  ...(resultado.value?.notas ?? []),
-])
+const datos = computed(() => datosDeOperacion(analisis.value))
+const notas = computed(() => notasDelCaso(resultado.value))
 
 const respuestas = computed(() =>
   filasDeRevision({
@@ -102,12 +58,6 @@ const respuestas = computed(() =>
     descartes: resultado.value?.metodos_descartados ?? [],
   }),
 )
-
-// Las fechas del contrato son "AAAA-MM-DD": se muestran sin pasar por la zona horaria.
-function fechaIso(texto) {
-  const [anio, mes, dia] = String(texto).split('-')
-  return `${dia}/${mes}/${anio}`
-}
 
 async function cargar(id) {
   cargando.value = true
@@ -177,13 +127,22 @@ watch(() => route.params.id, cargar, { immediate: true })
             </template>
             <template v-else>Sin cálculo</template>
           </span>
-          <RouterLink
-            v-if="analisis.estado === 'borrador' && esPropio"
-            :to="{ name: 'continuar-analisis', params: { id: analisis.id } }"
-            class="continuar"
-          >
-            Continuar valoración
-          </RouterLink>
+          <div class="encabezado__acciones">
+            <RouterLink
+              :to="{ name: 'dictamen', params: { id: analisis.id }, query: { imprimir: 1 } }"
+              target="_blank"
+              class="descargar"
+            >
+              Descargar PDF
+            </RouterLink>
+            <RouterLink
+              v-if="analisis.estado === 'borrador' && esPropio"
+              :to="{ name: 'continuar-analisis', params: { id: analisis.id } }"
+              class="continuar"
+            >
+              Continuar valoración
+            </RouterLink>
+          </div>
         </div>
       </header>
 
@@ -347,13 +306,35 @@ watch(() => route.params.id, cargar, { immediate: true })
   display: inline-flex;
   align-items: center;
   height: 42px;
-  margin-top: 8px;
   padding: 0 18px;
   border-radius: var(--radius-sm);
   background: var(--seva-forest-900);
   color: #fff;
   font: var(--weight-semibold) 14px var(--font-body);
   text-decoration: none;
+}
+
+.encabezado__acciones {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.descargar {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--seva-emerald-600);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--seva-emerald-700);
+  font: var(--weight-semibold) 14px var(--font-body);
+  text-decoration: none;
+}
+
+.descargar:hover {
+  background: var(--bg-tint);
 }
 
 .continuar:hover {

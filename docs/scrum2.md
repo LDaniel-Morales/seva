@@ -433,12 +433,12 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E10-T58 · Exportar el dictamen a PDF
 `(3 pts)` · Persona A · S8 · **Should** · Depende de E10-T57 · Rama `feat/new-desing`
-- [ ] Botón "Descargar PDF" en el resultado y en el detalle (viene de E10-T57)
-- [ ] Vista imprimible con folio, datos de la operación, método, explicación, desglose, notas y versión de la base (D7)
-- [ ] Hoja de estilos `@media print` sin menú ni botones
-- [ ] Nombre sugerido del archivo: folio
-- [ ] Pasa C06 del backlog del plan inicial a esta tarjeta
-- [ ] DoD cumplida
+- [x] Botón "Descargar PDF" en el resultado y en el detalle (viene de E10-T57): abre `/analisis/{id}/dictamen?imprimir=1` en otra pestaña
+- [x] Vista imprimible con folio, datos de la operación, método, explicación, desglose, notas y versión de la base (D7)
+- [x] Hoja de estilos `@media print` sin menú ni botones
+- [x] Nombre sugerido del archivo: folio (título de la página)
+- [x] Pasa C06 del backlog del plan inicial a esta tarjeta
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
