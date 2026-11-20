@@ -29,3 +29,8 @@ export function listarAnalisis(filtros = {}) {
   const consulta = parametros.toString()
   return solicitar(`/analisis${consulta ? `?${consulta}` : ''}`)
 }
+
+// Bitácora de la valoración (solo admin): [{ creado_en, quien, que, como }].
+export function obtenerBitacora(id) {
+  return solicitar(`/analisis/${id}/bitacora`)
+}

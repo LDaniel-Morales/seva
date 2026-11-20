@@ -27,6 +27,7 @@ const consulta = computed(() => menu.value.consulta)
 
 <template>
   <div class="app">
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
     <header class="encabezado">
       <img :src="logoClaro" alt="" class="encabezado__logo" />
       <span class="encabezado__nombre">SEVA</span>
@@ -75,7 +76,7 @@ const consulta = computed(() => menu.value.consulta)
         </div>
       </nav>
 
-      <main class="principal">
+      <main id="contenido" class="principal" tabindex="-1">
         <div class="principal__contenido">
           <slot />
         </div>
@@ -98,6 +99,26 @@ const consulta = computed(() => menu.value.consulta)
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+}
+
+.saltar {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  z-index: 80;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--seva-forest-900);
+  font: var(--weight-semibold) 14px var(--font-body);
+}
+
+.saltar:focus {
+  top: 12px;
+}
+
+.principal:focus {
+  box-shadow: none;
 }
 
 .encabezado {

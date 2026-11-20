@@ -59,7 +59,7 @@ function cambiar(valor, activa) {
 .opciones {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-2);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   border: 0;
@@ -67,7 +67,7 @@ function cambiar(valor, activa) {
 }
 
 .opciones__etiqueta {
-  margin-bottom: var(--espacio-2);
+  margin-bottom: var(--space-2);
   padding: 0;
   font: var(--weight-medium) 14px/1.4 var(--font-body);
   color: var(--fg-1);
@@ -76,20 +76,20 @@ function cambiar(valor, activa) {
 .opciones__lista {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-2);
+  gap: var(--space-2);
 }
 
 .opciones__lista--en-linea {
   flex-direction: row;
   flex-wrap: wrap;
-  gap: var(--espacio-3);
+  gap: var(--space-3);
 }
 
 .opcion {
   display: flex;
   align-items: flex-start;
-  gap: var(--espacio-2);
-  padding: var(--espacio-2) var(--espacio-3);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-2);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
@@ -100,13 +100,13 @@ function cambiar(valor, activa) {
 }
 
 .opcion:has(input:checked) {
-  border-color: var(--color-esmeralda);
-  background: var(--color-menta-suave);
+  border-color: var(--seva-emerald-600);
+  background: var(--seva-mint-50);
 }
 
 .opcion input {
   margin-top: 0.25rem;
-  accent-color: var(--color-esmeralda);
+  accent-color: var(--seva-emerald-600);
 }
 
 .opciones__ayuda,
@@ -115,7 +115,7 @@ function cambiar(valor, activa) {
 }
 
 .opciones__ayuda {
-  color: var(--color-texto-suave);
+  color: var(--fg-2);
 }
 
 .opciones__error {
@@ -123,6 +123,6 @@ function cambiar(valor, activa) {
 }
 
 .opciones--error .opcion {
-  border-color: var(--color-error);
+  border-color: var(--seva-error-icon);
 }
 </style>

@@ -140,7 +140,9 @@ describe('ResultadoAnalisis', () => {
     expect(wrapper.find('.resultado__etiqueta').text()).toBe('Método sugerido')
 
     await abrir(wrapper, 'Cálculo')
-    expect(wrapper.text()).toContain('no se calcula')
+    expect(wrapper.find('.sin-calculo').text()).toContain(
+      'SEVA sugiere el método y no calcula el valor',
+    )
   })
 
   it('en el método 6 explica lo que no puede usarse como base', async () => {

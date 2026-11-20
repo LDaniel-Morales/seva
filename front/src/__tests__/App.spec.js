@@ -104,9 +104,12 @@ describe('App', () => {
       'Nueva valoración',
       'Mis valoraciones',
       'Marco legal',
+      'Base de reglas',
       'Cerrar sesión',
     ])
     expect(wrapper.find('.lateral__seccion').text()).toBe('Consulta')
+    expect(wrapper.find('a.saltar').attributes('href')).toBe('#contenido')
+    expect(wrapper.find('main#contenido').exists()).toBe(true)
 
     sesion.usuario = { nombre: 'Admin', rol: 'admin' }
     await flushPromises()
@@ -116,6 +119,7 @@ describe('App', () => {
       'Usuarios',
       'Nueva valoración',
       'Marco legal',
+      'Base de reglas',
       'Cerrar sesión',
     ])
     wrapper.unmount()

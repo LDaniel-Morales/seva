@@ -186,7 +186,7 @@ La del plan inicial, más: la pantalla de la tarjeta está en el prototipo o en 
 | S5 | 19/11 · bloque 1 | 5 | 30 | 15 | 16 |
 | S6 | 19/11 · bloque 2 | 5 | 30 | 14 | 19 |
 | S7 | 20/11 · bloque 3 | 5 | 30 | 12 ✓ | 18 ✓ |
-| S8 | 19/11 · bloque 4 | 5 | 30 | 11 + estabilización | 11 + estabilización |
+| S8 | 20/11 · bloque 4 | 5 | 30 | 11 ✓ | 11 ✓ |
 | | | | **120** | **52** | **59** |
 
 ### Sprint 5 · Fundación visual y contrato
@@ -308,9 +308,9 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E8-T46 · Pasar el panel de inicio al nuevo diseño
 `(2 pts)` · Persona B · S8 · **Should** · Depende de E7-T40, P3 · Rama `feat/new-desing`
-- [ ] Cifras, distribución por método y últimos análisis con los componentes nuevos
-- [ ] Últimos análisis muestran folio y abren el detalle
-- [ ] DoD cumplida
+- [x] Cifras, distribución por método y últimos análisis con los componentes nuevos; se retiran los alias de tokens anteriores al rediseño (`--color-*`, `--espacio-*`, `--radio-*`), que ya nadie usa
+- [x] Últimos análisis muestran folio y abren el detalle (E11-T63)
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -433,12 +433,12 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E10-T58 · Exportar el dictamen a PDF
 `(3 pts)` · Persona A · S8 · **Should** · Depende de E10-T57 · Rama `feat/new-desing`
-- [ ] Botón "Descargar PDF" en el resultado y en el detalle (viene de E10-T57)
-- [ ] Vista imprimible con folio, datos de la operación, método, explicación, desglose, notas y versión de la base (D7)
-- [ ] Hoja de estilos `@media print` sin menú ni botones
-- [ ] Nombre sugerido del archivo: folio
-- [ ] Pasa C06 del backlog del plan inicial a esta tarjeta
-- [ ] DoD cumplida
+- [x] Botón "Descargar PDF" en el resultado y en el detalle (viene de E10-T57): abre `/analisis/{id}/dictamen?imprimir=1` en otra pestaña
+- [x] Vista imprimible con folio, datos de la operación, método, explicación, desglose, notas y versión de la base (D7)
+- [x] Hoja de estilos `@media print` sin menú ni botones
+- [x] Nombre sugerido del archivo: folio (título de la página)
+- [x] Pasa C06 del backlog del plan inicial a esta tarjeta
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -481,13 +481,14 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E11-T63 · Rediseñar el detalle de la valoración
 `(5 pts)` · Persona B · S8 · Must · Depende de E10-T57, E11-T60 · Rama `feat/new-desing`
-- [ ] Encabezado: folio, píldora de estado, "Solo lectura" cuando no es el dueño, método, mercancía y valor
-- [ ] "Continuar valoración" en borradores propios
-- [ ] Pestaña Resumen: datos de la operación, explicación y notas del caso
-- [ ] Pestaña Respuestas: filtro, pregunta, respuesta y artículo, con la que descarta en rojo
-- [ ] Pestaña Cálculo: tabla de conceptos o "Sin cálculo" con su motivo
-- [ ] Pestaña Bitácora (solo admin): cuándo, quién, qué y cómo
-- [ ] DoD cumplida
+- [x] Encabezado: folio, píldora de estado, "Solo lectura" cuando no es el dueño, método, mercancía y valor
+- [x] "Continuar valoración" en borradores propios
+- [x] Pestaña Resumen: datos de la operación, explicación y notas del caso
+- [x] Pestaña Respuestas: filtro, pregunta, respuesta y artículo, con la que descarta en rojo
+- [x] Pestaña Cálculo: tabla de conceptos o "Sin cálculo" con su motivo
+- [x] Pestaña Bitácora (solo admin): cuándo, quién, qué y cómo
+- [x] El detalle vive en `/analisis/{id}` y el asistente pasa a `/analisis/{id}/continuar`; una valoración concluida que se abra en el asistente regresa a su detalle, y al guardarla se abre el detalle. El desglose del cálculo y la lista de respuestas se comparten con el asistente
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -541,12 +542,12 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E13-T69 · Construir la vista Base de reglas
 `(5 pts)` · Persona A · S8 · **Should** · Depende de E13-T68, E7-T41 · Rama `feat/new-desing`
-- [ ] Pestaña Cómo decide: qué es el valor en aduana, las dos capas y el orden de los seis métodos
-- [ ] Pestaña Método 1: tabla de filtros (pregunta, fundamento, descarta si) desde la API
-- [ ] Pestaña Métodos 2 a 6: pregunta clave de cada método y la inversión 4 ↔ 5
-- [ ] Pestaña Cálculo: fórmula y tabla de flete y seguro por Incoterm (SP-02)
-- [ ] Artículos enlazados a Marco legal
-- [ ] DoD cumplida
+- [x] Pestaña Cómo decide: qué es el valor en aduana, las dos capas y el orden de los seis métodos
+- [x] Pestaña Método 1: tabla de filtros (pregunta, ayuda, fundamento y reglas del filtro) desde la API. En lugar de "descarta si" se listan las reglas del filtro con su nombre, para no repetir en el front la lógica del YAML
+- [x] Pestaña Métodos 2 a 6: pregunta clave de cada método y la inversión 4 ↔ 5
+- [x] Pestaña Cálculo: fórmula y tabla de flete y seguro por Incoterm (SP-02)
+- [x] Artículos enlazados a Marco legal
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -556,23 +557,23 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E14-T70 · Probar de punta a punta el caso de referencia en el nuevo diseño
 `(3 pts)` · Persona A · S8 · Must · Depende de E11-T63 · Rama `feat/new-desing`
-- [ ] Login → paso 1 Air Power → F0–F5 favorables → Capa 2 → resultado método 1 sin volver a sumar el embalaje y con la nota de origen preferencial → guardar → aparece concluida en Mis valoraciones
-- [ ] Un caso que cae en la cascada y concluye método 2
-- [ ] Sustituye a E4-T33 del plan inicial si este no se hizo
-- [ ] DoD cumplida
+- [x] Login → paso 1 Air Power → F0–F5 favorables → Capa 2 → resultado método 1 sin volver a sumar el embalaje y con la nota de origen preferencial → guardar → aparece concluida en Mis valoraciones
+- [x] Un caso que cae en la cascada y concluye método 2
+- [x] Sustituye a E4-T33 del plan inicial, que no se hizo. Se prueba por la API con el motor y la base reales (`back/tests/test_recorrido_completo.py`), contestando como el asistente: la primera pregunta pendiente, una a la vez. No se agrega Playwright para no descargar navegadores; el recorrido en la interfaz se revisó a mano en el navegador
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E14-T71 · Revisar accesibilidad y contraste
 `(2 pts)` · Persona B · S8 · Must · Rama `feat/new-desing`
-- [ ] Contraste AA en texto, píldoras y alertas (`#047857` para texto pequeño)
-- [ ] Todo el asistente se usa con teclado; diálogos y paneles atrapan y devuelven el foco
-- [ ] DoD cumplida
+- [x] Contraste AA en texto, píldoras y alertas (`#047857` para texto pequeño). Medido: texto secundario 7.2:1, `--fg-3` 4.5:1 o más, esmeralda 700 5.2:1 o más, píldoras y avisos 7:1 o más; `#059669` solo en bordes (3.8:1) y `#94a3b8` solo en controles desactivados
+- [x] Todo el asistente se usa con teclado; diálogos y paneles atrapan y devuelven el foco. Ajustes: el foco pasa a la pregunta nueva al contestar, el folio de las tablas es un enlace (la fila deja de ser una parada de tabulación sin nombre), anillo de foco en el número de página del visor y enlace "Saltar al contenido"
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E14-T72 · Actualizar la documentación del proyecto
 `(2 pts)` · Persona B · S8 · Must · Rama `feat/new-desing`
-- [ ] README con capturas del nuevo diseño
-- [ ] `CLAUDE.md` §6 (sistema de diseño) y §8 (vistas y endpoints nuevos)
-- [ ] Avisar a E6-T35 (manual de usuario) qué capturas cambian
-- [ ] DoD cumplida
+- [x] README con lo que hace SEVA y capturas del nuevo diseño (`docs/capturas/`)
+- [x] `CLAUDE.md` §6 (sistema de diseño) y §8 (vistas y endpoints nuevos). Es local y no se versiona
+- [x] Avisar a E6-T35 (manual de usuario) qué capturas cambian: nota en su tarjeta de `docs/scrum.md`
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -609,4 +610,4 @@ Continúa la numeración del plan inicial.
 | S5 | Terminado, en revisión (PR hacia `dev`) | 31 / 31 | E7-T38 a E7-T39 entraron en el PR #7; el resto va en el PR del sprint. Base de conocimiento 0.1.2. La ayuda de las preguntas espera revisión del experto. Revisado en el navegador: layout a 1440 y 1024 px, cierre de sesión y "Guardar valoración" |
 | S6 | Terminado, en revisión (PR hacia `dev`) | 33 / 33 | Revisión del PO al inicio: se agregó E7-T73 para depurar el diseño (sin eyebrows, íconos fuera de menús, sombras ni pies de página; resultado en submenús). La referencia pasa a `SEVA Prototipo.dc.html` (SD-01). La columna "Recorrido" se adelantó de E9-T51. Base de conocimiento sin cambios (0.1.2) |
 | S7 | Terminado, en revisión (PR hacia `dev`) | 30 / 30 | Revisión del PO al inicio: Marco legal se copia tal cual de la v2 (íconos en sus controles) y se agrega E9-T74 para capturar las partidas a mano. E11-T61 y E11-T62 van en un solo commit porque comparten la tabla. "Descargar PDF" pasa de E10-T57 a E10-T58. La pregunta de F4 pierde su nota técnica: la base sube a 0.1.3 y se regenera el Anexo C. Revisado en el navegador: Marco legal (búsqueda y `?art=`), partidas, F4, "¿Qué significa esto?", revisión, Capa 2 y resultado del caso Air Power (127,491.00 MXN), Mis valoraciones, Historial general y Usuarios |
-| S8 | Pendiente | — | |
+| S8 | Terminado, en revisión (PR hacia `dev`) | 22 / 22 | El detalle pasa a `/analisis/{id}` y el asistente a `/analisis/{id}/continuar`. El PDF es una vista imprimible con `window.print()` (D7), sin dependencias nuevas. La prueba de punta a punta va por la API con el motor real (sustituye a E4-T33); no se agregó Playwright para no descargar navegadores. Se retiraron los alias de tokens anteriores al rediseño. Revisado en el navegador: detalle y bitácora, dictamen, Base de reglas, Inicio y el asistente con teclado. Base de conocimiento sin cambios (0.1.3) |

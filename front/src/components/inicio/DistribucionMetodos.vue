@@ -25,10 +25,10 @@ const filas = computed(() =>
 <template>
   <p v-if="!total" class="vacio">Aún no hay valoraciones concluidas.</p>
   <table v-else class="distribucion">
-    <caption class="oculto">
+    <caption class="solo-lectores">
       Valoraciones concluidas por método sugerido
     </caption>
-    <thead class="oculto">
+    <thead class="solo-lectores">
       <tr>
         <th scope="col">Método</th>
         <th scope="col">Proporción</th>
@@ -72,10 +72,10 @@ const filas = computed(() =>
 
 .distribucion th {
   width: 45%;
-  padding-right: var(--espacio-4);
+  padding-right: var(--space-4);
   font-weight: 400;
   text-align: left;
-  color: var(--color-texto);
+  color: var(--fg-1);
 }
 
 .distribucion__numero {
@@ -90,22 +90,22 @@ const filas = computed(() =>
 /* Pista recesiva; la barra arranca en la línea base y redondea solo su extremo de dato. */
 .distribucion__pista {
   width: 40%;
-  border-left: 1px solid var(--color-borde);
+  border-left: 1px solid var(--border-1);
 }
 
 .distribucion__barra {
   display: block;
   height: 10px;
   border-radius: 0 4px 4px 0;
-  background: var(--color-esmeralda);
+  background: var(--seva-emerald-600);
 }
 
 tr:hover .distribucion__barra {
-  background: var(--color-bosque);
+  background: var(--seva-forest-900);
 }
 
 .distribucion__valor {
-  padding-left: var(--espacio-3) !important;
+  padding-left: var(--space-3) !important;
   text-align: right;
   white-space: nowrap;
   font-weight: 600;
@@ -113,18 +113,10 @@ tr:hover .distribucion__barra {
 
 .distribucion__valor small {
   font-weight: 400;
-  color: var(--color-texto-suave);
+  color: var(--fg-2);
 }
 
 .vacio {
-  color: var(--color-texto-suave);
-}
-
-.oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  color: var(--fg-2);
 }
 </style>

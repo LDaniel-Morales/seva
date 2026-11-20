@@ -1,7 +1,7 @@
 // Qué incluye el precio según el Incoterm y qué gastos de transporte se suman (art. 65 fr. I).
 // Solo es texto de apoyo: qué se suma realmente lo decide la base de conocimiento.
 // Grupo D se trata como CIF (supuesto SP-02).
-const GRUPOS = [
+export const GRUPOS_INCOTERM = [
   {
     incoterms: ['EXW'],
     incluye: 'nada: la mercancía se recoge en la bodega del vendedor',
@@ -30,7 +30,7 @@ const GRUPOS = [
 ]
 
 export function grupoIncoterm(incoterm) {
-  return GRUPOS.find((grupo) => grupo.incoterms.includes(incoterm)) ?? null
+  return GRUPOS_INCOTERM.find((grupo) => grupo.incoterms.includes(incoterm)) ?? null
 }
 
 // Una línea para la ayuda del campo: "El precio incluye …; se suman …".

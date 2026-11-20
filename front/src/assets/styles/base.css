@@ -123,3 +123,15 @@ kbd {
     animation-duration: 0ms !important;
   }
 }
+
+/* Impresión (dictamen en PDF): fondo blanco y colores de la marca tal cual. */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #fff;
+  }
+}

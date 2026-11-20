@@ -473,7 +473,7 @@ A: E6-T34 · E6-T37 — B: E4-T33 · E6-T35 · E6-T36
 `(3 pts)` · Persona B · S4 · Must · Rama `docs/e6-t35-manual`
 - [ ] Manual del aduanero: nuevo análisis, borradores, historial
 - [ ] Manual del admin: usuarios y vista global
-- [ ] Capturas de la interfaz final
+- [ ] Capturas de la interfaz final. Con el rediseño (`docs/scrum2.md`) cambian todas: login, inicio, asistente (paso 1 con partidas, una pregunta a la vez, revisión, Capa 2 y resultado), Mis valoraciones, Historial general, detalle con pestañas, dictamen en PDF, Usuarios, Marco legal y Base de reglas. Hay capturas de referencia en `docs/capturas/`
 - [ ] DoD cumplida
 
 #### E6-T36 · Preparar la exposición y el guion de demostración
