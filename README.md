@@ -2,6 +2,18 @@
 
 Sistema experto que sugiere el método de valoración aduanera aplicable a una importación en México y, cuando aplica el valor de transacción, calcula el valor en aduana con sus ajustes. Cada conclusión incluye su fundamento legal (Ley Aduanera, arts. 64 a 78).
 
+## Qué hace
+
+- **Asistente por pasos.** Primero se capturan los datos de la operación, con sus partidas a mano o desde FacturIA. Después se contesta una pregunta a la vez: filtros F0 a F5 del método 1 y, si se descarta, la cascada de los métodos 2 a 6. Al final se revisan las respuestas y, si aplica el método 1, se calcula el valor en aduana.
+- **Explicación con fundamento.** Cada regla aplicada cita su artículo y enlaza al visor de la Ley Aduanera. Cada pregunta tiene una ayuda sencilla con ejemplo.
+- **Valoraciones con folio** `SEVA-AAAA-NNNN`, en borrador hasta que se guardan. Tienen un detalle (resumen, respuestas, cálculo y bitácora) y un dictamen imprimible en PDF.
+- **Consulta.** Mis valoraciones para el agente y el historial general para el admin, con búsqueda y filtros. También están el visor de la Ley Aduanera (búsqueda y artículos clave) y la Base de reglas, que explica cómo decide SEVA.
+- **Usuarios.** Solo el admin da de alta, cambia el rol y desactiva usuarios.
+
+| Asistente | Detalle | Marco legal |
+|---|---|---|
+| ![Asistente: una pregunta a la vez con el recorrido de filtros](docs/capturas/asistente.jpg) | ![Detalle de una valoración concluida](docs/capturas/detalle.jpg) | ![Visor de la Ley Aduanera](docs/capturas/marco-legal.jpg) |
+
 ## Estructura
 
 ```
@@ -41,4 +53,4 @@ La configuración se toma de `back/.env` y `front/.env` (ver los `.env.example`)
 
 ## Forma de trabajo
 
-Plan, backlog y convenciones de ramas y commits en [docs/scrum.md](docs/scrum.md).
+Plan, backlog y convenciones de ramas y commits en [docs/scrum.md](docs/scrum.md). El rediseño se planeó en [docs/scrum2.md](docs/scrum2.md).

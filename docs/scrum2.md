@@ -570,10 +570,10 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E14-T72 · Actualizar la documentación del proyecto
 `(2 pts)` · Persona B · S8 · Must · Rama `feat/new-desing`
-- [ ] README con capturas del nuevo diseño
-- [ ] `CLAUDE.md` §6 (sistema de diseño) y §8 (vistas y endpoints nuevos)
-- [ ] Avisar a E6-T35 (manual de usuario) qué capturas cambian
-- [ ] DoD cumplida
+- [x] README con lo que hace SEVA y capturas del nuevo diseño (`docs/capturas/`)
+- [x] `CLAUDE.md` §6 (sistema de diseño) y §8 (vistas y endpoints nuevos). Es local y no se versiona
+- [x] Avisar a E6-T35 (manual de usuario) qué capturas cambian: nota en su tarjeta de `docs/scrum.md`
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
