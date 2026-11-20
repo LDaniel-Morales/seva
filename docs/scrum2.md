@@ -557,10 +557,10 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E14-T70 · Probar de punta a punta el caso de referencia en el nuevo diseño
 `(3 pts)` · Persona A · S8 · Must · Depende de E11-T63 · Rama `feat/new-desing`
-- [ ] Login → paso 1 Air Power → F0–F5 favorables → Capa 2 → resultado método 1 sin volver a sumar el embalaje y con la nota de origen preferencial → guardar → aparece concluida en Mis valoraciones
-- [ ] Un caso que cae en la cascada y concluye método 2
-- [ ] Sustituye a E4-T33 del plan inicial si este no se hizo
-- [ ] DoD cumplida
+- [x] Login → paso 1 Air Power → F0–F5 favorables → Capa 2 → resultado método 1 sin volver a sumar el embalaje y con la nota de origen preferencial → guardar → aparece concluida en Mis valoraciones
+- [x] Un caso que cae en la cascada y concluye método 2
+- [x] Sustituye a E4-T33 del plan inicial, que no se hizo. Se prueba por la API con el motor y la base reales (`back/tests/test_recorrido_completo.py`), contestando como el asistente: la primera pregunta pendiente, una a la vez. No se agrega Playwright para no descargar navegadores; el recorrido en la interfaz se revisó a mano en el navegador
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E14-T71 · Revisar accesibilidad y contraste
 `(2 pts)` · Persona B · S8 · Must · Rama `feat/new-desing`
