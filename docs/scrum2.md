@@ -542,12 +542,12 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E13-T69 · Construir la vista Base de reglas
 `(5 pts)` · Persona A · S8 · **Should** · Depende de E13-T68, E7-T41 · Rama `feat/new-desing`
-- [ ] Pestaña Cómo decide: qué es el valor en aduana, las dos capas y el orden de los seis métodos
-- [ ] Pestaña Método 1: tabla de filtros (pregunta, fundamento, descarta si) desde la API
-- [ ] Pestaña Métodos 2 a 6: pregunta clave de cada método y la inversión 4 ↔ 5
-- [ ] Pestaña Cálculo: fórmula y tabla de flete y seguro por Incoterm (SP-02)
-- [ ] Artículos enlazados a Marco legal
-- [ ] DoD cumplida
+- [x] Pestaña Cómo decide: qué es el valor en aduana, las dos capas y el orden de los seis métodos
+- [x] Pestaña Método 1: tabla de filtros (pregunta, ayuda, fundamento y reglas del filtro) desde la API. En lugar de "descarta si" se listan las reglas del filtro con su nombre, para no repetir en el front la lógica del YAML
+- [x] Pestaña Métodos 2 a 6: pregunta clave de cada método y la inversión 4 ↔ 5
+- [x] Pestaña Cálculo: fórmula y tabla de flete y seguro por Incoterm (SP-02)
+- [x] Artículos enlazados a Marco legal
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 

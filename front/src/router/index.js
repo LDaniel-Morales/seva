@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useSesionStore } from '@/stores/sesion'
 import { inicioPara } from '@/utils/navegacion'
 import AnalisisView from '@/views/AnalisisView.vue'
+import BaseReglasView from '@/views/BaseReglasView.vue'
 import DetalleAnalisisView from '@/views/DetalleAnalisisView.vue'
 import DictamenView from '@/views/DictamenView.vue'
 import HistorialView from '@/views/HistorialView.vue'
@@ -40,6 +41,7 @@ export const routes = [
     // /marco-legal?art=64 abre el visor en ese artículo.
     props: (ruta) => ({ articulo: Number(ruta.query.art) || null }),
   },
+  { path: '/base-reglas', name: 'base-reglas', component: BaseReglasView },
   {
     path: '/login',
     name: 'login',

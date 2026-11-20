@@ -104,6 +104,7 @@ describe('App', () => {
       'Nueva valoración',
       'Mis valoraciones',
       'Marco legal',
+      'Base de reglas',
       'Cerrar sesión',
     ])
     expect(wrapper.find('.lateral__seccion').text()).toBe('Consulta')
@@ -116,6 +117,7 @@ describe('App', () => {
       'Usuarios',
       'Nueva valoración',
       'Marco legal',
+      'Base de reglas',
       'Cerrar sesión',
     ])
     wrapper.unmount()
