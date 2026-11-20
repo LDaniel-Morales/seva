@@ -391,10 +391,10 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T55 · Mostrar las preguntas de Capa 2 en el nuevo estilo
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T50 · Rama `feat/new-desing`
-- [ ] Preguntas de montos (incrementables y no integrables) en la fase "Cálculo" del paso 2 (H4)
-- [ ] `CurrencyInput` en la moneda de la factura; 0 si no aplica
-- [ ] Ayuda por Incoterm de qué gastos de transporte ya incluye el precio
-- [ ] DoD cumplida
+- [x] Preguntas de montos en la fase "Cálculo" del paso 2 (H4), agrupadas en Incrementables (art. 65) y No integrables (art. 66) según el artículo de su ayuda, con "¿Qué significa esto?" por concepto
+- [x] Monto en la moneda de la factura; vacío cuenta como 0. Se retira `PreguntasForm`, que ya no se usa
+- [x] Ayuda por Incoterm de qué gastos de transporte ya incluye el precio
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T74 · Capturar las partidas a mano
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T48 · Rama `feat/sprint-7`
@@ -403,7 +403,7 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 - [x] Importe sugerido (cantidad × precio unitario) y suma calculados con texto decimal; aviso si la suma no coincide con el precio pagado (no bloquea)
 - [x] Las partidas que lleguen en la entrada (FacturIA) se muestran en la misma tabla y se pueden corregir
 - [x] Se envían en `factura.partidas` del contrato 1.1, sin cambiar el esquema
-- [ ] DoD cumplida (al fusionar el PR)
+- [ ] DoD cumplida (al fusionar el PR) (al fusionar el PR)
 
 ---
 

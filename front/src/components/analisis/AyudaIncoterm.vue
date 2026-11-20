@@ -14,6 +14,6 @@ const grupo = computed(() => grupoIncoterm(props.incoterm))
 
 <template>
   <BaseAlert v-if="grupo" tono="info" :titulo="`Incoterm ${incoterm}: ${grupo.sumar}`">
-    El precio ya incluye {{ grupo.incluye }}. Si un concepto no aplica, escriba 0.
+    El precio ya incluye {{ grupo.incluye }}. Deje vacío lo que no aplique: cuenta como 0.
   </BaseAlert>
 </template>

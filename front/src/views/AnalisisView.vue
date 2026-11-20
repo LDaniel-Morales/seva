@@ -5,14 +5,13 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { concluirAnalisis, obtenerAnalisis, responderAnalisis } from '@/api/analisis'
 import { obtenerPreguntas } from '@/api/conocimiento'
 import BaseButton from '@/components/BaseButton.vue'
-import BaseCard from '@/components/BaseCard.vue'
 import BaseDialog from '@/components/BaseDialog.vue'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BasePill from '@/components/BasePill.vue'
+import CalculoForm from '@/components/analisis/CalculoForm.vue'
 import AyudaIncoterm from '@/components/analisis/AyudaIncoterm.vue'
 import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
 import PreguntaActual from '@/components/analisis/PreguntaActual.vue'
-import PreguntasForm from '@/components/analisis/PreguntasForm.vue'
 import RecorridoAsistente from '@/components/analisis/RecorridoAsistente.vue'
 import RevisionRespuestas from '@/components/analisis/RevisionRespuestas.vue'
 import ResultadoAnalisis from '@/components/analisis/ResultadoAnalisis.vue'
@@ -249,14 +248,12 @@ watch(() => route.params.id, cargar, { immediate: true })
           <template v-else-if="enCalculo">
             <p class="asistente__ruta">Cálculo del valor en aduana</p>
             <AyudaIncoterm :incoterm="analisis.entrada.factura.incoterm" />
-            <BaseCard>
-              <PreguntasForm
-                :preguntas="preguntas"
-                :enviando="enviando"
-                texto-enviar="Calcular valor en aduana"
-                @enviar="responder"
-              />
-            </BaseCard>
+            <CalculoForm
+              :preguntas="preguntas"
+              :moneda="analisis.entrada.factura.moneda"
+              :enviando="enviando"
+              @enviar="responder"
+            />
           </template>
         </div>
         <RecorridoAsistente :grupos="recorrido.grupos" @corregir="(hecho) => (editando = hecho)" />
