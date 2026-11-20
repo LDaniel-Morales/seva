@@ -117,6 +117,10 @@ describe('AnalisisView', () => {
     expect(wrapper.find('.revision').text()).toContain('SEVA determina el método 1')
     await boton(wrapper, 'Ver resultado').trigger('click')
     expect(wrapper.find('[aria-current="step"]').text()).toContain('Resultado')
+    // "Revisar respuestas" regresa a la revisión.
+    await boton(wrapper, 'Revisar respuestas').trigger('click')
+    expect(wrapper.find('.revision').exists()).toBe(true)
+    await boton(wrapper, 'Ver resultado').trigger('click')
     expect(wrapper.text()).toContain('Método 1, Valor de transacción')
     expect(wrapper.text()).toContain('$ 127,491.00')
   })

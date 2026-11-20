@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue'
 
 import BaseTabs from '@/components/BaseTabs.vue'
+import CitaLey from '@/components/CitaLey.vue'
 import { FUNDAMENTO_METODO, METODOS, citaCorta } from '@/utils/etiquetas'
-import { formatearMonto } from '@/utils/montos'
+import { formatearMonto, sumarMontos } from '@/utils/montos'
 
 // Resultado tal como se generó. Arriba, el método y el valor; abajo, en submenús, la
 // explicación (reglas aplicadas en orden), el cálculo, las notas y los datos de la factura.
@@ -32,6 +33,11 @@ const pestanas = computed(() =>
   ].filter(Boolean),
 )
 const pestana = ref('explicacion')
+// Los incrementables se muestran como una sola fila con su suma; se despliegan al pedirlo.
+const verIncrementables = ref(false)
+const notaSinCalculo = computed(() =>
+  metodo.value === 6 ? props.resultado.notas.find((n) => n.regla?.startsWith('CM-M6')) : null,
+)
 
 const filasCalculo = computed(() => {
   if (!valor.value) return []
@@ -44,14 +50,26 @@ const filasCalculo = computed(() => {
       importe: `${formatearMonto(factura.value.precio_total)} ${valor.value.moneda}`,
     })
   }
-  for (const ajuste of props.resultado.incrementables) {
-    const cita = citaCorta(ajuste.fundamento)
+  const incrementables = props.resultado.incrementables
+  if (incrementables.length) {
     filas.push({
       signo: '+',
-      concepto: ajuste.descripcion,
-      cita,
-      importe: formatearMonto(ajuste.monto),
+      concepto: `Incrementables (${incrementables.length})`,
+      cita: 'Art. 65 LA',
+      importe: formatearMonto(sumarMontos(incrementables.map((a) => a.monto))),
+      plegable: true,
     })
+    if (verIncrementables.value) {
+      for (const ajuste of incrementables) {
+        filas.push({
+          signo: '',
+          concepto: ajuste.descripcion,
+          cita: citaCorta(ajuste.fundamento),
+          importe: formatearMonto(ajuste.monto),
+          detalle: true,
+        })
+      }
+    }
   }
   for (const ajuste of props.resultado.no_integrables) {
     const cita = citaCorta(ajuste.fundamento)
@@ -89,9 +107,11 @@ function siNo(dato) {
   <div class="resultado">
     <header class="resultado__encabezado">
       <div class="resultado__metodo">
-        <span class="resultado__etiqueta">Método aplicable</span>
+        <span class="resultado__etiqueta">
+          {{ metodo === 1 ? 'Método aplicable' : 'Método sugerido' }}
+        </span>
         <h2 class="resultado__nombre">Método {{ metodo }}, {{ METODOS[metodo] }}</h2>
-        <span class="mono resultado__base">{{ FUNDAMENTO_METODO[metodo] }}</span>
+        <CitaLey :cita="FUNDAMENTO_METODO[metodo]" class="resultado__base" />
       </div>
       <div class="resultado__valor">
         <span class="resultado__valor-etiqueta">Valor en aduana</span>
@@ -111,9 +131,7 @@ function siNo(dato) {
               <span class="explicacion__nombre">{{ paso.nombre }}.</span>
               {{ paso.explicacion }}
             </span>
-            <span class="mono explicacion__cita" :title="paso.fundamento">
-              {{ citaCorta(paso.fundamento) }}
-            </span>
+            <CitaLey :cita="citaCorta(paso.fundamento)" :completo="paso.fundamento" />
           </li>
         </ol>
 
@@ -128,13 +146,28 @@ function siNo(dato) {
               v-for="(fila, i) in filasCalculo"
               :key="i"
               class="calculo__fila"
-              :class="{ 'calculo__fila--fuerte': fila.fuerte }"
+              :class="{
+                'calculo__fila--fuerte': fila.fuerte,
+                'calculo__fila--detalle': fila.detalle,
+              }"
               role="row"
             >
               <span class="mono calculo__signo" role="cell">{{ fila.signo }}</span>
               <span role="cell">
-                {{ fila.concepto }}
-                <span v-if="fila.cita" class="mono calculo__cita">{{ fila.cita }}</span>
+                <button
+                  v-if="fila.plegable"
+                  type="button"
+                  class="calculo__plegar"
+                  :aria-expanded="verIncrementables"
+                  @click="verIncrementables = !verIncrementables"
+                >
+                  {{ fila.concepto }}
+                  <span class="calculo__plegar-texto">
+                    {{ verIncrementables ? 'Ocultar' : 'Ver detalle' }}
+                  </span>
+                </button>
+                <template v-else>{{ fila.concepto }}</template>
+                <CitaLey v-if="fila.cita" :cita="fila.cita" class="calculo__cita" />
               </span>
               <span class="mono calculo__importe" role="cell">{{ fila.importe }}</span>
             </div>
@@ -146,18 +179,19 @@ function siNo(dato) {
               </span>
             </div>
           </div>
-          <p v-else class="lineas sin-calculo">
-            SEVA sugiere el método aplicable. El valor se determina con la información que exige ese
-            método y no se calcula.
-          </p>
+          <div v-else class="lineas sin-calculo">
+            <p>
+              SEVA sugiere el método aplicable. El valor se determina con la información que exige
+              ese método y no se calcula.
+            </p>
+            <p v-if="notaSinCalculo">{{ notaSinCalculo.texto }}</p>
+          </div>
         </template>
 
         <ul v-else-if="activa === 'notas'" class="lineas notas">
           <li v-for="(nota, i) in notas" :key="i" class="notas__nota">
             <span>{{ nota.texto }}</span>
-            <span class="mono explicacion__cita" :title="nota.fundamento">
-              {{ citaCorta(nota.fundamento) }}
-            </span>
+            <CitaLey :cita="citaCorta(nota.fundamento)" :completo="nota.fundamento" />
           </li>
         </ul>
 
@@ -214,9 +248,7 @@ function siNo(dato) {
 
 .resultado__etiqueta {
   color: var(--fg-accent);
-  font: var(--weight-semibold) 12px var(--font-body);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: var(--weight-semibold) 14px var(--font-body);
 }
 
 .resultado__nombre {
@@ -227,7 +259,7 @@ function siNo(dato) {
 }
 
 .resultado__base {
-  color: var(--fg-2);
+  justify-self: start;
   font-size: 13px;
 }
 
@@ -292,12 +324,6 @@ function siNo(dato) {
   font-weight: var(--weight-semibold);
 }
 
-.explicacion__cita {
-  color: var(--fg-2);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
 .calculo {
   max-width: 640px;
   overflow: hidden;
@@ -344,8 +370,37 @@ function siNo(dato) {
 .calculo__cita {
   display: block;
   margin-top: 2px;
+}
+
+.calculo__fila--detalle {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-top-style: dashed;
   color: var(--fg-2);
-  font-size: 12px;
+  font-size: 13px;
+}
+
+.calculo__fila--detalle > span:nth-child(2) {
+  padding-left: 14px;
+}
+
+.calculo__plegar {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calculo__plegar-texto {
+  margin-left: 8px;
+  color: var(--seva-emerald-700);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .calculo__importe {
@@ -359,6 +414,8 @@ function siNo(dato) {
 }
 
 .sin-calculo {
+  display: grid;
+  gap: 12px;
   max-width: 640px;
   padding-top: 14px;
   color: var(--fg-2);

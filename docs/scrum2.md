@@ -422,17 +422,18 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E10-T57 · Construir la pantalla de resultado
 `(5 pts)` · Persona B · S7 · Must · Depende de E10-T56, E9-T51 · Rama `feat/new-desing`
-- [ ] Método con píldora "Aplica" (método 1) o "Método sugerido" (2 a 6) y fundamento
-- [ ] Valor en aduana en MXN destacado; "Sin cálculo" en los métodos 2 a 6
-- [ ] Explicación con cada artículo como enlace a Marco legal
-- [ ] Desglose: precio, incrementables plegables, no integrables, subtotal, tipo de cambio y total, a partir del desglose del motor (H9)
-- [ ] Método 6: lista de lo que no puede usarse como base, tomada de las notas del motor (H10)
-- [ ] "Revisar respuestas", "Descargar PDF" y "Guardar valoración" con diálogo de confirmación
-- [ ] Componente reutilizable en el detalle
-- [ ] DoD cumplida
+- [x] "Método aplicable" (método 1) o "Método sugerido" (2 a 6) y fundamento, como texto y sin píldora para seguir la depuración de E7-T73
+- [x] Valor en aduana en MXN destacado; "Sin cálculo" en los métodos 2 a 6
+- [x] Cada cita de la Ley Aduanera (explicación, cálculo, notas y fundamento del método) enlaza a Marco legal
+- [x] Desglose: precio, incrementables plegables, no integrables, subtotal, tipo de cambio y total, a partir del desglose del motor (H9)
+- [x] Método 6: lista de lo que no puede usarse como base, tomada de las notas del motor (H10)
+- [x] "Revisar respuestas" y "Guardar valoración" con diálogo de confirmación. "Descargar PDF" pasa a E10-T58, que es donde se genera el PDF
+- [x] Componente reutilizable en el detalle
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E10-T58 · Exportar el dictamen a PDF
 `(3 pts)` · Persona A · S8 · **Should** · Depende de E10-T57 · Rama `feat/new-desing`
+- [ ] Botón "Descargar PDF" en el resultado y en el detalle (viene de E10-T57)
 - [ ] Vista imprimible con folio, datos de la operación, método, explicación, desglose, notas y versión de la base (D7)
 - [ ] Hoja de estilos `@media print` sin menú ni botones
 - [ ] Nombre sugerido del archivo: folio

@@ -201,8 +201,13 @@ watch(() => route.params.id, cargar, { immediate: true })
 
       <template v-if="completo && !enRevision">
         <ResultadoAnalisis :resultado="resultado" :entrada="analisis.entrada" />
-        <div v-if="!concluido && esPropio" class="vista__acciones">
-          <BaseButton @click="confirmandoGuardar = true">Guardar valoración</BaseButton>
+        <div v-if="!concluido" class="vista__acciones">
+          <BaseButton v-if="filasRevision.length" variante="secundario" @click="revisado = false">
+            Revisar respuestas
+          </BaseButton>
+          <BaseButton v-if="esPropio" @click="confirmandoGuardar = true">
+            Guardar valoración
+          </BaseButton>
         </div>
         <BaseDialog
           :abierto="confirmandoGuardar"
@@ -301,6 +306,7 @@ watch(() => route.params.id, cargar, { immediate: true })
 
 .vista__acciones {
   display: flex;
+  gap: var(--space-3);
   justify-content: flex-end;
   margin-top: var(--space-8);
 }

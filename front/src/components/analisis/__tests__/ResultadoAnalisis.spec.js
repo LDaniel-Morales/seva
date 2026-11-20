@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount as montarSinRouter } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import { routes } from '@/router'
 
 import ResultadoAnalisis from '../ResultadoAnalisis.vue'
+
+// Las citas de la ley son enlaces, así que el componente necesita el router.
+const mount = (componente, opciones = {}) =>
+  montarSinRouter(componente, {
+    ...opciones,
+    global: { plugins: [createRouter({ history: createMemoryHistory(), routes })] },
+  })
 
 const RESULTADO = {
   metodo_sugerido: 1,
@@ -68,7 +78,9 @@ describe('ResultadoAnalisis', () => {
     expect(wrapper.find('[aria-selected="true"]').text()).toBe('Explicación')
     expect(paso.text()).toContain('Sin restricciones.')
     expect(paso.text()).toContain('El vendedor no impone restricciones.')
-    expect(paso.find('.explicacion__cita').text()).toBe('Art. 67 fr. I LA')
+    const cita = paso.find('a.cita')
+    expect(cita.text()).toBe('Art. 67 fr. I LA')
+    expect(cita.attributes('href')).toBe('/marco-legal?art=67')
   })
 
   it('el cálculo desglosa precio, ajustes, tipo de cambio y valor', async () => {
@@ -79,10 +91,16 @@ describe('ResultadoAnalisis', () => {
     const filas = wrapper.findAll('.calculo__fila').map((f) => f.text().replace(/\s+/g, ''))
 
     expect(filas).toContain('PreciopagadoArt.64LA4,821.00EUR')
-    expect(filas.some((f) => f.startsWith('+Segurodetransporte'))).toBe(true)
-    expect(filas).toContain('=Subtotal6,071.00EUR')
-    expect(filas).toContain('×TipodecambioArt.56LA21.0000')
-    expect(filas.at(-1)).toBe('=Valorenaduana127,491.00MXN')
+    // Los incrementables van plegados en una fila con su suma.
+    expect(filas).toContain('+Incrementables(1)VerdetalleArt.65LA25.00')
+    expect(filas.some((f) => f.startsWith('Segurodetransporte'))).toBe(false)
+    await wrapper.find('.calculo__plegar').trigger('click')
+    expect(wrapper.find('.calculo__plegar').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('.calculo__fila--detalle').text()).toContain('Seguro de transporte')
+    const visibles = wrapper.findAll('.calculo__fila').map((f) => f.text().replace(/\s+/g, ''))
+    expect(visibles).toContain('=Subtotal6,071.00EUR')
+    expect(visibles).toContain('×TipodecambioArt.56LA21.0000')
+    expect(visibles.at(-1)).toBe('=Valorenaduana127,491.00MXN')
   })
 
   it('las notas incluyen los métodos descartados', async () => {
@@ -119,7 +137,22 @@ describe('ResultadoAnalisis', () => {
     expect(wrapper.find('.resultado__cifra').text()).toBe('Sin cálculo')
     expect(wrapper.findAll('[role="tab"]').map((t) => t.text())).toEqual(['Explicación', 'Cálculo'])
 
+    expect(wrapper.find('.resultado__etiqueta').text()).toBe('Método sugerido')
+
     await abrir(wrapper, 'Cálculo')
     expect(wrapper.text()).toContain('no se calcula')
+  })
+
+  it('en el método 6 explica lo que no puede usarse como base', async () => {
+    const nota = {
+      texto: 'No pueden usarse como base: precios de mercancías producidas en México.',
+      regla: 'CM-M6-01',
+      fundamento: 'Art. 78 LA',
+    }
+    const resultado = { ...RESULTADO, metodo_sugerido: 6, valor_aduana: null, notas: [nota] }
+    const wrapper = mount(ResultadoAnalisis, { props: { resultado } })
+
+    await abrir(wrapper, 'Cálculo')
+    expect(wrapper.find('.sin-calculo').text()).toContain(nota.texto)
   })
 })
