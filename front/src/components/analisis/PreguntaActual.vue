@@ -1,10 +1,13 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import BaseButton from '@/components/BaseButton.vue'
+import BaseDrawer from '@/components/BaseDrawer.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseOptions from '@/components/BaseOptions.vue'
 import { citaCorta, opcionesDe } from '@/utils/etiquetas'
+import { articuloDeLey } from '@/utils/ley'
 import { normalizarMonto } from '@/utils/montos'
 import SupuestosVinculacion from './SupuestosVinculacion.vue'
 
@@ -21,6 +24,9 @@ const props = defineProps({
 const emit = defineEmits(['responder', 'anterior'])
 
 const seleccion = ref([])
+const explicando = ref(false)
+const cita = computed(() => props.pregunta.ayuda?.articulo ?? citaCorta(props.pregunta.fundamento))
+const articulo = computed(() => articuloDeLey(cita.value))
 const texto = ref('')
 
 watch(
@@ -43,9 +49,7 @@ function responderTexto() {
     <p v-if="ruta" class="pregunta__ruta">{{ ruta }}</p>
     <h2 class="pregunta__texto">{{ pregunta.texto }}</h2>
     <div class="pregunta__apoyo">
-      <span class="mono pregunta__cita">
-        {{ pregunta.ayuda?.articulo ?? citaCorta(pregunta.fundamento) }}
-      </span>
+      <span class="mono pregunta__cita">{{ cita }}</span>
       <p v-if="pregunta.ayuda" class="pregunta__ayuda">{{ pregunta.ayuda.simple }}</p>
     </div>
 
@@ -118,7 +122,17 @@ function responderTexto() {
       </div>
     </form>
 
-    <p class="pregunta__estado" role="status">{{ ocupado ? 'Evaluando reglas…' : '' }}</p>
+    <div class="pregunta__estado">
+      <button
+        v-if="pregunta.ayuda"
+        type="button"
+        class="pregunta__explicar"
+        @click="explicando = true"
+      >
+        ¿Qué significa esto?
+      </button>
+      <span role="status">{{ ocupado ? 'Evaluando reglas…' : '' }}</span>
+    </div>
 
     <div class="pregunta__pie">
       <BaseButton
@@ -131,6 +145,27 @@ function responderTexto() {
       </BaseButton>
       <span class="pregunta__conteo">{{ conteo }}</span>
     </div>
+
+    <BaseDrawer :abierto="explicando" titulo="¿Qué significa esto?" @cerrar="explicando = false">
+      <div v-if="pregunta.ayuda" class="explicacion">
+        <p class="explicacion__pregunta">{{ pregunta.texto }}</p>
+        <p class="explicacion__texto">{{ pregunta.ayuda.simple }}</p>
+        <div v-if="pregunta.ayuda.ejemplo" class="explicacion__bloque">
+          <span class="explicacion__etiqueta">Ejemplo</span>
+          <p class="explicacion__ejemplo">{{ pregunta.ayuda.ejemplo }}</p>
+        </div>
+        <div class="explicacion__bloque explicacion__ley">
+          <span class="mono explicacion__cita">{{ cita }}</span>
+          <RouterLink
+            v-if="articulo"
+            :to="{ name: 'marco-legal', query: { art: articulo } }"
+            class="explicacion__enlace"
+          >
+            Ver artículo en Marco legal
+          </RouterLink>
+        </div>
+      </div>
+    </BaseDrawer>
   </div>
 </template>
 
@@ -236,9 +271,79 @@ function responderTexto() {
 }
 
 .pregunta__estado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   min-height: 24px;
   color: var(--fg-2);
   font-size: 14px;
+}
+
+.pregunta__explicar,
+.explicacion__enlace {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--seva-emerald-700);
+  font: var(--weight-medium) 14px var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pregunta__explicar:hover,
+.explicacion__enlace:hover {
+  color: var(--seva-forest-900);
+}
+
+.explicacion {
+  display: grid;
+  gap: 18px;
+}
+
+.explicacion__pregunta {
+  color: var(--fg-1);
+  font: var(--weight-semibold) 16px/1.45 var(--font-body);
+}
+
+.explicacion__texto {
+  color: var(--fg-1);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.explicacion__bloque {
+  display: grid;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-1);
+}
+
+.explicacion__etiqueta {
+  color: var(--fg-2);
+  font: var(--weight-semibold) 13px var(--font-body);
+}
+
+.explicacion__ejemplo {
+  color: var(--fg-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.explicacion__ley {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.explicacion__cita {
+  color: var(--fg-2);
+  font-size: 13px;
+}
+
+.explicacion__enlace {
+  font-weight: var(--weight-semibold);
 }
 
 .pregunta__pie {

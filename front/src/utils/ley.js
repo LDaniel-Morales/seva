@@ -75,3 +75,13 @@ export function articuloEnCurso(indice, pagina) {
   }
   return actual
 }
+
+// Número del primer artículo de la Ley Aduanera citado ("Art. 67 fr. IV LA" → 67).
+// Las citas de otras leyes (CFF, Acuerdo de la OMC) no se abren en Marco legal.
+export function articuloDeLey(cita) {
+  for (const parte of String(cita ?? '').split(';')) {
+    const coincidencia = parte.match(/Arts?\.\s*(\d+)\b.*\bLA\b/)
+    if (coincidencia) return Number(coincidencia[1])
+  }
+  return null
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { articuloEnCurso, buscarEnLey, indexarArticulos, sinAcentos } from '../ley'
+import { articuloDeLey, articuloEnCurso, buscarEnLey, indexarArticulos, sinAcentos } from '../ley'
 
 const textos = [
   'LEY ADUANERA Ultima Reforma DOF',
@@ -47,5 +47,20 @@ describe('ley', () => {
     expect(articuloEnCurso(indice, 1)).toBeNull()
     expect(articuloEnCurso(indice, 2)).toBe(65)
     expect(articuloEnCurso(indice, 3)).toBe(66)
+  })
+})
+
+describe('articuloDeLey', () => {
+  it('toma el primer artículo de la Ley Aduanera de la cita', () => {
+    expect(articuloDeLey('Art. 67 fr. IV LA')).toBe(67)
+    expect(articuloDeLey('Art. 56 LA; Art. 20 CFF')).toBe(56)
+    expect(articuloDeLey('Art. 20 CFF; Art. 56 LA')).toBe(56)
+    expect(articuloDeLey('Arts. 65 fr. I inciso d) y 66 LA')).toBe(65)
+  })
+
+  it('no devuelve nada si la cita no es de la Ley Aduanera', () => {
+    expect(articuloDeLey('Art. 20 CFF')).toBeNull()
+    expect(articuloDeLey('Art. 1.2 Acuerdo OMC')).toBeNull()
+    expect(articuloDeLey(undefined)).toBeNull()
   })
 })

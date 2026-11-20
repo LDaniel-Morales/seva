@@ -385,9 +385,9 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T54 · Mostrar "¿Qué significa esto?"
 `(2 pts)` · Persona B · S7 · Must · Depende de E9-T53, E7-T41 · Rama `feat/new-desing`
-- [ ] Panel lateral con la pregunta, la explicación simple, el ejemplo y el artículo
-- [ ] "Ver artículo en Marco legal" abre el visor en ese artículo (E13-T67)
-- [ ] DoD cumplida
+- [x] Panel lateral con la pregunta, la explicación simple, el ejemplo y el artículo
+- [x] "Ver artículo en Marco legal" abre el visor en ese artículo (E13-T67); no aparece si la cita no es de la Ley Aduanera (p. ej. tipo de cambio, art. 20 CFF)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T55 · Mostrar las preguntas de Capa 2 en el nuevo estilo
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T50 · Rama `feat/new-desing`
