@@ -361,10 +361,10 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T51 · Agregar la columna de respuestas y la revisión
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T49, E9-T50 · Rama `feat/new-desing`
-- [ ] Columna "Respuestas" agrupada por fase, con la respuesta que descarta en rojo
-- [ ] Clic en una respuesta la abre para corregirla (E9-T49)
-- [ ] Al terminar: "SEVA determina el método n", "Puede corregir cualquier respuesta…" y "Ver resultado"
-- [ ] DoD cumplida
+- [x] Pantalla "Respuestas registradas" al terminar la aplicabilidad: filtro, pregunta, respuesta, artículo y "Cambiar"; la respuesta que descarta, en rojo (la columna lateral ya es el "Recorrido" de E9-T50)
+- [x] "Cambiar" abre la respuesta para corregirla (E9-T49) y regresa a la revisión
+- [x] "Con estas respuestas, SEVA determina el método n…" y "Ver resultado" (o "Continuar con el cálculo" si falta la Capa 2)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T52 · Capturar los supuestos de vinculación
 `(2 pts)` · Persona B · S7 · Must · Depende de E9-T50 · Rama `feat/new-desing`

@@ -1,3 +1,5 @@
+import { opcionesDe } from './etiquetas'
+
 // Recorrido del asistente (columna derecha del prototipo): qué filtro o método se está
 // contestando y cómo se respondió cada uno. Es solo presentación: el orden y lo que falta
 // preguntar lo decide el motor (preguntas pendientes); aquí se agrupan sus hechos.
@@ -122,4 +124,32 @@ export function construirRecorrido({
 export function hechosDelRecorrido(respuestas = {}) {
   const todos = GRUPOS.flatMap((grupo) => grupo.elementos.flatMap((elemento) => elemento.hechos))
   return Object.keys(respuestas).filter((hecho) => todos.includes(hecho))
+}
+
+function textoDe(hecho, valor) {
+  if (typeof valor === 'string') {
+    const opcion = opcionesDe(hecho, [valor])[0]
+    return opcion?.texto ?? valor
+  }
+  return textoRespuesta(valor)
+}
+
+// Filas de "Respuestas registradas": cada respuesta de aplicabilidad con su pregunta y su
+// artículo (del catálogo), en el orden del recorrido. "descarta" marca la respuesta con la que
+// el filtro descartó un método.
+export function filasDeRevision({ respuestas = {}, catalogo = {}, descartes = [] }) {
+  const { grupos } = construirRecorrido({ respuestas, descartes })
+  return grupos.flatMap((grupo) =>
+    grupo.elementos.flatMap((elemento) => {
+      const contestados = elemento.hechos.filter((hecho) => hecho in respuestas)
+      return contestados.map((hecho, i) => ({
+        id: elemento.id,
+        hecho,
+        pregunta: catalogo[hecho]?.texto ?? elemento.etiqueta,
+        respuesta: textoDe(hecho, respuestas[hecho]),
+        articulo: catalogo[hecho]?.ayuda?.articulo ?? '',
+        descarta: elemento.descarta && i === contestados.length - 1,
+      }))
+    }),
+  )
 }

@@ -14,11 +14,12 @@ import PasosAnalisis from '@/components/analisis/PasosAnalisis.vue'
 import PreguntaActual from '@/components/analisis/PreguntaActual.vue'
 import PreguntasForm from '@/components/analisis/PreguntasForm.vue'
 import RecorridoAsistente from '@/components/analisis/RecorridoAsistente.vue'
+import RevisionRespuestas from '@/components/analisis/RevisionRespuestas.vue'
 import ResultadoAnalisis from '@/components/analisis/ResultadoAnalisis.vue'
 import { useAvisosStore } from '@/stores/avisos'
 import { useSesionStore } from '@/stores/sesion'
 import { citaCorta } from '@/utils/etiquetas'
-import { construirRecorrido, hechosDelRecorrido, rutaDe } from '@/utils/recorrido'
+import { construirRecorrido, filasDeRevision, hechosDelRecorrido, rutaDe } from '@/utils/recorrido'
 
 const route = useRoute()
 const router = useRouter()
@@ -37,7 +38,6 @@ const completo = computed(() => resultado.value?.estado === 'completo')
 const concluido = computed(() => analisis.value?.estado === 'completo')
 const preguntas = computed(() => resultado.value?.preguntas_pendientes ?? [])
 const capa = computed(() => preguntas.value[0]?.capa ?? 'C1')
-const pasoActual = computed(() => (completo.value ? 'resultado' : capa.value))
 const descarteMetodo1 = computed(() =>
   resultado.value?.metodos_descartados.find((descarte) => descarte.metodo === 1),
 )
@@ -74,11 +74,36 @@ const inicioCascada = computed(
     ubicacion.value?.grupo.id === 'CM' && ubicacion.value.posicion === 1 && descarteMetodo1.value,
 )
 
+// Al terminar la aplicabilidad (falta solo el cálculo o ya hay resultado) se muestran las
+// respuestas registradas antes de seguir. "revisado" se vuelve a apagar con "Revisar respuestas".
+const revisado = ref(false)
+const filasRevision = computed(() =>
+  filasDeRevision({
+    respuestas: respuestas.value,
+    catalogo: catalogo.value,
+    descartes: resultado.value?.metodos_descartados ?? [],
+  }),
+)
+const enRevision = computed(
+  () =>
+    !concluido.value &&
+    !editando.value &&
+    !revisado.value &&
+    (enCalculo.value || completo.value) &&
+    filasRevision.value.length > 0,
+)
+const pasoActual = computed(() => {
+  if (enRevision.value) return 'C1'
+  return completo.value ? 'resultado' : capa.value
+})
+
 const folio = computed(() => analisis.value?.folio ?? `Análisis ${analisis.value?.id}`)
 const esPropio = computed(() => analisis.value?.usuario_id === sesion.usuario?.id)
 
 async function cargar(id) {
   cargando.value = true
+  revisado.value = false
+  editando.value = null
   error.value = ''
   try {
     analisis.value = await obtenerAnalisis(id)
@@ -175,7 +200,7 @@ watch(() => route.params.id, cargar, { immediate: true })
 
       <BaseAlert v-if="error" tono="error" :titulo="error" class="vista__error" />
 
-      <template v-if="completo">
+      <template v-if="completo && !enRevision">
         <ResultadoAnalisis :resultado="resultado" :entrada="analisis.entrada" />
         <div v-if="!concluido && esPropio" class="vista__acciones">
           <BaseButton @click="confirmandoGuardar = true">Guardar valoración</BaseButton>
@@ -211,6 +236,15 @@ watch(() => route.params.id, cargar, { immediate: true })
             :hay-anterior="hayAnterior"
             @responder="responderActual"
             @anterior="anterior"
+          />
+          <RevisionRespuestas
+            v-else-if="enRevision"
+            :filas="filasRevision"
+            :metodo="resultado.metodo_sugerido"
+            :accion="completo ? 'Ver resultado' : 'Continuar con el cálculo'"
+            :ocupado="enviando"
+            @cambiar="(hecho) => (editando = hecho)"
+            @continuar="revisado = true"
           />
           <template v-else-if="enCalculo">
             <p class="asistente__ruta">Cálculo del valor en aduana</p>
