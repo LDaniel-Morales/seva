@@ -1,24 +1,44 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 import { actualizarUsuario, crearUsuario, listarUsuarios } from '@/api/usuarios'
+import BaseAlert from '@/components/BaseAlert.vue'
 import BaseButton from '@/components/BaseButton.vue'
-import BaseCard from '@/components/BaseCard.vue'
+import BaseDialog from '@/components/BaseDialog.vue'
+import BaseDrawer from '@/components/BaseDrawer.vue'
 import BaseInput from '@/components/BaseInput.vue'
-import BaseSelect from '@/components/BaseSelect.vue'
+import BasePill from '@/components/BasePill.vue'
+import { useAvisosStore } from '@/stores/avisos'
 import { useSesionStore } from '@/stores/sesion'
 import { ROLES } from '@/utils/etiquetas'
 
-const OPCIONES_ROL = Object.entries(ROLES).map(([valor, texto]) => ({ valor, texto }))
+// Gestión de usuarios (solo admin), como el prototipo: tabla, alta en panel lateral,
+// desactivar con confirmación y reactivar directo. El rol se cambia desde la tabla (§8.3).
+const OPCIONES_ROL = [
+  { valor: 'aduanero', texto: ROLES.aduanero },
+  { valor: 'admin', texto: ROLES.admin },
+]
 const VACIO = { nombre: '', correo: '', contrasena: '', rol: 'aduanero' }
 
 const sesion = useSesionStore()
+const avisos = useAvisosStore()
 const usuarios = ref([])
-const nuevo = reactive({ ...VACIO })
-const errores = ref({})
-const mensaje = ref('')
 const error = ref('')
-const enviando = ref(false)
+
+const nuevo = reactive({ ...VACIO })
+const creando = ref(false)
+const panelAbierto = ref(false)
+const errores = ref({})
+const errorAlta = ref('')
+
+const porDesactivar = ref(null)
+const desactivando = ref(false)
+
+const subtitulo = computed(() => {
+  const total = usuarios.value.length
+  const activos = usuarios.value.filter((u) => u.activo).length
+  return `${total} ${total === 1 ? 'usuario' : 'usuarios'}, ${activos} ${activos === 1 ? 'activo' : 'activos'}`
+})
 
 async function cargar() {
   try {
@@ -28,259 +48,356 @@ async function cargar() {
   }
 }
 
+const esYo = (usuario) => usuario.id === sesion.usuario?.id
+
+function abrirPanel() {
+  Object.assign(nuevo, VACIO)
+  errores.value = {}
+  errorAlta.value = ''
+  panelAbierto.value = true
+}
+
 function validar() {
   const e = {}
-  if (!nuevo.nombre.trim()) e.nombre = 'Escribe el nombre.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuevo.correo.trim()))
-    e.correo = 'Escribe un correo válido.'
-  if (nuevo.contrasena.length < 8) e.contrasena = 'Usa al menos 8 caracteres.'
+  if (!nuevo.nombre.trim()) e.nombre = 'Escriba el nombre completo.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuevo.correo.trim())) {
+    e.correo = 'Escriba un correo válido.'
+  }
+  if (nuevo.contrasena.length < 8) e.contrasena = 'Use al menos 8 caracteres.'
   errores.value = e
   return Object.keys(e).length === 0
 }
 
 async function crear() {
-  mensaje.value = ''
-  error.value = ''
+  errorAlta.value = ''
   if (!validar()) return
-  enviando.value = true
+  creando.value = true
   try {
-    const usuario = await crearUsuario({ ...nuevo, nombre: nuevo.nombre.trim() })
-    mensaje.value = `Se registró a ${usuario.nombre} (${usuario.correo}).`
-    Object.assign(nuevo, VACIO)
+    const usuario = await crearUsuario({
+      ...nuevo,
+      nombre: nuevo.nombre.trim(),
+      correo: nuevo.correo.trim(),
+    })
+    panelAbierto.value = false
+    avisos.mostrar(`Usuario ${usuario.nombre} creado`)
     await cargar()
   } catch (e) {
-    error.value = e.message
+    errorAlta.value = e.message
   } finally {
-    enviando.value = false
+    creando.value = false
   }
 }
 
-async function cambiar(usuario, cambios) {
-  mensaje.value = ''
+async function cambiar(usuario, cambios, aviso) {
   error.value = ''
   try {
     const actualizado = await actualizarUsuario(usuario.id, cambios)
-    usuarios.value = usuarios.value.map((u) => (u.id === actualizado.id ? actualizado : u))
+    // La respuesta no trae el conteo de valoraciones: se conserva el de la lista.
+    usuarios.value = usuarios.value.map((u) =>
+      u.id === actualizado.id
+        ? { ...u, ...actualizado, valoraciones: actualizado.valoraciones ?? u.valoraciones }
+        : u,
+    )
+    avisos.mostrar(aviso)
   } catch (e) {
     error.value = e.message
   }
 }
 
-function esYo(usuario) {
-  return usuario.correo === sesion.usuario?.correo
+function alternar(usuario) {
+  if (usuario.activo) porDesactivar.value = usuario
+  else cambiar(usuario, { activo: true }, `${usuario.nombre} se activó`)
+}
+
+async function desactivar() {
+  desactivando.value = true
+  const usuario = porDesactivar.value
+  await cambiar(usuario, { activo: false }, `${usuario.nombre} se desactivó`)
+  desactivando.value = false
+  porDesactivar.value = null
 }
 
 cargar()
 </script>
 
 <template>
-  <section class="vista">
+  <section>
     <div class="pagina__encabezado">
       <div class="pagina__titulo">
         <h1>Usuarios</h1>
-        <p class="pagina__contexto">
-          {{ usuarios.length }} usuarios, {{ usuarios.filter((u) => u.activo).length }} activos
-        </p>
+        <p class="pagina__contexto">{{ subtitulo }}</p>
       </div>
+      <BaseButton @click="abrirPanel">Nuevo usuario</BaseButton>
     </div>
 
-    <p v-if="mensaje" class="vista__mensaje" role="status">{{ mensaje }}</p>
-    <p v-if="error" class="vista__error" role="alert">{{ error }}</p>
+    <BaseAlert v-if="error" tono="error" :titulo="error" class="error" />
 
-    <BaseCard titulo="Nuevo usuario">
-      <form class="alta" novalidate @submit.prevent="crear">
-        <BaseInput v-model="nuevo.nombre" etiqueta="Nombre" :error="errores.nombre" />
+    <div class="tabla">
+      <table aria-label="Usuarios">
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="numero">Valoraciones</th>
+            <th scope="col"><span class="solo-lectores">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="usuario in usuarios" :key="usuario.id">
+            <td>
+              <span class="nombre">{{ usuario.nombre }}</span>
+              <span class="correo">{{ usuario.correo }}</span>
+            </td>
+            <td>
+              <span v-if="esYo(usuario)">{{ ROLES[usuario.rol] }}</span>
+              <select
+                v-else
+                class="rol"
+                :value="usuario.rol"
+                :aria-label="`Rol de ${usuario.nombre}`"
+                @change="
+                  cambiar(
+                    usuario,
+                    { rol: $event.target.value },
+                    `${usuario.nombre} ahora es ${ROLES[$event.target.value]}`,
+                  )
+                "
+              >
+                <option v-for="opcion in OPCIONES_ROL" :key="opcion.valor" :value="opcion.valor">
+                  {{ opcion.texto }}
+                </option>
+              </select>
+            </td>
+            <td>
+              <BasePill :variante="usuario.activo ? 'exito' : 'error'">
+                {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+              </BasePill>
+            </td>
+            <td class="mono numero" :class="{ suave: usuario.rol === 'admin' }">
+              {{ usuario.rol === 'admin' ? 'No aplica' : (usuario.valoraciones ?? 0) }}
+            </td>
+            <td class="accion">
+              <span v-if="esYo(usuario)" class="suave">Sesión actual</span>
+              <button
+                v-else
+                type="button"
+                class="alternar"
+                :class="{ 'alternar--peligro': usuario.activo }"
+                @click="alternar(usuario)"
+              >
+                {{ usuario.activo ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <BaseDrawer :abierto="panelAbierto" titulo="Nuevo usuario" @cerrar="panelAbierto = false">
+      <form id="nuevo-usuario" class="alta" novalidate @submit.prevent="crear">
+        <BaseAlert v-if="errorAlta" tono="error" :titulo="errorAlta" />
+        <BaseInput v-model="nuevo.nombre" etiqueta="Nombre completo" :error="errores.nombre" />
         <BaseInput
           v-model="nuevo.correo"
-          etiqueta="Correo"
+          etiqueta="Correo electrónico"
           type="email"
           autocomplete="off"
           :error="errores.correo"
         />
+        <fieldset class="roles">
+          <legend>Rol</legend>
+          <div class="roles__opciones">
+            <button
+              v-for="opcion in OPCIONES_ROL"
+              :key="opcion.valor"
+              type="button"
+              class="roles__opcion"
+              :class="{ 'roles__opcion--elegida': nuevo.rol === opcion.valor }"
+              :aria-pressed="nuevo.rol === opcion.valor"
+              @click="nuevo.rol = opcion.valor"
+            >
+              {{ opcion.texto }}
+            </button>
+          </div>
+        </fieldset>
         <BaseInput
           v-model="nuevo.contrasena"
-          etiqueta="Contraseña inicial"
+          etiqueta="Contraseña temporal"
           type="password"
           autocomplete="new-password"
-          ayuda="Mínimo 8 caracteres. Compártela con la persona por un medio seguro."
+          ayuda="Mínimo 8 caracteres. Compártala con la persona por un medio seguro."
           :error="errores.contrasena"
         />
-        <BaseSelect v-model="nuevo.rol" etiqueta="Rol" :opciones="OPCIONES_ROL" />
-        <div class="alta__acciones">
-          <BaseButton type="submit" :disabled="enviando">
-            {{ enviando ? 'Registrando…' : 'Registrar usuario' }}
-          </BaseButton>
-        </div>
       </form>
-    </BaseCard>
+      <template #pie>
+        <BaseButton variante="fantasma" @click="panelAbierto = false">Cancelar</BaseButton>
+        <BaseButton type="submit" form="nuevo-usuario" :disabled="creando">
+          {{ creando ? 'Creando…' : 'Crear usuario' }}
+        </BaseButton>
+      </template>
+    </BaseDrawer>
 
-    <BaseCard compacta>
-      <div class="tabla">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Nombre</th>
-              <th scope="col">Correo</th>
-              <th scope="col">Rol</th>
-              <th scope="col">Estado</th>
-              <th scope="col"><span class="oculto">Acciones</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="usuario in usuarios"
-              :key="usuario.id"
-              :class="{ inactivo: !usuario.activo }"
-            >
-              <td>
-                {{ usuario.nombre }}
-                <small v-if="esYo(usuario)">(tú)</small>
-              </td>
-              <td>{{ usuario.correo }}</td>
-              <td>
-                <select
-                  :value="usuario.rol"
-                  :disabled="esYo(usuario)"
-                  :aria-label="`Rol de ${usuario.nombre}`"
-                  @change="cambiar(usuario, { rol: $event.target.value })"
-                >
-                  <option v-for="opcion in OPCIONES_ROL" :key="opcion.valor" :value="opcion.valor">
-                    {{ opcion.texto }}
-                  </option>
-                </select>
-              </td>
-              <td>
-                <span
-                  class="estado"
-                  :class="usuario.activo ? 'estado--activo' : 'estado--inactivo'"
-                >
-                  {{ usuario.activo ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-              <td>
-                <BaseButton
-                  variante="secundario"
-                  :disabled="esYo(usuario)"
-                  @click="cambiar(usuario, { activo: !usuario.activo })"
-                >
-                  {{ usuario.activo ? 'Desactivar' : 'Reactivar' }}
-                </BaseButton>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </BaseCard>
+    <BaseDialog
+      :abierto="!!porDesactivar"
+      :titulo="`¿Desactivar a ${porDesactivar?.nombre}?`"
+      texto="Ya no podrá iniciar sesión. Sus valoraciones se conservan."
+      accion="Desactivar"
+      peligro
+      :ocupado="desactivando"
+      @confirmar="desactivar"
+      @cancelar="porDesactivar = null"
+    />
   </section>
 </template>
 
 <style scoped>
-.vista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-6);
-  max-width: 1100px;
-}
-
-.alta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  align-items: start;
-  gap: var(--espacio-4);
-}
-
-.alta__acciones {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
+.error {
+  margin-bottom: 20px;
 }
 
 .tabla {
   overflow-x: auto;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 14px;
 }
 
-th,
-td {
-  padding: var(--espacio-3) var(--espacio-2);
-  border-bottom: 1px solid var(--color-borde);
+th {
+  padding: 12px 16px;
+  background: var(--seva-forest-900);
+  color: #fff;
+  font: var(--weight-semibold) 13px var(--font-body);
   text-align: left;
   white-space: nowrap;
 }
 
-th {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-texto-suave);
+td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-1);
+  vertical-align: middle;
 }
 
-td small {
-  color: var(--color-texto-suave);
+th:first-child,
+td:first-child {
+  padding-left: 20px;
 }
 
-select {
-  padding: var(--espacio-1) var(--espacio-2);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-control);
-  background: var(--color-superficie);
+th:last-child,
+td:last-child {
+  padding-right: 20px;
+}
+
+.nombre {
+  display: block;
+  font-weight: var(--weight-semibold);
+}
+
+.correo {
+  display: block;
+  color: var(--fg-2);
+  font-size: 13px;
+}
+
+.rol {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-1);
   font: inherit;
+  cursor: pointer;
 }
 
-.inactivo td:not(:last-child) {
-  color: var(--color-texto-suave);
+.rol:hover,
+.rol:focus {
+  border-color: var(--border-2);
+  background: var(--bg-surface);
 }
 
-.estado {
-  padding: 2px var(--espacio-2);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
+.numero {
+  text-align: right;
 }
 
-.estado--activo {
-  background: var(--color-menta-suave);
-  color: var(--color-bosque);
+.mono {
+  font-size: 13px;
 }
 
-.estado--inactivo {
-  background: var(--color-fondo);
-  color: var(--color-texto-suave);
+.suave {
+  color: var(--fg-2);
+  font-size: 13px;
 }
 
-.oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.accion {
+  text-align: right;
+  white-space: nowrap;
 }
 
-.vista__nota {
-  margin-bottom: var(--espacio-3);
-  font-size: 0.875rem;
-  color: var(--color-texto-suave);
+.alternar {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--seva-emerald-600);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--seva-emerald-700);
+  font: var(--weight-semibold) 13px var(--font-body);
+  cursor: pointer;
 }
 
-.vista__mensaje,
-.vista__error {
-  padding: var(--espacio-2) var(--espacio-3);
-  border-radius: var(--radio-control);
-  font-size: 0.875rem;
+.alternar--peligro {
+  border-color: var(--seva-error-border);
+  color: var(--seva-error-fg);
 }
 
-.vista__mensaje {
-  background: var(--color-menta-suave);
-  color: var(--color-bosque);
+.alternar:hover {
+  background: var(--bg-page);
 }
 
-.vista__error {
-  background: #fef2f2;
-  color: var(--color-error);
+.alta {
+  display: grid;
+  gap: 20px;
+}
+
+.roles {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.roles legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font: var(--weight-medium) 14px var(--font-body);
+}
+
+.roles__opciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.roles__opcion {
+  height: 42px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--fg-1);
+  font: var(--weight-semibold) 14px var(--font-body);
+  cursor: pointer;
+}
+
+.roles__opcion--elegida {
+  border: 2px solid var(--seva-emerald-600);
+  background: var(--bg-tint);
+  color: var(--seva-forest-900);
 }
 </style>

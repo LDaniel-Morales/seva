@@ -504,11 +504,11 @@ Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de
 
 #### E12-T65 · Rediseñar la gestión de usuarios
 `(3 pts)` · Persona A · S7 · Must · Depende de E12-T64, E7-T41 · Rama `feat/new-desing`
-- [ ] Tabla: nombre y correo, rol, estado, valoraciones ("No aplica" para admin) y acción
-- [ ] "Sesión actual" en lugar de la acción para el propio usuario
-- [ ] Desactivar con diálogo "ya no podrá iniciar sesión. Sus valoraciones se conservan."; activar sin diálogo; aviso temporal en ambos
-- [ ] Panel lateral "Nuevo usuario": nombre, correo, rol (Agente de aduana / Administrador) y contraseña temporal de 8 caracteres o más
-- [ ] DoD cumplida
+- [x] Tabla: nombre y correo, rol, estado, valoraciones ("No aplica" para admin) y acción. El rol se sigue cambiando desde la tabla (CLAUDE.md §8.3), con un selector discreto
+- [x] "Sesión actual" en lugar de la acción para el propio usuario
+- [x] Desactivar con diálogo "ya no podrá iniciar sesión. Sus valoraciones se conservan."; activar sin diálogo; aviso temporal en ambos
+- [x] Panel lateral "Nuevo usuario": nombre, correo, rol (Agente de aduana / Administrador) y contraseña temporal de 8 caracteres o más
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
