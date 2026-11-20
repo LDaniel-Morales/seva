@@ -29,3 +29,37 @@ export function formatearMonto(texto, decimales = 2) {
   const resultado = decimales ? `${conMiles}.${cifras.slice(-decimales)}` : conMiles
   return negativo ? `-${resultado}` : resultado
 }
+
+// Aritmética exacta sobre montos en texto (BigInt con escala decimal).
+function aEscala(texto) {
+  const [entero, fraccion = ''] = String(texto).split('.')
+  return { digitos: BigInt(entero + fraccion), escala: fraccion.length }
+}
+
+function aTexto(digitos, escala) {
+  const cifras = digitos.toString().padStart(escala + 1, '0')
+  return escala ? `${cifras.slice(0, -escala)}.${cifras.slice(-escala)}` : cifras
+}
+
+export function multiplicarMontos(a, b) {
+  const x = aEscala(a)
+  const y = aEscala(b)
+  return aTexto(x.digitos * y.digitos, x.escala + y.escala)
+}
+
+export function sumarMontos(montos) {
+  const partes = montos.map(aEscala)
+  const escala = Math.max(0, ...partes.map((p) => p.escala))
+  const total = partes.reduce((suma, p) => suma + p.digitos * 10n ** BigInt(escala - p.escala), 0n)
+  return aTexto(total, escala)
+}
+
+// Compara el valor, no el texto: "4821" y "4821.00" son iguales.
+export function mismoMonto(a, b) {
+  const x = aEscala(a)
+  const y = aEscala(b)
+  const escala = Math.max(x.escala, y.escala)
+  return (
+    x.digitos * 10n ** BigInt(escala - x.escala) === y.digitos * 10n ** BigInt(escala - y.escala)
+  )
+}

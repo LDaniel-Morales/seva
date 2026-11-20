@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { construirRecorrido, hechosDelRecorrido, rutaDe } from '../recorrido'
+import { construirRecorrido, filasDeRevision, hechosDelRecorrido, rutaDe } from '../recorrido'
 
 const elementosDe = (recorrido, grupo = 0) =>
   recorrido.grupos[grupo].elementos.map((e) => [e.id, e.estado, e.respuesta])
@@ -69,5 +69,42 @@ describe('hechosDelRecorrido', () => {
     expect(
       hechosDelRecorrido({ hay_compraventa: true, tipo_cambio: '21', restriccion_existe: false }),
     ).toEqual(['hay_compraventa', 'restriccion_existe'])
+  })
+})
+
+describe('filasDeRevision', () => {
+  const catalogo = {
+    hay_compraventa: { texto: '¿Hay compraventa?', ayuda: { articulo: 'Art. 64 LA' } },
+    restriccion_tipo: { texto: '¿De qué tipo es la restricción?' },
+  }
+
+  it('lista cada respuesta con su pregunta, artículo y texto legible', () => {
+    const filas = filasDeRevision({
+      respuestas: {
+        hay_compraventa: true,
+        restriccion_existe: true,
+        restriccion_tipo: 'zona',
+        vinculacion_supuestos: [4, 5],
+        tipo_cambio: '21.0000',
+      },
+      catalogo,
+    })
+    expect(filas.map((f) => [f.id, f.respuesta])).toEqual([
+      ['F0', 'Sí'],
+      ['F1', 'Sí'],
+      ['F1', 'Solo limita la zona geográfica de reventa'],
+      ['F4', 'Sí, 2'],
+    ])
+    expect(filas[0]).toMatchObject({ pregunta: '¿Hay compraventa?', articulo: 'Art. 64 LA' })
+    // Sin catálogo se usa la etiqueta del filtro.
+    expect(filas[1].pregunta).toBe('Restricciones')
+  })
+
+  it('marca la respuesta que descartó el método', () => {
+    const filas = filasDeRevision({
+      respuestas: { hay_compraventa: false },
+      descartes: [{ metodo: 1, regla: 'C1-F0-01' }],
+    })
+    expect(filas[0].descarta).toBe(true)
   })
 })

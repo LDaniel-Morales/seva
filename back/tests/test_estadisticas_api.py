@@ -36,7 +36,7 @@ def test_version_de_la_base(client, con_sesion):
 
     cuerpo = client.get("/conocimiento/version", headers=encabezados).json()
 
-    assert cuerpo["version"] == "0.1.2"
+    assert cuerpo["version"] == "0.1.3"
     assert (cuerpo["reglas"], cuerpo["hechos"]) == (50, 54)
     assert [s["id"] for s in cuerpo["supuestos"]] == ["SP-01", "SP-02", "SP-03", "SP-04"]
     assert cuerpo["estado"].startswith("Borrador")

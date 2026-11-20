@@ -17,13 +17,13 @@ Objetivo del rediseño: **SEVA adopta el sistema de diseño institucional (encab
 |---|---|---|
 | E7 | Fundación del nuevo diseño | 19 |
 | E8 | Estructura, acceso y menú por rol | 9 |
-| E9 | Asistente de valoración | 31 |
+| E9 | Asistente de valoración | 34 |
 | E10 | Resultado y conclusión | 11 |
 | E11 | Consulta de valoraciones | 16 |
 | E12 | Administración de usuarios | 5 |
 | E13 | Marco legal y base de reglas | 15 |
 | E14 | Cierre del rediseño | 7 |
-| | **Total** | **113** |
+| | **Total** | **116** |
 
 ---
 
@@ -185,9 +185,9 @@ La del plan inicial, más: la pantalla de la tarjeta está en el prototipo o en 
 |---|---|---|---|---|---|
 | S5 | 19/11 · bloque 1 | 5 | 30 | 15 | 16 |
 | S6 | 19/11 · bloque 2 | 5 | 30 | 14 | 19 |
-| S7 | 19/11 · bloque 3 | 5 | 30 | 12 | 15 |
+| S7 | 20/11 · bloque 3 | 5 | 30 | 12 ✓ | 18 ✓ |
 | S8 | 19/11 · bloque 4 | 5 | 30 | 11 + estabilización | 11 + estabilización |
-| | | | **120** | **52** | **56** |
+| | | | **120** | **52** | **59** |
 
 ### Sprint 5 · Fundación visual y contrato
 **Objetivo:** el front usa los tokens y componentes del nuevo diseño dentro del layout nuevo; la API ya acepta los datos de la operación, el folio, las correcciones y la conclusión explícita.
@@ -201,8 +201,8 @@ A: E11-T59 · E11-T60 · E12-T64 · E13-T68 · E13-T66 — B: E7-T73 · E8-T44 �
 
 ### Sprint 7 · Asistente completo y resultado
 **Objetivo:** el asistente cubre vinculación, ayuda, Capa 2 y resultado; agente y admin consultan sus listas.
-A: E13-T67 · E11-T61 · E11-T62 · E12-T65 — B: E9-T51 · E9-T52 · E9-T54 · E9-T55 · E10-T57
-**Demo por rol:** agente: caso Air Power de punta a punta, corrige una respuesta desde la columna, abre "¿Qué significa esto?", salta al art. 64 y guarda la valoración. Admin: filtra el historial general y crea un usuario desde el panel lateral.
+A: E13-T67 · E11-T61 · E11-T62 · E12-T65 — B: E9-T74 · E9-T51 · E9-T52 · E9-T54 · E9-T55 · E10-T57
+**Demo por rol:** agente: caso Air Power de punta a punta con sus partidas capturadas a mano, corrige una respuesta desde la columna, abre "¿Qué significa esto?", salta al art. 64 y guarda la valoración. Admin: filtra el historial general y crea un usuario desde el panel lateral.
 
 ### Sprint 8 · Consulta, PDF y cierre
 **Objetivo:** detalle con pestañas y bitácora, dictamen en PDF, base de reglas y panel de inicio; el recorrido completo pasa en pruebas.
@@ -314,7 +314,7 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 ---
 
-### E9 · Asistente de valoración (31 pts)
+### E9 · Asistente de valoración (34 pts)
 
 **H9.1** Como agente, quiero capturar los datos de la operación con folio, para identificar cada valoración.
 **H9.2** Como agente, quiero responder una pregunta a la vez y corregir cualquier respuesta, para llegar al método sin perderme.
@@ -335,7 +335,7 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 `(5 pts)` · Persona B · S6 · Must · Depende de E7-T40, E9-T47 · Rama `feat/new-desing`
 - [x] Indicador de 3 pasos: Datos de la operación → Aplicabilidad → Resultado
 - [x] Folio visible en el encabezado desde que se guarda (la API lo asigna al crear la valoración)
-- [x] Campos: RFC, fracción, descripción, precio con moneda, Incoterm, fecha de entrada, tipo de cambio (DOF), más los campos del contrato que el prototipo omite: fecha de factura, embalaje facturado y origen preferencial (H6). Las partidas ya no se capturan a mano (siguen en el contrato para FacturIA)
+- [x] Campos: RFC, fracción, descripción, precio con moneda, Incoterm, fecha de entrada, tipo de cambio (DOF), más los campos del contrato que el prototipo omite: fecha de factura, embalaje facturado y origen preferencial (H6). Las partidas se agregan en E9-T74
 - [x] Ayuda bajo el Incoterm según su grupo (E, F, C, D como CIF por SP-02)
 - [x] Mensajes de error del prototipo; montos como texto decimal
 - [x] "Guardar borrador" y "Continuar"
@@ -361,17 +361,18 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T51 · Agregar la columna de respuestas y la revisión
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T49, E9-T50 · Rama `feat/new-desing`
-- [ ] Columna "Respuestas" agrupada por fase, con la respuesta que descarta en rojo
-- [ ] Clic en una respuesta la abre para corregirla (E9-T49)
-- [ ] Al terminar: "SEVA determina el método n", "Puede corregir cualquier respuesta…" y "Ver resultado"
-- [ ] DoD cumplida
+- [x] Pantalla "Respuestas registradas" al terminar la aplicabilidad: filtro, pregunta, respuesta, artículo y "Cambiar"; la respuesta que descarta, en rojo (la columna lateral ya es el "Recorrido" de E9-T50)
+- [x] "Cambiar" abre la respuesta para corregirla (E9-T49) y regresa a la revisión
+- [x] "Con estas respuestas, SEVA determina el método n…" y "Ver resultado" (o "Continuar con el cálculo" si falta la Capa 2)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T52 · Capturar los supuestos de vinculación
 `(2 pts)` · Persona B · S7 · Must · Depende de E9-T50 · Rama `feat/new-desing`
-- [ ] Lista de los 8 supuestos del art. 68 (I a VIII) + "Ninguno", que excluye a los demás
-- [ ] Mensaje bajo la lista: cuántos supuestos se marcaron y qué sigue
-- [ ] Envía `vinculacion_supuestos` con los valores del catálogo
-- [ ] DoD cumplida
+- [x] Lista de los 8 supuestos del art. 68 (I a VIII) + "Ninguno", que excluye a los demás
+- [x] Mensaje bajo la lista: cuántos supuestos se marcaron y qué sigue
+- [x] Envía `vinculacion_supuestos` con los valores del catálogo (Ninguno = lista vacía)
+- [x] Pregunta de F4 sin la nota técnica "(selección múltiple; vacío si ninguno)"; la base sube a 0.1.3 y se regenera el Anexo C
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T53 · Agregar la ayuda de cada pregunta a la base de conocimiento
 `(3 pts)` · Persona A · S5 · Must · Rama `feat/new-desing`
@@ -384,16 +385,25 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E9-T54 · Mostrar "¿Qué significa esto?"
 `(2 pts)` · Persona B · S7 · Must · Depende de E9-T53, E7-T41 · Rama `feat/new-desing`
-- [ ] Panel lateral con la pregunta, la explicación simple, el ejemplo y el artículo
-- [ ] "Ver artículo en Marco legal" abre el visor en ese artículo (E13-T67)
-- [ ] DoD cumplida
+- [x] Panel lateral con la pregunta, la explicación simple, el ejemplo y el artículo
+- [x] "Ver artículo en Marco legal" abre el visor en ese artículo (E13-T67); no aparece si la cita no es de la Ley Aduanera (p. ej. tipo de cambio, art. 20 CFF)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E9-T55 · Mostrar las preguntas de Capa 2 en el nuevo estilo
 `(3 pts)` · Persona B · S7 · Must · Depende de E9-T50 · Rama `feat/new-desing`
-- [ ] Preguntas de montos (incrementables y no integrables) en la fase "Cálculo" del paso 2 (H4)
-- [ ] `CurrencyInput` en la moneda de la factura; 0 si no aplica
-- [ ] Ayuda por Incoterm de qué gastos de transporte ya incluye el precio
-- [ ] DoD cumplida
+- [x] Preguntas de montos en la fase "Cálculo" del paso 2 (H4), agrupadas en Incrementables (art. 65) y No integrables (art. 66) según el artículo de su ayuda, con "¿Qué significa esto?" por concepto
+- [x] Monto en la moneda de la factura; vacío cuenta como 0. Se retira `PreguntasForm`, que ya no se usa
+- [x] Ayuda por Incoterm de qué gastos de transporte ya incluye el precio
+- [ ] DoD cumplida (al fusionar el PR)
+
+#### E9-T74 · Capturar las partidas a mano
+`(3 pts)` · Persona B · S7 · Must · Depende de E9-T48 · Rama `feat/sprint-7`
+Agregada por el PO al inicio del sprint 7: la captura manual no debe depender de FacturIA, que puede no terminarse o extraer mal los datos.
+- [x] Tabla de partidas en el paso 1 con los campos del contrato: descripción, cantidad, precio unitario, importe y origen; agregar, editar y quitar
+- [x] Importe sugerido (cantidad × precio unitario) y suma calculados con texto decimal; aviso si la suma no coincide con el precio pagado (no bloquea)
+- [x] Las partidas que lleguen en la entrada (FacturIA) se muestran en la misma tabla y se pueden corregir
+- [x] Se envían en `factura.partidas` del contrato 1.1, sin cambiar el esquema
+- [ ] DoD cumplida (al fusionar el PR) (al fusionar el PR)
 
 ---
 
@@ -412,17 +422,18 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E10-T57 · Construir la pantalla de resultado
 `(5 pts)` · Persona B · S7 · Must · Depende de E10-T56, E9-T51 · Rama `feat/new-desing`
-- [ ] Método con píldora "Aplica" (método 1) o "Método sugerido" (2 a 6) y fundamento
-- [ ] Valor en aduana en MXN destacado; "Sin cálculo" en los métodos 2 a 6
-- [ ] Explicación con cada artículo como enlace a Marco legal
-- [ ] Desglose: precio, incrementables plegables, no integrables, subtotal, tipo de cambio y total, a partir del desglose del motor (H9)
-- [ ] Método 6: lista de lo que no puede usarse como base, tomada de las notas del motor (H10)
-- [ ] "Revisar respuestas", "Descargar PDF" y "Guardar valoración" con diálogo de confirmación
-- [ ] Componente reutilizable en el detalle
-- [ ] DoD cumplida
+- [x] "Método aplicable" (método 1) o "Método sugerido" (2 a 6) y fundamento, como texto y sin píldora para seguir la depuración de E7-T73
+- [x] Valor en aduana en MXN destacado; "Sin cálculo" en los métodos 2 a 6
+- [x] Cada cita de la Ley Aduanera (explicación, cálculo, notas y fundamento del método) enlaza a Marco legal
+- [x] Desglose: precio, incrementables plegables, no integrables, subtotal, tipo de cambio y total, a partir del desglose del motor (H9)
+- [x] Método 6: lista de lo que no puede usarse como base, tomada de las notas del motor (H10)
+- [x] "Revisar respuestas" y "Guardar valoración" con diálogo de confirmación. "Descargar PDF" pasa a E10-T58, que es donde se genera el PDF
+- [x] Componente reutilizable en el detalle
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E10-T58 · Exportar el dictamen a PDF
 `(3 pts)` · Persona A · S8 · **Should** · Depende de E10-T57 · Rama `feat/new-desing`
+- [ ] Botón "Descargar PDF" en el resultado y en el detalle (viene de E10-T57)
 - [ ] Vista imprimible con folio, datos de la operación, método, explicación, desglose, notas y versión de la base (D7)
 - [ ] Hoja de estilos `@media print` sin menú ni botones
 - [ ] Nombre sugerido del archivo: folio
@@ -454,19 +465,19 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E11-T61 · Construir Mis valoraciones
 `(3 pts)` · Persona A · S7 · Must · Depende de E11-T59, E7-T41 · Rama `feat/new-desing`
-- [ ] Tabla: folio, fecha, importador (RFC según P5), mercancía, método ("Pendiente" si no hay), valor en aduana, estado
-- [ ] Búsqueda por folio, RFC o mercancía; subtítulo "n valoraciones registradas"
-- [ ] Estado vacío "No hay valoraciones que coincidan con la búsqueda"
-- [ ] Botón "Nueva valoración"; clic en la fila abre el detalle
-- [ ] DoD cumplida
+- [x] Tabla: folio, fecha, importador (RFC según P5), mercancía, método ("Pendiente" si no hay), valor en aduana, estado
+- [x] Búsqueda por folio, RFC o mercancía (en la URL); subtítulo "n valoraciones registradas"
+- [x] Estado vacío "No hay valoraciones que coincidan con la búsqueda"
+- [x] Botón "Nueva valoración"; clic en la fila abre el detalle
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E11-T62 · Construir el Historial general
 `(3 pts)` · Persona A · S7 · Must · Depende de E11-T59, E7-T41 · Rama `feat/new-desing`
-- [ ] Filtros: buscar, agente, método (1–6 y Pendiente), estado (Concluida, Borrador), desde y hasta, "Limpiar"
-- [ ] Columna "Agente" y texto "Mostrando n de m valoraciones"
-- [ ] Estado vacío con "Limpiar filtros"
-- [ ] Filtros en la URL y paginación, como hoy
-- [ ] DoD cumplida
+- [x] Filtros: buscar, agente, método (1–6 y Pendiente), estado (Concluida, Borrador), desde y hasta, "Limpiar"
+- [x] Columna "Agente" y texto "Mostrando n de m valoraciones"
+- [x] Estado vacío con "Limpiar filtros"
+- [x] Filtros en la URL y paginación, como hoy; se aplican al cambiar, sin botón "Filtrar". Comparte tabla y lógica con Mis valoraciones (un solo commit para E11-T61 y E11-T62)
+- [ ] DoD cumplida (al fusionar el PR)
 
 #### E11-T63 · Rediseñar el detalle de la valoración
 `(5 pts)` · Persona B · S8 · Must · Depende de E10-T57, E11-T60 · Rama `feat/new-desing`
@@ -493,11 +504,11 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 
 #### E12-T65 · Rediseñar la gestión de usuarios
 `(3 pts)` · Persona A · S7 · Must · Depende de E12-T64, E7-T41 · Rama `feat/new-desing`
-- [ ] Tabla: nombre y correo, rol, estado, valoraciones ("No aplica" para admin) y acción
-- [ ] "Sesión actual" en lugar de la acción para el propio usuario
-- [ ] Desactivar con diálogo "ya no podrá iniciar sesión. Sus valoraciones se conservan."; activar sin diálogo; aviso temporal en ambos
-- [ ] Panel lateral "Nuevo usuario": nombre, correo, rol (Agente de aduana / Administrador) y contraseña temporal de 8 caracteres o más
-- [ ] DoD cumplida
+- [x] Tabla: nombre y correo, rol, estado, valoraciones ("No aplica" para admin) y acción. El rol se sigue cambiando desde la tabla (CLAUDE.md §8.3), con un selector discreto
+- [x] "Sesión actual" en lugar de la acción para el propio usuario
+- [x] Desactivar con diálogo "ya no podrá iniciar sesión. Sus valoraciones se conservan."; activar sin diálogo; aviso temporal en ambos
+- [x] Panel lateral "Nuevo usuario": nombre, correo, rol (Agente de aduana / Administrador) y contraseña temporal de 8 caracteres o más
+- [ ] DoD cumplida (al fusionar el PR)
 
 ---
 
@@ -509,16 +520,17 @@ Surge de la revisión del PO del sprint 5: la interfaz quedó saturada de cajas 
 #### E13-T66 · Construir el visor de la Ley Aduanera
 `(5 pts)` · Persona A · S6 · Must · Depende de P9 · Rama `feat/new-desing`
 - [x] `pdfjs-dist` y el PDF en `front/public/ley/` (D8)
-- [x] Página anterior/siguiente, número de página editable, acercar, alejar y ajustar (con texto, sin íconos)
+- [x] Página anterior/siguiente, número de página editable, acercar, alejar y ajustar (en E13-T67 pasan a íconos, como la v2)
 - [x] "Descargar PDF"
 - [x] Mensajes "Cargando la Ley Aduanera…" y "No se pudo cargar el PDF."
 - [ ] DoD cumplida (al fusionar el PR)
 
 #### E13-T67 · Buscar en la ley y abrir un artículo por enlace
 `(3 pts)` · Persona A · S7 · Must · Depende de E13-T66 · Rama `feat/new-desing`
-- [ ] Índice de artículos detectado en el texto del PDF; lista de artículos clave 64, 65, 66, 67, 68, 71, 72, 73, 74, 77 y 78 con su página
-- [ ] Búsqueda sin acentos; "64" o "art. 64" salta al artículo; resultados con fragmento y página
-- [ ] Ruta `/marco-legal?art=64` usada por la explicación del resultado y por la ayuda
+- [x] Vista igual a "Marco legal" de `SEVA Prototipo v2.dc.html` (`v2:610-664`), por decisión del PO en el sprint 7: columna izquierda con "Buscar en la ley" y "Artículos clave", controles con íconos (anterior, siguiente, −, +, ajustar al ancho), "Descargar PDF" con ícono y etiqueta del artículo en curso. Es la única vista con íconos fuera de los menús
+- [x] Índice de artículos detectado en el texto del PDF; lista de artículos clave 64, 65, 66, 67, 68, 71, 72, 73, 74, 77 y 78 con su página
+- [x] Búsqueda sin acentos; "64" o "art. 64" salta al artículo; resultados con fragmento y página
+- [x] Ruta `/marco-legal?art=64`; si en la página empiezan varios artículos, se marca el que se pidió (la explicación y la ayuda la usan en E10-T57 y E9-T54)
 - [ ] DoD cumplida
 
 #### E13-T68 · Exponer el catálogo de preguntas para consulta
@@ -596,5 +608,5 @@ Continúa la numeración del plan inicial.
 |---|---|---|---|
 | S5 | Terminado, en revisión (PR hacia `dev`) | 31 / 31 | E7-T38 a E7-T39 entraron en el PR #7; el resto va en el PR del sprint. Base de conocimiento 0.1.2. La ayuda de las preguntas espera revisión del experto. Revisado en el navegador: layout a 1440 y 1024 px, cierre de sesión y "Guardar valoración" |
 | S6 | Terminado, en revisión (PR hacia `dev`) | 33 / 33 | Revisión del PO al inicio: se agregó E7-T73 para depurar el diseño (sin eyebrows, íconos fuera de menús, sombras ni pies de página; resultado en submenús). La referencia pasa a `SEVA Prototipo.dc.html` (SD-01). La columna "Recorrido" se adelantó de E9-T51. Base de conocimiento sin cambios (0.1.2) |
-| S7 | Pendiente | — | |
+| S7 | Terminado, en revisión (PR hacia `dev`) | 30 / 30 | Revisión del PO al inicio: Marco legal se copia tal cual de la v2 (íconos en sus controles) y se agrega E9-T74 para capturar las partidas a mano. E11-T61 y E11-T62 van en un solo commit porque comparten la tabla. "Descargar PDF" pasa de E10-T57 a E10-T58. La pregunta de F4 pierde su nota técnica: la base sube a 0.1.3 y se regenera el Anexo C. Revisado en el navegador: Marco legal (búsqueda y `?art=`), partidas, F4, "¿Qué significa esto?", revisión, Capa 2 y resultado del caso Air Power (127,491.00 MXN), Mis valoraciones, Historial general y Usuarios |
 | S8 | Pendiente | — | |

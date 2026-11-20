@@ -49,7 +49,7 @@ def test_crea_un_borrador_con_las_preguntas_de_la_capa_1(client, ana):
     assert cuerpo["usuario_id"] == usuario.id
     assert cuerpo["entrada"]["version_contrato"] == "1.1"
     assert cuerpo["folio"].startswith("SEVA-")
-    assert cuerpo["version_base"] == "0.1.2"
+    assert cuerpo["version_base"] == "0.1.3"
     assert cuerpo["valor_aduana_mxn"] is None
     assert pendientes(respuesta)[0] == "hay_compraventa"
 

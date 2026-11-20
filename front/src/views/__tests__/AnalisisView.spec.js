@@ -113,7 +113,14 @@ describe('AnalisisView', () => {
     await flushPromises()
 
     expect(api.responderAnalisis).toHaveBeenCalledWith(7, { hay_compraventa: true })
+    // Antes del resultado se revisan las respuestas.
+    expect(wrapper.find('.revision').text()).toContain('SEVA determina el método 1')
+    await boton(wrapper, 'Ver resultado').trigger('click')
     expect(wrapper.find('[aria-current="step"]').text()).toContain('Resultado')
+    // "Revisar respuestas" regresa a la revisión.
+    await boton(wrapper, 'Revisar respuestas').trigger('click')
+    expect(wrapper.find('.revision').exists()).toBe(true)
+    await boton(wrapper, 'Ver resultado').trigger('click')
     expect(wrapper.text()).toContain('Método 1, Valor de transacción')
     expect(wrapper.text()).toContain('$ 127,491.00')
   })
@@ -248,5 +255,34 @@ describe('AnalisisView', () => {
     expect(wrapper.find('.volver').text()).toContain('SEVA-2026-0007')
     expect(wrapper.find('.volver').text()).toContain('Concluida')
     expect(wrapper.findAll('button').some((b) => b.text() === 'Guardar valoración')).toBe(false)
+  })
+
+  it('al terminar la aplicabilidad muestra las respuestas registradas y permite cambiarlas', async () => {
+    api.obtenerAnalisis.mockResolvedValue(
+      analisis({
+        metodo_sugerido: 1,
+        respuestas: { hay_compraventa: true, restriccion_existe: false },
+        preguntas: [pregunta('flete_internacional', 'C2', 'decimal')],
+      }),
+    )
+    const wrapper = await montar()
+
+    const filas = wrapper.findAll('.revision .fila')
+    expect(filas).toHaveLength(2)
+    expect(filas[0].text()).toContain('F0')
+    expect(filas[0].text()).toContain('¿hay_compraventa?')
+    expect(filas[0].find('.fila__respuesta').text()).toBe('Sí')
+    expect(wrapper.find('[aria-current="step"]').text()).toContain('Aplicabilidad')
+
+    await filas[1].find('.fila__cambiar').trigger('click')
+    expect(wrapper.find('.pregunta__texto').text()).toBe('¿restriccion_existe?')
+    expect(boton(wrapper, 'No').attributes('aria-pressed')).toBe('true')
+
+    // Con la misma respuesta se vuelve a la revisión; "Continuar con el cálculo" sigue.
+    await boton(wrapper, 'No').trigger('click')
+    expect(wrapper.find('.revision').exists()).toBe(true)
+    await boton(wrapper, 'Continuar con el cálculo').trigger('click')
+    expect(wrapper.find('.revision').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Cálculo del valor en aduana')
   })
 })

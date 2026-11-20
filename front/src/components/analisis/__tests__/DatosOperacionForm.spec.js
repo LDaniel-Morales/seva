@@ -89,4 +89,73 @@ describe('DatosOperacionForm', () => {
     expect(wrapper.text()).toContain('Ingrese un precio mayor a cero.')
     expect(wrapper.text()).toContain('Ingrese el tipo de cambio publicado en el DOF.')
   })
+
+  it('envía las partidas capturadas a mano y avisa si su suma no coincide', async () => {
+    const wrapper = mount(DatosOperacionForm)
+    await llenar(wrapper, { moneda: 'MXN' })
+    const agregar = () =>
+      wrapper
+        .findAll('button')
+        .find((b) => b.text() === 'Agregar partida')
+        .trigger('click')
+
+    await agregar()
+    await wrapper.find('[aria-label="Descripción de la partida 1"]').setValue('Compresor')
+    await wrapper.find('[aria-label="Cantidad de la partida 1"]').setValue('10')
+    await wrapper.find('[aria-label="Precio unitario de la partida 1"]').setValue('472.10')
+    expect(wrapper.find('[aria-label="Importe de la partida 1"]').attributes('placeholder')).toBe(
+      '4,721.00',
+    )
+    expect(wrapper.find('.partidas__aviso').text()).toContain('no coincide con el precio pagado')
+
+    await agregar()
+    await wrapper.find('[aria-label="Descripción de la partida 2"]').setValue('Embalaje')
+    await wrapper.find('[aria-label="Importe de la partida 2"]').setValue('100.00')
+    expect(wrapper.find('.partidas__suma').text()).toBe('4,821.00 MXN')
+    expect(wrapper.find('.partidas__aviso').exists()).toBe(false)
+
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.emitted('enviar')[0][0].factura.partidas).toEqual([
+      { descripcion: 'Compresor', cantidad: '10', precio_unitario: '472.10', importe: '4721.00' },
+      { descripcion: 'Embalaje', importe: '100.00' },
+    ])
+  })
+
+  it('no envía si una partida tiene errores y permite quitarla', async () => {
+    const wrapper = mount(DatosOperacionForm)
+    await llenar(wrapper, { moneda: 'MXN' })
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Agregar partida')
+      .trigger('click')
+    await wrapper.find('[aria-label="Cantidad de la partida 1"]').setValue('2')
+
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.emitted('enviar')).toBeUndefined()
+    expect(wrapper.find('.partidas__errores').text()).toBe('Partida 1: Describa la partida.')
+
+    await wrapper.find('.partidas__quitar').trigger('click')
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.emitted('enviar')[0][0].factura.partidas).toBeUndefined()
+  })
+
+  it('muestra para corregir las partidas que ya traía la factura', async () => {
+    const wrapper = mount(DatosOperacionForm, {
+      props: {
+        inicial: {
+          operacion: { rfc_importador: 'IME140822KQ7' },
+          factura: {
+            precio_total: '4821.00',
+            moneda: 'EUR',
+            partidas: [{ descripcion: 'Compresor', importe: '4721.00' }],
+          },
+        },
+      },
+    })
+    expect(campo(wrapper, 'RFC del importador').element.value).toBe('IME140822KQ7')
+    const descripcion = wrapper.find('[aria-label="Descripción de la partida 1"]')
+    expect(descripcion.element.value).toBe('Compresor')
+    await descripcion.setValue('Compresor de tornillo')
+    expect(wrapper.find('.partidas__suma').text()).toBe('4,721.00 EUR')
+  })
 })

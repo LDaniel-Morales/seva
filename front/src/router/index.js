@@ -18,7 +18,13 @@ export const routes = [
   { path: '/analisis/:id(\\d+)', name: 'analisis', component: AnalisisView },
   { path: '/historial', name: 'historial', component: HistorialView },
   { path: '/usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: ['admin'] } },
-  { path: '/marco-legal', name: 'marco-legal', component: MarcoLegalView },
+  {
+    path: '/marco-legal',
+    name: 'marco-legal',
+    component: MarcoLegalView,
+    // /marco-legal?art=64 abre el visor en ese artículo.
+    props: (ruta) => ({ articulo: Number(ruta.query.art) || null }),
+  },
   {
     path: '/login',
     name: 'login',

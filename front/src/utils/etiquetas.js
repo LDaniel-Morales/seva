@@ -61,15 +61,16 @@ export const OPCIONES = {
     no_sustancial: 'No afecta sustancialmente el valor',
     otra: 'Otra',
   },
+  // Art. 68 LA, fracciones I a VIII.
   vinculacion_supuestos: {
-    1: 'Una ocupa cargos de dirección en la empresa de la otra',
-    2: 'Están legalmente reconocidas como socias de negocios',
-    3: 'Hay relación de patrón y trabajador',
-    4: 'Una posee el 5 % o más de las acciones con voto de ambas',
-    5: 'Una controla a la otra, directa o indirectamente',
-    6: 'Ambas son controladas por un tercero',
-    7: 'Juntas controlan a un tercero',
-    8: 'Son de la misma familia',
+    1: 'Una persona ocupa cargos de dirección o responsabilidad en una empresa de la otra.',
+    2: 'Están legalmente reconocidas como asociadas en negocios.',
+    3: 'Tienen una relación de empleador y empleado.',
+    4: 'Una persona tiene, directa o indirectamente, el 5 % o más de las acciones con derecho a voto de ambas.',
+    5: 'Una de ellas controla directa o indirectamente a la otra.',
+    6: 'Ambas son controladas directa o indirectamente por una tercera persona.',
+    7: 'Juntas controlan directa o indirectamente a una tercera persona.',
+    8: 'Son de la misma familia.',
   },
 }
 

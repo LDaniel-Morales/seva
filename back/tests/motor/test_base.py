@@ -13,7 +13,7 @@ def errores_de(datos) -> list[str]:
 
 
 def test_carga_la_base_real(base_real):
-    assert base_real.version == "0.1.2"
+    assert base_real.version == "0.1.3"
     assert len(base_real.reglas) == 50
     assert len(base_real.hechos) == 54
 
@@ -159,4 +159,4 @@ def test_la_app_no_arranca_con_una_base_invalida(tmp_path):
 
 
 def test_la_app_carga_la_base_al_arrancar(client):
-    assert client.app.state.base.version == "0.1.2"
+    assert client.app.state.base.version == "0.1.3"
